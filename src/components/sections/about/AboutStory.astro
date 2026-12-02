@@ -1,0 +1,43 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import { aboutStory } from '@data/about';
+---
+
+<Section name="story" grid class="about-story">
+  <div class="about-story__column">
+    <Heading level={2} size="heading" reveal="fade">
+      {aboutStory.heading}
+    </Heading>
+    {aboutStory.paragraphs.map((paragraph) => (
+      <p class="about-story__text" data-reveal="fade">
+        {paragraph}
+      </p>
+    ))}
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* A plain text column, like the reference's rich-text blocks: cols 4–9 from md. */
+  .about-story {
+    margin-block: var(--spacing-48);
+
+    @variant md {
+      margin-block: var(--spacing-110);
+    }
+  }
+
+  .about-story__column {
+    grid-column: 1 / -1;
+
+    @variant md {
+      grid-column: 4 / span 6;
+    }
+  }
+
+  .about-story__text {
+    margin: var(--spacing-16) 0 0;
+  }
+</style>

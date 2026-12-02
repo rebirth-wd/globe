@@ -1,0 +1,79 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import { aboutIntro } from '@data/about';
+import type { ColorToken } from '@lib/tokens';
+
+// The reference cycles its big words through these inks in this order.
+const wordTones = [
+  'spotlight-magenta',
+  'curtain-orange',
+  'festival-violet',
+  'spotlight-magenta',
+] as const satisfies readonly ColorToken[];
+const toneFor = (index: number): ColorToken => wordTones[index % wordTones.length] ?? wordTones[0];
+---
+
+<Section name="intro" grid class="about-intro">
+  <Heading level={1} size="poster" reveal="characters" class="about-intro__title">
+    {aboutIntro.heading}
+  </Heading>
+  <div class="about-intro__statements">
+    {aboutIntro.statements.map((statement, index) => (
+      <div class="about-intro__statement">
+        <Heading
+          level={2}
+          size="feature"
+          tone={toneFor(index)}
+          reveal="fade"
+          class="about-intro__word"
+        >
+          {statement.word}
+        </Heading>
+        <p class="about-intro__text" data-reveal="fade">
+          {statement.text}
+        </p>
+      </div>
+    ))}
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .about-intro {
+    padding-top: var(--spacing-20);
+    margin-bottom: var(--spacing-48);
+
+    @variant md {
+      margin-bottom: var(--spacing-110);
+    }
+  }
+
+  .about-intro__title,
+  .about-intro__statements {
+    grid-column: 1 / -1;
+  }
+
+  .about-intro__statements {
+    @variant md {
+      grid-column: 4 / span 6;
+    }
+  }
+
+  .about-intro__statement {
+    margin-top: var(--spacing-48);
+
+    @variant md {
+      margin-top: var(--spacing-110);
+    }
+  }
+
+  .about-intro__word {
+    text-transform: uppercase;
+  }
+
+  .about-intro__text {
+    margin: var(--spacing-30) 0 0;
+  }
+</style>

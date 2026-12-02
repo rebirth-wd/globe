@@ -11,6 +11,9 @@ export interface AboutCard {
   tone: 'magenta' | 'orange' | 'violet' | 'black';
 }
 
+/** Accessible name of the gallery carousel. */
+export const aboutGalleryLabel = 'Photos from the Globe';
+
 export const aboutGallery: PhotoName[] = [
   'crowd-hands-stage-glow',
   'garden-lights-night',
@@ -55,8 +58,8 @@ export const aboutStory = {
   ],
 };
 
-export const aboutBanner = {
-  photo: 'cover' satisfies PhotoName,
+export const aboutBanner: { photo: PhotoName; caption: string } = {
+  photo: 'cover',
   caption: 'The Garden Bar, lit up for another night of live music.',
 };
 

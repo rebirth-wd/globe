@@ -1,0 +1,113 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import { aboutCards } from '@data/about';
+---
+
+<Section name="highlights" grid class="about-highlights">
+  <Heading
+    level={2}
+    size="feature"
+    tone="spotlight-magenta"
+    align="center"
+    reveal="fade"
+    class="about-highlights__heading"
+  >
+    {aboutCards.heading}
+  </Heading>
+  <ul class="about-highlights__cards" role="list">
+    {aboutCards.cards.map((card) => (
+      <li
+        class:list={['about-highlights__card', `about-highlights__card--${card.tone}`]}
+        data-reveal="fade"
+      >
+        <Heading level={3} size="heading-lg" class="about-highlights__card-title">
+          {card.title}
+        </Heading>
+        <p class="about-highlights__card-text">{card.text}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .about-highlights {
+    margin-block: var(--spacing-48);
+
+    @variant md {
+      margin-block: var(--spacing-110);
+    }
+  }
+
+  .about-highlights__heading,
+  .about-highlights__cards {
+    grid-column: 1 / -1;
+  }
+
+  .about-highlights__heading {
+    margin-bottom: var(--spacing-24);
+
+    @variant md {
+      margin-bottom: var(--spacing-64);
+    }
+  }
+
+  /* Four cards sit two by two from md, so no row is left with a lone card. */
+  .about-highlights__cards {
+    display: grid;
+    gap: var(--column-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @variant md {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .about-highlights__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--spacing-40) var(--spacing-16);
+    background-color: var(--card-background);
+    color: var(--card-color);
+    text-align: center;
+  }
+
+  .about-highlights__card-title {
+    color: var(--card-title-color);
+  }
+
+  .about-highlights__card-text {
+    margin: var(--spacing-16) 0 0;
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* Each tone pairs inks that keep the title and text readable on the card's fill. */
+  .about-highlights__card--violet {
+    --card-background: var(--color-festival-violet);
+    --card-color: var(--color-blush-cardstock);
+    --card-title-color: var(--color-curtain-orange);
+  }
+
+  .about-highlights__card--magenta {
+    --card-background: var(--color-spotlight-magenta);
+    --card-color: var(--color-ink-black);
+    --card-title-color: var(--color-festival-violet);
+  }
+
+  .about-highlights__card--orange {
+    --card-background: var(--color-curtain-orange);
+    --card-color: var(--color-ink-black);
+    --card-title-color: var(--color-festival-violet);
+  }
+
+  .about-highlights__card--black {
+    --card-background: var(--color-ink-black);
+    --card-color: var(--color-blush-cardstock);
+    --card-title-color: var(--color-spotlight-magenta);
+  }
+</style>

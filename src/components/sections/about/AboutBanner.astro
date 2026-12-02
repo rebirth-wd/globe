@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import Parallax from '@components/graphics/Parallax.astro';
+import Section from '@components/layout/Section.astro';
+import { aboutBanner } from '@data/about';
+import { photos } from '@data/photos';
+
+const photo = photos[aboutBanner.photo];
+---
+
+<Section name="banner" class="about-banner">
+  <figure class="about-banner__figure">
+    <Parallax clip>
+      <Image
+        class="about-banner__image"
+        src={photo.src}
+        alt={photo.alt}
+        widths={[768, 1152]}
+        sizes="100vw"
+      />
+    </Parallax>
+    <figcaption class="about-banner__caption">{aboutBanner.caption}</figcaption>
+  </figure>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .about-banner {
+    margin-bottom: var(--spacing-48);
+
+    @variant md {
+      margin-bottom: var(--spacing-110);
+    }
+  }
+
+  /* The photo keeps a 3:2 box at every width, as the reference banner does. */
+  .about-banner__figure {
+    position: relative;
+    margin: 0;
+    aspect-ratio: var(--aspect-photo);
+    overflow: hidden;
+  }
+
+  .about-banner__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Laid over the photo so the caption does not change the banner's measured height. */
+  .about-banner__caption {
+    position: absolute;
+    inset-inline-start: var(--site-gutter);
+    bottom: var(--site-gutter);
+    z-index: var(--z-raised);
+    max-width: calc(100% - 2 * var(--site-gutter));
+    padding: var(--spacing-4) var(--spacing-8);
+    background-color: var(--color-ink-black);
+    color: var(--color-paper-white);
+    font-size: var(--text-caption);
+    line-height: var(--leading-compact);
+
+    @variant md {
+      font-size: var(--text-body-sm);
+    }
+  }
+</style>

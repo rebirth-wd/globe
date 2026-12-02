@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets';
+import Section from '@components/layout/Section.astro';
+import Carousel from '@components/ui/Carousel.astro';
+import { aboutGallery, aboutGalleryLabel } from '@data/about';
+import { photos } from '@data/photos';
+---
+
+<Section name="gallery" class="about-gallery">
+  <Carousel label={aboutGalleryLabel} ticker wrap align="center" cellWidth="auto" gap="small">
+    {aboutGallery.map((name, index) => {
+      const photo = photos[name];
+      // The first slide is centred on load, so it is the page's largest first paint.
+      const first = index === 0;
+      return (
+        <div class="about-gallery__slide">
+          <Image
+            class="about-gallery__image"
+            src={photo.src}
+            alt={photo.alt}
+            widths={[480, 675, 960, 1350]}
+            sizes="(min-width: 992px) 675px, 480px"
+            loading="eager"
+            fetchpriority={first ? 'high' : 'auto'}
+            draggable="false"
+          />
+        </div>
+      );
+    })}
+  </Carousel>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* No hero on this page: the gallery clears the fixed header with a margin so its own box
+     keeps the reference's height. */
+  .about-gallery {
+    margin-top: var(--header-height);
+    padding-block: var(--spacing-4);
+  }
+
+  .about-gallery__image {
+    height: var(--gallery-height-compact);
+    width: auto;
+    aspect-ratio: var(--aspect-photo);
+    object-fit: cover;
+
+    @variant md {
+      height: var(--gallery-height);
+    }
+  }
+</style>

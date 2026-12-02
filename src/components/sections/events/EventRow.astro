@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import Button from '@components/ui/Button.astro';
+import Heading from '@components/ui/Heading.astro';
+import { photos } from '@data/photos';
+import type { EventListing } from '@data/events';
+
+interface Props {
+  event: EventListing;
+  /** Loads the photo eagerly at high priority: set on the page's first row, its LCP image. */
+  priority?: boolean;
+  class?: string;
+}
+
+const { event, priority = false, class: className, ...rest } = Astro.props;
+const photo = photos[event.photo];
+---
+
+<article class:list={['event-row', className]} data-reveal="fade" {...rest}>
+  <div class="event-row__media">
+    <Image
+      class="event-row__image"
+      src={photo.src}
+      alt={photo.alt}
+      widths={[220, 300, 470, 600, 840]}
+      sizes="(width >= 992px) 25vw, 31vw"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      decoding="async"
+    />
+  </div>
+  <div class="event-row__content">
+    <p class="event-row__when">
+      {event.date ? <time datetime={event.date}>{event.when}</time> : event.when}
+    </p>
+    <Heading level={3} size="heading" tone="curtain-orange">
+      {event.title}
+    </Heading>
+    <p class="event-row__summary">{event.summary}</p>
+    <ul class="event-row__details">
+      {event.details.map((detail) => (
+        <li class="event-row__detail">{detail}</li>
+      ))}
+    </ul>
+    {event.link && (
+      <Button href={event.link.href} class="event-row__link">
+        {event.link.label}
+      </Button>
+    )}
+  </div>
+</article>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* Same column maths as the section grid: photo over 2 of 6 columns (3 of 12 from md), text
+     beside it from column 3 (column 7 from md), as the reference's rows do. */
+  .event-row {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--column-gutter);
+    align-items: start;
+
+    @variant md {
+      --grid-columns: var(--grid-columns-wide);
+    }
+  }
+
+  .event-row__media {
+    grid-column: 1 / span 2;
+    overflow: hidden;
+    aspect-ratio: var(--aspect-square);
+    background-color: var(--color-ash-gray);
+
+    @variant md {
+      grid-column: 1 / span 3;
+    }
+  }
+
+  .event-row__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .event-row__content {
+    grid-column: 3 / -1;
+
+    @variant md {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .event-row__when {
+    margin: 0 0 var(--spacing-8);
+    color: var(--color-spotlight-magenta);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+
+    @variant md {
+      margin-bottom: var(--spacing-16);
+      font-size: var(--text-title);
+    }
+  }
+
+  .event-row__summary {
+    max-width: var(--content-measure);
+    margin: var(--spacing-16) 0 0;
+  }
+
+  .event-row__details {
+    margin: var(--spacing-24) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-ink-black);
+  }
+
+  .event-row__detail {
+    padding-block: var(--spacing-8);
+    border-bottom: 1px solid var(--color-ink-black);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .event-row__link {
+    margin-top: var(--spacing-40);
+  }
+</style>

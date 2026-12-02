@@ -1,0 +1,45 @@
+---
+import Section from '@components/layout/Section.astro';
+import Accordion from '@components/ui/Accordion.astro';
+import Heading from '@components/ui/Heading.astro';
+import { eventsPage } from '@data/events';
+import { faqs } from '@data/faqs';
+---
+
+<Section name="faq" tone="white" grid class="event-faq">
+  <Heading level={2} size="heading-lg" class="event-faq__heading" reveal="fade">
+    {eventsPage.faqHeading}
+  </Heading>
+  <Accordion id="faq" items={faqs} headingLevel={3} class="event-faq__accordion" />
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .event-faq {
+    padding-block: var(--spacing-48);
+
+    @variant md {
+      padding-block: var(--spacing-80) var(--spacing-120);
+    }
+  }
+
+  .event-faq__heading {
+    grid-column: 1 / -1;
+    margin-bottom: var(--spacing-24);
+
+    @variant md {
+      grid-column: 1 / span 6;
+      margin-bottom: 0;
+    }
+  }
+
+  /* Lines up with the event rows' text column so the page keeps one reading edge. */
+  .event-faq__accordion {
+    grid-column: 1 / -1;
+
+    @variant md {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

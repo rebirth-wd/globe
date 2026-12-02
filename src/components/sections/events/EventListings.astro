@@ -1,0 +1,110 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import Tabs, { type TabItem } from '@components/ui/Tabs.astro';
+import EventRow from './EventRow.astro';
+import { eventsPage, upcomingEvents, weeklyEvents, type EventListing } from '@data/events';
+
+interface EventGroup {
+  id: string;
+  heading: string;
+  events: EventListing[];
+}
+
+const groups: EventGroup[] = [
+  { id: 'upcoming', heading: eventsPage.oneOffHeading, events: upcomingEvents },
+  { id: 'weekly', heading: eventsPage.weeklyHeading, events: weeklyEvents },
+].filter((group) => group.events.length > 0);
+
+const tabs: TabItem[] = [
+  { id: 'all', label: eventsPage.allLabel, showsAll: true },
+  ...groups.map((group) => ({ id: group.id, label: group.heading })),
+];
+---
+
+<Section name="listings" class="event-listings">
+  <div class="event-listings__intro">
+    <Heading level={1} size="display" reveal="characters">
+      {eventsPage.heading}
+    </Heading>
+    <p class="event-listings__lead" data-reveal="fade">
+      {eventsPage.intro}
+    </p>
+  </div>
+  <Tabs id="events" label={eventsPage.filterLabel} tabs={tabs} class="event-listings__tabs">
+    {groups.map((group, groupIndex) => (
+      <section
+        class="event-listings__group"
+        aria-labelledby={`events-${group.id}-heading`}
+        data-tab-item={group.id}
+      >
+        <Heading
+          level={2}
+          size="heading-lg"
+          id={`events-${group.id}-heading`}
+          class="event-listings__group-heading"
+          reveal="fade"
+        >
+          {group.heading}
+        </Heading>
+        <div class="event-listings__rows">
+          {group.events.map((event, index) => (
+            <EventRow event={event} priority={groupIndex === 0 && index === 0} />
+          ))}
+        </div>
+      </section>
+    ))}
+  </Tabs>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* No hero on this page, so the fixed header's height is added to the top padding. */
+  .event-listings {
+    padding: calc(var(--header-height) + var(--spacing-40)) var(--site-gutter) var(--spacing-80);
+
+    @variant md {
+      padding-top: calc(var(--header-height) + var(--spacing-80));
+      padding-bottom: var(--spacing-120);
+    }
+  }
+
+  .event-listings__lead {
+    max-width: var(--content-measure);
+    margin: var(--spacing-24) 0 0;
+  }
+
+  .event-listings__tabs {
+    margin-top: var(--spacing-40);
+
+    @variant md {
+      margin-top: var(--spacing-48);
+    }
+  }
+
+  .event-listings__group + .event-listings__group {
+    margin-top: var(--spacing-80);
+
+    @variant md {
+      margin-top: var(--spacing-120);
+    }
+  }
+
+  .event-listings__group-heading {
+    margin-bottom: var(--spacing-24);
+
+    @variant md {
+      margin-bottom: var(--spacing-48);
+    }
+  }
+
+  .event-listings__rows {
+    display: grid;
+    row-gap: var(--spacing-48);
+
+    @variant md {
+      row-gap: var(--spacing-80);
+    }
+  }
+</style>

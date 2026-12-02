@@ -1,0 +1,69 @@
+---
+import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
+import Heading from '@components/ui/Heading.astro';
+import { eventsPage } from '@data/events';
+import { site } from '@data/site';
+---
+
+<Section name="follow" tone="black" grid class="event-follow">
+  <Heading
+    level={2}
+    size="heading-lg"
+    tone="spotlight-magenta"
+    class="event-follow__heading"
+    reveal="fade"
+  >
+    {eventsPage.followHeading}
+  </Heading>
+  <div class="event-follow__body" data-reveal="fade">
+    <p class="event-follow__text">{eventsPage.followText}</p>
+    <Button href={site.social.facebook} size="large" external class="event-follow__button">
+      {eventsPage.followLabel}
+    </Button>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .event-follow {
+    align-items: start;
+    padding-block: var(--spacing-48);
+
+    @variant md {
+      padding-block: var(--spacing-80);
+    }
+  }
+
+  .event-follow__heading {
+    grid-column: 1 / -1;
+
+    @variant md {
+      grid-column: 1 / span 6;
+    }
+  }
+
+  .event-follow__body {
+    grid-column: 1 / -1;
+    margin-top: var(--spacing-24);
+
+    @variant md {
+      grid-column: 7 / -1;
+      margin-top: 0;
+    }
+  }
+
+  .event-follow__text {
+    max-width: var(--content-measure);
+    margin: 0;
+  }
+
+  .event-follow__button {
+    margin-top: var(--spacing-24);
+
+    @variant md {
+      margin-top: var(--spacing-40);
+    }
+  }
+</style>

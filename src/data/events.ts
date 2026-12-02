@@ -17,6 +17,9 @@ export const eventsPage = {
   heading: 'Upcoming events',
   intro:
     'Live music Thursday to Sunday across two stages, the Pool Room and the Garden Bar, with zero cover charge. Here is what is coming up and what happens every week.',
+  /** Accessible name of the tab list that filters the listings, and its show-everything tab. */
+  filterLabel: 'Filter events',
+  allLabel: 'All',
   oneOffHeading: 'Coming up',
   weeklyHeading: 'Every week',
   faqHeading: 'Good to know',

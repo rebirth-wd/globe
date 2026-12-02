@@ -1,0 +1,14 @@
+[
+  { "slug": "crowd", "query": "live music crowd purple lights", "count": 12 },
+  { "slug": "stage", "query": "band on stage pink light small venue", "count": 12 },
+  { "slug": "garden", "query": "beer garden festoon lights night", "count": 12 },
+  { "slug": "bar", "query": "pub bar night neon", "count": 12 },
+  { "slug": "beer", "query": "pouring beer tap pub", "count": 10 },
+  { "slug": "pool", "query": "pool table bar night", "count": 10 },
+  { "slug": "acoustic", "query": "acoustic guitarist pub gig", "count": 10 },
+  { "slug": "karaoke", "query": "karaoke microphone neon", "count": 10 },
+  { "slug": "dancing", "query": "people dancing gig magenta light", "count": 12 },
+  { "slug": "drummer", "query": "drummer stage lights", "count": 10 },
+  { "slug": "cheers", "query": "friends cheers beer pub", "count": 10 },
+  { "slug": "singer", "query": "singer microphone red stage light", "count": 10 }
+]

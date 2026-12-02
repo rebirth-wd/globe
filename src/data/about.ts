@@ -37,13 +37,22 @@ export const aboutIntro = {
     },
     {
       word: 'Welcoming',
-      text: 'A charming pub with an established garden bar and welcoming service. Cold drinks, good vibes and great company, whoever you are.',
+      text: 'A charming pub with an established garden bar, a spruced-up interior and a team of locals who care about looking after you. Come as you are and leave feeling better than you arrived.',
     },
     {
       word: 'Lucky',
       text: 'Meat tray and cash raffles four days a week, and Jag the Joker every Thursday with a jackpot that keeps growing.',
     },
   ] satisfies AboutStatement[],
+};
+
+/** General message adapted from an undated web listing; see docs/CONTENT-SOURCES.md. */
+export const aboutStory = {
+  heading: 'More than a place for a drink',
+  paragraphs: [
+    'We have thrown out the old pub rulebook. The Globe has been spruced up, and the focus is on genuine hospitality and service that gets the details right, from the moment you walk in to the moment you head home.',
+    'Our team are locals who reckon you deserve the best Bundy has to offer. Come down, switch off, catch a band and reconnect with good company.',
+  ],
 };
 
 export const aboutBanner = {

@@ -52,3 +52,9 @@ goes beyond these facts is flagged in QA-REPORT.md for review.
   Mr Q Spectacular (Sat, Garden Bar); Blunt & Buddies feat. Pearl Ravens (Sun, Garden Bar, 1pm); Miss Lee (Sun, Pool Room, 2pm)
 - A "record breaking weekend" thank-you post naming Todd Keightley, Abby Skye Trio, Lazarath,
   Exotic Potion Cookies, Blunt, Sonic Playground and The Bundy Jam Session
+
+## Undated web copy (supplied by Alex, 2 Dec 2026)
+
+A promotional paragraph Alex found online, age unknown. Used only for its general message on the About page
+(refurbished venue, genuine hospitality, local team, attention to service), rewritten without slang.
+Not used, pending confirmation: accommodation/rooms, and the "4.4-star rating with 56 reviews" figure.

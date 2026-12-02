@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import SocialTitle from '@components/sections/social/SocialTitle.astro';
+import SocialListing from '@components/sections/social/SocialListing.astro';
+import SocialLoadMore from '@components/sections/social/SocialLoadMore.astro';
+---
+
+<BaseLayout page="social">
+  <Header />
+  <main id="main">
+    <SocialTitle />
+    <SocialListing />
+    <SocialLoadMore />
+  </main>
+  <Footer />
+</BaseLayout>

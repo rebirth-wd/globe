@@ -1,0 +1,50 @@
+---
+import Section from '@components/layout/Section.astro';
+import SocialCard from './SocialCard.astro';
+import { postsByDate, socialPage } from '@data/social';
+---
+
+<Section name="posts" class="social-listing">
+  <ul class="social-listing__grid" data-social-listing data-page-size={socialPage.pageSize}>
+    {postsByDate.map((post, index) => (
+      <li
+        class="social-listing__item"
+        data-social-item
+        data-reveal={index < socialPage.pageSize ? 'fade' : undefined}
+        data-animation={index < socialPage.pageSize ? undefined : 'load-more'}
+      >
+        <SocialCard post={post} headingLevel={2} />
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .social-listing {
+    padding-inline: var(--site-gutter);
+  }
+
+  .social-listing__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16) var(--column-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @variant sm {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @variant md {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: var(--spacing-80);
+    }
+
+    @variant lg {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

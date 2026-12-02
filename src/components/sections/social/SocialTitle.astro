@@ -1,0 +1,33 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import { socialPage } from '@data/social';
+---
+
+<Section name="title" class="social-title">
+  <Heading level={1} size="display" reveal="characters" class="social-title__heading">
+    {socialPage.heading}
+  </Heading>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* No hero on this page, so the first section clears the fixed header itself. */
+  .social-title {
+    margin-block-start: var(--header-height);
+    padding: var(--spacing-40) var(--site-gutter);
+
+    @variant md {
+      padding-block: var(--spacing-80);
+    }
+  }
+
+  .social-title__heading {
+    @variant md {
+      max-width: var(--heading-measure);
+      margin-inline: auto;
+      text-align: center;
+    }
+  }
+</style>

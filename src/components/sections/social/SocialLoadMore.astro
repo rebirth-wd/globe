@@ -1,0 +1,89 @@
+---
+import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
+import { socialPage } from '@data/social';
+---
+
+<Section name="load-more" class="social-load-more" hidden data-social-load-more>
+  <Button variant="black" class="social-load-more__button" data-social-load-more-button>
+    {socialPage.loadMore}
+  </Button>
+</Section>
+
+<script is:inline>
+  // Progressive enhancement: the listing renders every post and the load-more section starts
+  // hidden, so without JavaScript all posts are reachable and no dead button shows. This runs as
+  // soon as the parser reaches it, before the listing's lower rows paint, so nothing flashes.
+  (() => {
+    const listing = document.querySelector('[data-social-listing]');
+    const section = document.querySelector('[data-social-load-more]');
+    if (!listing || !section) return;
+    const pageSize = Number(listing.getAttribute('data-page-size'));
+    const extras = [...listing.querySelectorAll('[data-social-item]')].slice(pageSize);
+    if (extras.length === 0) return;
+    extras.forEach((item) => {
+      item.hidden = true;
+    });
+    section.hidden = false;
+  })();
+</script>
+
+<script>
+  import { gsap, onPage, ScrollTrigger, timing, userDuration } from '@lib/motion';
+
+  // The reference fades loaded cards in linearly over .3s with a 50ms stagger.
+
+  onPage((signal) => {
+    const listing = document.querySelector<HTMLElement>('[data-social-listing]');
+    const section = document.querySelector<HTMLElement>('[data-social-load-more]');
+    const button = document.querySelector<HTMLButtonElement>('[data-social-load-more-button]');
+    if (!listing || !section || !button) return;
+    const pageSize = Number(listing.dataset['pageSize']);
+
+    button.addEventListener(
+      'click',
+      () => {
+        const batch = [
+          ...listing.querySelectorAll<HTMLElement>('[data-social-item][hidden]'),
+        ].slice(0, pageSize);
+        batch.forEach((item) => {
+          item.hidden = false;
+        });
+        gsap.fromTo(
+          batch,
+          { opacity: 0 },
+          {
+            opacity: 1,
+            duration: userDuration(timing.loadMore.duration),
+            stagger: userDuration(timing.loadMore.stagger),
+            ease: 'none',
+          },
+        );
+        // Keyboard and screen reader users continue from the first post that just appeared.
+        batch[0]?.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+        if (!listing.querySelector('[data-social-item][hidden]')) section.hidden = true;
+        ScrollTrigger.refresh();
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  @reference '@styles/global.css';
+
+  .social-load-more {
+    display: flex;
+    justify-content: center;
+    padding: var(--spacing-80) var(--site-gutter);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* The reference's load-more button is roomier than the default button (15px 30px). */
+  .social-load-more .social-load-more__button {
+    padding: var(--spacing-16) var(--spacing-30);
+  }
+</style>

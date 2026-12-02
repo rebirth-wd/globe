@@ -1,0 +1,128 @@
+---
+import { Image } from 'astro:assets';
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import Button from '@components/ui/Button.astro';
+import { photos } from '@data/photos';
+import { socialPage, type SocialPost } from '@data/social';
+
+interface Props {
+  post: SocialPost;
+}
+
+const { post } = Astro.props;
+// The cover already leads the page, so the gallery starts from the next photo.
+const gallery = post.gallery.filter((name) => name !== post.cover).map((name) => photos[name]);
+---
+
+<Section name="post-content" class="post-content">
+  <div class="post-content__body" data-reveal="fade">
+    {post.body.map((paragraph) => (
+      <p class="post-content__paragraph">{paragraph}</p>
+    ))}
+  </div>
+
+  <Heading level={2} size="heading" class="post-content__gallery-heading">
+    {socialPage.galleryHeading}
+  </Heading>
+  <ul class="post-content__gallery">
+    {gallery.map((photo) => (
+      <li class="post-content__gallery-item" data-reveal="fade">
+        <Image
+          class="post-content__gallery-image"
+          src={photo.src}
+          alt={photo.alt}
+          widths={[390, 768, 1120]}
+          sizes="(width >= 768px) 50vw, 100vw"
+          loading="lazy"
+          decoding="async"
+        />
+      </li>
+    ))}
+  </ul>
+
+  <div class="post-content__back">
+    <Button href="/social/" variant="black">
+      {socialPage.backToSocial}
+    </Button>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .post-content {
+    padding: var(--spacing-40) var(--site-gutter) var(--spacing-80);
+
+    @variant md {
+      padding-block: var(--spacing-80) var(--spacing-120);
+    }
+  }
+
+  .post-content__body {
+    max-width: var(--content-measure);
+    margin-inline: auto;
+
+    @variant md {
+      width: calc(100% * 6 / 12);
+    }
+  }
+
+  .post-content__paragraph {
+    margin: 0 0 var(--spacing-16);
+
+    &:last-child {
+      margin-block-end: 0;
+    }
+  }
+
+  .post-content__gallery-heading {
+    margin-block: var(--spacing-40) var(--spacing-24);
+
+    @variant md {
+      margin-block: var(--spacing-80) var(--spacing-40);
+    }
+  }
+
+  .post-content__gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--column-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @variant sm {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .post-content__gallery-item {
+    overflow: hidden;
+    aspect-ratio: var(--aspect-photo);
+    background-color: var(--color-ash-gray);
+
+    /* An odd photo out closes the gallery full width, so galleries of any length end flush. */
+    &:last-child:nth-child(odd) {
+      @variant sm {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  .post-content__gallery-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .post-content__back {
+    display: flex;
+    justify-content: center;
+    margin-block-start: var(--spacing-40);
+
+    @variant md {
+      margin-block-start: var(--spacing-80);
+    }
+  }
+</style>

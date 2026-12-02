@@ -1,0 +1,37 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import PostTitle from '@components/sections/social/PostTitle.astro';
+import PostContent from '@components/sections/social/PostContent.astro';
+import { photos } from '@data/photos';
+import { site } from '@data/site';
+import { socialPosts, type SocialPost } from '@data/social';
+
+export const getStaticPaths = (() =>
+  socialPosts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  post: SocialPost;
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout
+  page="social"
+  title={`${post.title} | ${site.name}`}
+  description={post.excerpt}
+  shareImage={photos[post.cover].src}
+>
+  <Header />
+  <main id="main">
+    <PostTitle post={post} />
+    <PostContent post={post} />
+  </main>
+  <Footer />
+</BaseLayout>

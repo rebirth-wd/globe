@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import { photos } from '@data/photos';
+import { formatPostDate, type SocialPost } from '@data/social';
+
+interface Props {
+  post: SocialPost;
+}
+
+const { post } = Astro.props;
+const cover = photos[post.cover];
+---
+
+<Section name="post-title" class="post-title">
+  <div class="post-title__text">
+    <time class="post-title__date" datetime={post.date} data-reveal="fade">
+      {formatPostDate(post.date)}
+    </time>
+    <Heading level={1} size="display" reveal="fade" class="post-title__heading">
+      {post.title}
+    </Heading>
+  </div>
+  <div class="post-title__media">
+    <Image
+      class="post-title__image"
+      src={cover.src}
+      alt={cover.alt}
+      widths={[390, 768, 1120, 1440, 2240]}
+      sizes="(width >= 992px) 67vw, 100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* No hero on post pages, so the first section clears the fixed header itself. */
+  .post-title {
+    margin-block-start: var(--header-height);
+    padding: var(--spacing-40) var(--site-gutter) 0;
+
+    @variant md {
+      padding-block-start: var(--spacing-80);
+    }
+  }
+
+  .post-title__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-16);
+
+    @variant md {
+      align-items: center;
+      width: calc(100% * 8 / 12);
+      margin-inline: auto;
+      text-align: center;
+    }
+  }
+
+  .post-title__date {
+    font-weight: var(--font-weight-bold);
+  }
+
+  .post-title__media {
+    overflow: hidden;
+    margin-block-start: var(--spacing-40);
+    aspect-ratio: var(--aspect-photo);
+    background-color: var(--color-ash-gray);
+
+    @variant md {
+      width: calc(100% * 8 / 12);
+      margin: var(--spacing-80) auto 0;
+    }
+  }
+
+  .post-title__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

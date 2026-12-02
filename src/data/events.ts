@@ -48,7 +48,7 @@ export const weeklyEvents: EventListing[] = [
     when: 'Thursday to Sunday',
     title: 'Live music on two stages',
     summary:
-      'Local and touring acts in the Pool Room and the Garden Bar, four days a week. The Garden Bar moves inside when the weather turns.',
+      'Bands and solo acts in the Pool Room and the Garden Bar, four days a week. The Garden Bar moves inside when the weather turns.',
     details: [
       'Thursday: Pool Room, usually from 6:30pm',
       'Friday and Saturday: from 7:30pm',

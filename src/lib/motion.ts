@@ -21,6 +21,7 @@ export const timing = {
   characters: { duration: 0.5, stagger: 0.02, offsetY: '25%', start: 'top bottom' },
   overlay: { duration: 0.375 },
   disclosure: { duration: 0.3 },
+  loadMore: { duration: 0.3, stagger: 0.05 },
   scrollTo: { duration: 0.75, offset: 55 },
   carousel: { autoplay: 6000, settle: 0.6, tickerPixelsPerFrame: 0.5, dragThreshold: 3 },
   graphic: { loop: 14, draw: 9 },
@@ -174,6 +175,8 @@ export function revealCharacters(element: HTMLElement, signal: AbortSignal): voi
       stagger: timing.characters.stagger,
       ease: 'characters',
       scrollTrigger: { trigger: element, start: timing.characters.start },
+      // Character wrappers break the font's kerning (e.g. "y'"), so restore plain text once in place.
+      onComplete: () => split.revert(),
     });
     return () => split.revert();
   }, signal);

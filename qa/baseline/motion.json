@@ -1,0 +1,160 @@
+{
+  "home": {
+    "390": {
+      "header": 3,
+      "hero": 1,
+      "quotes": 1,
+      "latest": 6,
+      "whats-on": 4,
+      "footer": 6
+    },
+    "768": {
+      "header": 3,
+      "hero": 1,
+      "quotes": 1,
+      "latest": 6,
+      "whats-on": 4,
+      "footer": 6
+    },
+    "1280": {
+      "header": 3,
+      "hero": 1,
+      "quotes": 1,
+      "latest": 6,
+      "whats-on": 4,
+      "footer": 6
+    },
+    "1680": {
+      "header": 3,
+      "hero": 1,
+      "quotes": 1,
+      "latest": 6,
+      "whats-on": 4,
+      "footer": 6
+    }
+  },
+  "social": {
+    "390": {
+      "header": 3,
+      "title": 1,
+      "posts": 14,
+      "load-more": 0,
+      "footer": 6
+    },
+    "768": {
+      "header": 3,
+      "title": 1,
+      "posts": 14,
+      "load-more": 0,
+      "footer": 6
+    },
+    "1280": {
+      "header": 3,
+      "title": 1,
+      "posts": 14,
+      "load-more": 0,
+      "footer": 6
+    },
+    "1680": {
+      "header": 3,
+      "title": 1,
+      "posts": 14,
+      "load-more": 0,
+      "footer": 6
+    }
+  },
+  "post": {
+    "390": {
+      "header": 3,
+      "post-title": 2,
+      "post-content": 6,
+      "footer": 6
+    },
+    "768": {
+      "header": 3,
+      "post-title": 2,
+      "post-content": 6,
+      "footer": 6
+    },
+    "1280": {
+      "header": 3,
+      "post-title": 2,
+      "post-content": 6,
+      "footer": 6
+    },
+    "1680": {
+      "header": 3,
+      "post-title": 2,
+      "post-content": 6,
+      "footer": 6
+    }
+  },
+  "about": {
+    "390": {
+      "header": 3,
+      "gallery": 1,
+      "intro": 9,
+      "banner": 1,
+      "highlights": 5,
+      "story": 3,
+      "footer": 6
+    },
+    "768": {
+      "header": 3,
+      "gallery": 1,
+      "intro": 9,
+      "banner": 1,
+      "highlights": 5,
+      "story": 3,
+      "footer": 6
+    },
+    "1280": {
+      "header": 3,
+      "gallery": 1,
+      "intro": 9,
+      "banner": 1,
+      "highlights": 5,
+      "story": 3,
+      "footer": 6
+    },
+    "1680": {
+      "header": 3,
+      "gallery": 1,
+      "intro": 9,
+      "banner": 1,
+      "highlights": 5,
+      "story": 3,
+      "footer": 6
+    }
+  },
+  "events": {
+    "390": {
+      "header": 3,
+      "listings": 8,
+      "faq": 9,
+      "follow": 2,
+      "footer": 6
+    },
+    "768": {
+      "header": 3,
+      "listings": 8,
+      "faq": 9,
+      "follow": 2,
+      "footer": 6
+    },
+    "1280": {
+      "header": 3,
+      "listings": 8,
+      "faq": 9,
+      "follow": 2,
+      "footer": 6
+    },
+    "1680": {
+      "header": 3,
+      "listings": 8,
+      "faq": 9,
+      "follow": 2,
+      "footer": 6
+    }
+  }
+}

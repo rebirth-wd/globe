@@ -10,12 +10,18 @@ export async function preparePage(page, url) {
       await new Promise((resolve) => setTimeout(resolve, 40));
     }
     window.scrollTo(0, 0);
+    // Lazy images inside hidden content (e.g. posts held back for "Load more") never load, so
+    // each wait settles on load, error or a short timeout rather than hanging the gate.
     await Promise.all(
       [...document.images]
         .filter((image) => !image.complete)
         .map(
           (image) =>
-            new Promise((resolve) => image.addEventListener('load', resolve, { once: true })),
+            new Promise((resolve) => {
+              image.addEventListener('load', resolve, { once: true });
+              image.addEventListener('error', resolve, { once: true });
+              setTimeout(resolve, 3000);
+            }),
         ),
     );
   });

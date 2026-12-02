@@ -42,3 +42,24 @@ Ambiguities in the brief, and how they were resolved. Newest at the bottom of ea
   the repository secrets, so selection runs in `.github/workflows/unsplash.yml`: a search run saved
   previews, 36 photos were chosen by hand for palette fit, and a fetch run downloaded them and
   recorded each download with the API.
+
+## Shared components
+
+- Wordmark: SVG text stretched with `textLength` to the reference's 139×16 box (about 22% wider than the font's natural width) so its size is stable before fonts load.
+- Components that take `class` forward remaining attributes to their root, so parent scoped styles reach them.
+- Header: no basket, so the right-hand rule sits between the Visit dropdown and the "What's on" button. The header does not hide on scroll down (the reference only hides sub-navigation); `<html data-scrolling-down>` is exposed instead.
+- Header overlay: pages with a hero use `<Header overlay />` and mark the hero `data-header-overlay`. The header is fixed; pages without a hero pad their first section by `--header-height`.
+- Mobile menu is a `<nav>` disclosure (not a dialog), focus kept within the header, closes on Escape, link click or widening past 992px.
+- Accordion closed panels use `hidden="until-found"` so find-in-page still works.
+- Tabs filter one shared panel via `data-tab-item` groups (additions to the reference, which has no tabs: used to filter event listings).
+- Carousel: `autoplay: true` = 6000ms; autoplay and ticker pause on hover, focus, drag and when off screen (also meets WCAG 2.2.2). Draggable/InertiaPlugin ship only in the carousel chunk.
+- Graphics: `stars/` became `graphics/lights/FestoonLights.astro` (festoon bulbs fit a garden bar); the looping infographic is `graphics/loops/LoopTrail.astro`. `objects/` and `mocks/` were not created because nothing uses them.
+- Card titles use Inter 900, since Plus Jakarta Sans stops at 800.
+- Footer copyright year is read at render time; a module-level `new Date()` rendered 1970 in the Cloudflare prerender.
+- Hover colour transitions are CSS (`--duration-base`); everything that moves goes through `lib/motion.ts`.
+
+## Content scope (Alex, 2 Dec 2026)
+
+- Focus: main bar, raffles, live music; meals only once confirmed (not on the Facebook page).
+- Accommodation is mentioned (About story, FAQ) with no booking calendar or room details.
+- An undated directory-listing paragraph supplied by Alex was used for its general message only, without slang, rooms detail or the rating.

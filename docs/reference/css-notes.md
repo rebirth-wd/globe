@@ -5,10 +5,12 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
 "desktop" = ≥ md (992) unless noted.
 
 ## Grid
+
 - `grid-container`: 12-column CSS grid at desktop (6 below), column gap 16, side padding 16.
   Spans used: 6 of 12 = half (816 at 1680), 4 of 12 = third (539), 3 of 12 = quarter (400).
 
 ## Button
+
 - inline-flex, centred; display font 800, uppercase, tracking -0.02em, line-height 1, radius 0.
 - default: 18px, padding 8, magenta bg, white text. Hover: bg black, text white. Transition colour
   and background .3s.
@@ -18,6 +20,7 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
 - full-width option; "load more" style uses padding 15 30.
 
 ## Header (fixed, 56px tall, z above content)
+
 - Default: beige bg, black text. Over the hero (until hero bottom - 56px): transparent bg,
   beige text. Background transition .3s.
 - Links inherit colour, hover magenta, colour transition .3s.
@@ -33,20 +36,24 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
 - body gets a "scrolling down" state from scroll direction (used to hide sub-navigation).
 
 ## Hero (home)
+
 - min-height 100dvh, sits behind the header (margin-top -56). Photo fills, `object-fit: cover`,
   on a black backing at opacity .8. Content: beige, padding 56 16 30 (bottom 52 ≥ md), title pushed
   to the bottom (margin-top auto). h1 max-width 20ch. A 24px/900 (20px below md) kicker line with
   8px gap (16 below md); button margin-top 8 (16 below md).
 
 ## Quote band ("reviews")
+
 - violet bg, magenta text, padding 48 16. Carousel of quotes; page dots static below:
   margin-top 64, gap 8, left-aligned, 18px circles, beige; selected magenta; bg transition .3s.
 - Carousel: autoplay 6s, pause on hover, wraps, page dots, no arrows.
 
 ## Section header
+
 - centred, margin 40 top/bottom (80 ≥ md). h2 display 800, 40px (80 ≥ md), tracking 0, lh 1.
 
 ## Card (post)
+
 - column flex; image wrapper 1:1, grey bg, overflow hidden; image cover; hover scales image 1.01
   over .5s ease.
 - content: white bg, padding 16, column flex, items start.
@@ -59,17 +66,20 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
   journal page has no margin.
 
 ## Graphic band (opportunities header)
+
 - violet bg, orange-red text, padding-top 30, bottom 110 (250 ≥ md). h2 45px → 105 (≥ md) →
   144 (≥ lg), lh 1, tracking -0.02em.
 - decorative trail graphic over the band (`::after`, mix-blend-mode difference, centred,
   190% wide → 95% ≥ md). We replace it with original looping artwork.
 
 ## Feature row (job card)
+
 - 2px black top border, padding-top 20, bottom 44 (80 ≥ md). ≥ md: 12-col subgrid, text in cols 1–6,
   second column 7–11 (7–10 ≥ lg). Title orange-red, mb 12; link mt 34.
 - the listing: padding-top 40 (80 ≥ md), bottom 0 (40 ≥ md).
 
 ## Footer
+
 - violet bg, beige text.
 - top: padding 80/80, 1px beige bottom border; big wordmark across cols 2–11 (3–10 ≥ lg);
   contact columns: margin-top 40, row-gap 30, each centred column; heading orange-red body font
@@ -84,6 +94,7 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
   hover); nav links centred, gap 16 24; logos row margin-top 40; legal line margin-top 40, max 75ch.
 
 ## About: intro, gallery, oversized, banner, colour cards
+
 - intro text block margin 48 (110 ≥ md), text in cols 4–9 of 12 (816 wide at 1680).
 - gallery: carousel, draggable, centred cells, wraps, ticker (moves 0.5px per frame continuously);
   images 675×450 (480×320 below md), small gap.
@@ -96,6 +107,7 @@ Reference breakpoints map to ours at every QA width: 600px → `sm` (768), 900px
   row gap 16; title orange-red; paragraph weight 700.
 
 ## Events (networks list)
+
 - h2 56/61.6 (30/33 below md), mb 48 (24 below md), padding 0 16.
 - rows: image square in col 1 (of 4 at 1280/1680, wider at 768), content from the middle column:
   h3 orange-red 40/44 (24/26.4 below md), p mt 16, button mt 40. Row spacing ≈ 98 at 1680.

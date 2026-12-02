@@ -60,3 +60,6 @@ A promotional paragraph Alex found online, age unknown. Used only for its genera
 Accommodation confirmed by Alex on 2 Dec 2026: mention it, but no booking calendar or room details.
 Meals: Alex thinks the pub serves meals; not found on the Facebook page, so not on the site until confirmed.
 Not used, pending confirmation: the "4.4-star rating with 56 reviews" figure.
+Source of that copy: rymaps.com/business/globe-hotel-18hzy4 (read 2 Dec 2026). It is an auto-generated directory
+listing: the same paragraph, a 4.4/56 rating, the address, and generic directions text (car park, bus stop).
+No room details, prices or meals. Not used beyond the general message above.

@@ -51,7 +51,7 @@ export const aboutStory = {
   heading: 'More than a place for a drink',
   paragraphs: [
     'We have thrown out the old pub rulebook. The Globe has been spruced up, and the focus is on genuine hospitality and service that gets the details right, from the moment you walk in to the moment you head home.',
-    'Our team are locals who reckon you deserve the best Bundy has to offer. Come down, switch off, catch a band and reconnect with good company.',
+    'Our team are locals who believe you deserve the best Bundy has to offer. Come down, switch off, catch a band and reconnect with good company.',
   ],
 };
 

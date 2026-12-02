@@ -164,7 +164,8 @@ export function reveal(elements: Element[], signal: AbortSignal): void {
 /** Splits a heading into characters that rise in one after another. */
 export function revealCharacters(element: HTMLElement, signal: AbortSignal): void {
   motion(() => {
-    const split = SplitText.create(element, { type: 'chars', aria: 'auto' });
+    // Splitting words too keeps each word's characters in one wrapper, so lines only break between words.
+    const split = SplitText.create(element, { type: 'words,chars', aria: 'auto' });
     gsap.set(element, { autoAlpha: 1 });
     gsap.from(split.chars, {
       autoAlpha: 0,

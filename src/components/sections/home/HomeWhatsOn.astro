@@ -1,0 +1,120 @@
+---
+import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
+import Heading from '@components/ui/Heading.astro';
+import LoopTrail from '@components/graphics/loops/LoopTrail.astro';
+import { homeWhatsOn } from '@data/home';
+---
+
+<Section name="whats-on" class="home-whats-on" aria-labelledby="home-whats-on-heading">
+  <div class="home-whats-on__band">
+    <Heading
+      level={2}
+      size="graphic"
+      tone="curtain-orange"
+      reveal="characters"
+      id="home-whats-on-heading"
+      class="home-whats-on__heading"
+    >
+      {homeWhatsOn.heading}
+    </Heading>
+    <LoopTrail />
+  </div>
+  <div class="home-whats-on__listing">
+    <article class="home-whats-on__feature">
+      <div class="home-whats-on__lead" data-reveal="fade">
+        <Heading level={3} size="heading" tone="curtain-orange">
+          {homeWhatsOn.featureTitle}
+        </Heading>
+      </div>
+      <div class="home-whats-on__body" data-reveal="fade">
+        <p class="home-whats-on__kicker">{homeWhatsOn.featureKicker}</p>
+        <p class="home-whats-on__text">{homeWhatsOn.featureText}</p>
+        <Button href={homeWhatsOn.action.href} class="home-whats-on__action">
+          {homeWhatsOn.action.label}
+        </Button>
+      </div>
+    </article>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .home-whats-on__band {
+    position: relative;
+    padding: var(--spacing-30) var(--site-gutter) var(--spacing-110);
+    background-color: var(--color-festival-violet);
+
+    @variant md {
+      padding-bottom: var(--spacing-250);
+    }
+  }
+
+  /* Above the blended graphic so the trail never cuts through the letters. */
+  .home-whats-on__heading {
+    position: relative;
+    z-index: var(--z-raised);
+  }
+
+  .home-whats-on__listing {
+    padding: var(--spacing-40) var(--site-gutter) 0;
+
+    @variant md {
+      padding: var(--spacing-80) var(--site-gutter) var(--spacing-40);
+    }
+  }
+
+  .home-whats-on__feature {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--column-gutter);
+    padding: var(--spacing-20) 0 var(--spacing-44);
+    border-top: 2px solid var(--color-ink-black);
+
+    @variant md {
+      grid-template-columns: repeat(var(--grid-columns-wide), minmax(0, 1fr));
+      padding-bottom: var(--spacing-80);
+    }
+  }
+
+  .home-whats-on__lead,
+  .home-whats-on__body {
+    grid-column: 1 / -1;
+  }
+
+  .home-whats-on__lead {
+    @variant md {
+      grid-column: 1 / span 6;
+    }
+  }
+
+  .home-whats-on__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-top: var(--spacing-16);
+
+    @variant md {
+      grid-column: 7 / span 5;
+      margin-top: 0;
+    }
+
+    @variant lg {
+      grid-column: 7 / span 4;
+    }
+  }
+
+  .home-whats-on__kicker {
+    margin: 0;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .home-whats-on__text {
+    margin: 0;
+  }
+
+  .home-whats-on__action {
+    margin-top: var(--spacing-32);
+  }
+</style>

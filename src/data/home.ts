@@ -10,8 +10,11 @@ export const homeHero = {
   heading: "The Globe is Bundy's home of live music, cold drinks and good company",
   subheading: 'Live music Thursday to Sunday',
   action: { label: "See what's on", href: pages.events.path },
-  photo: 'cover' satisfies PhotoName,
+  photo: 'cover' as const satisfies PhotoName,
 };
+
+/** Accessible name of the quote carousel. */
+export const homeQuotesLabel = 'Words about the Globe';
 
 /** Lines taken word for word from posts on the pub's Facebook page. */
 export const homeQuotes: Quote[] = [

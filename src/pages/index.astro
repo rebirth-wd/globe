@@ -1,9 +1,20 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/layout/Header.astro';
+import Footer from '@components/layout/Footer.astro';
+import HomeHero from '@components/sections/home/HomeHero.astro';
+import HomeQuotes from '@components/sections/home/HomeQuotes.astro';
+import HomeLatest from '@components/sections/home/HomeLatest.astro';
+import HomeWhatsOn from '@components/sections/home/HomeWhatsOn.astro';
 ---
 
 <BaseLayout page="home">
+  <Header overlay />
   <main id="main">
-    <h1 data-reveal="characters">The Globe</h1>
+    <HomeHero />
+    <HomeQuotes />
+    <HomeLatest />
+    <HomeWhatsOn />
   </main>
+  <Footer />
 </BaseLayout>

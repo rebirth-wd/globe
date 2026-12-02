@@ -1,0 +1,58 @@
+---
+import Section from '@components/layout/Section.astro';
+import Carousel from '@components/ui/Carousel.astro';
+import { homeQuotes, homeQuotesLabel } from '@data/home';
+---
+
+<Section name="quotes" tone="violet" class="home-quotes">
+  <Carousel label={homeQuotesLabel} autoplay wrap dots>
+    {homeQuotes.map((quote) => (
+      <figure class="home-quotes__quote">
+        <blockquote class="home-quotes__text">
+          <p>{quote.text}</p>
+        </blockquote>
+        <figcaption class="home-quotes__source">
+          <cite>{quote.source}</cite>
+        </figcaption>
+      </figure>
+    ))}
+  </Carousel>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .home-quotes {
+    padding: var(--spacing-48) var(--site-gutter);
+  }
+
+  .home-quotes__quote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-heading-xs);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+
+    @variant md {
+      font-size: var(--text-heading-lg);
+    }
+  }
+
+  .home-quotes__text {
+    margin: 0;
+    color: var(--color-spotlight-magenta);
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .home-quotes__source {
+    color: var(--color-curtain-orange);
+
+    & cite {
+      font-style: normal;
+    }
+  }
+</style>

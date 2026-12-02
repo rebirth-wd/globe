@@ -1,0 +1,72 @@
+---
+import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
+import Heading from '@components/ui/Heading.astro';
+import SocialCard from '@components/sections/social/SocialCard.astro';
+import { homeLatest } from '@data/home';
+import { postsByDate } from '@data/social';
+
+const posts = postsByDate.slice(0, homeLatest.count);
+---
+
+<Section name="latest" class="home-latest" aria-labelledby="home-latest-heading">
+  <div class="home-latest__header">
+    <Heading level={2} size="display" reveal="fade" id="home-latest-heading">
+      {homeLatest.heading}
+    </Heading>
+    <Button href={homeLatest.allPosts.href} variant="black" data-reveal="fade">
+      {homeLatest.allPosts.label}
+    </Button>
+  </div>
+  <ul class="home-latest__list">
+    {posts.map((post) => (
+      <li class="home-latest__item" data-reveal="fade">
+        <SocialCard post={post} headingLevel={3} />
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* Outer margins sit outside the section box, as on the reference listing. */
+  .home-latest {
+    margin: var(--spacing-40) 0;
+    padding-inline: var(--site-gutter);
+
+    @variant md {
+      margin: var(--spacing-80) 0 var(--spacing-120);
+    }
+  }
+
+  .home-latest__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    margin-bottom: var(--spacing-40);
+
+    @variant md {
+      margin-bottom: var(--spacing-80);
+    }
+  }
+
+  .home-latest__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-16) var(--column-gutter);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @variant sm {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @variant md {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

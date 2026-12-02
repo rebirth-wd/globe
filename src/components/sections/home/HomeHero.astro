@@ -1,0 +1,102 @@
+---
+import { Image } from 'astro:assets';
+import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
+import Heading from '@components/ui/Heading.astro';
+import { homeHero } from '@data/home';
+import { photos } from '@data/photos';
+
+const photo = photos[homeHero.photo];
+---
+
+<Section name="hero" tone="black" class="home-hero" data-header-overlay>
+  <Image
+    class="home-hero__image"
+    src={photo.src}
+    alt={photo.alt}
+    widths={[640, 960, photo.src.width]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="home-hero__content">
+    <Heading level={1} size="display" reveal="characters" class="home-hero__heading">
+      {homeHero.heading}
+    </Heading>
+    <p class="home-hero__subheading">{homeHero.subheading}</p>
+    <Button
+      href={homeHero.action.href}
+      variant="violet"
+      size="large"
+      fullWidth="mobile"
+      class="home-hero__action"
+    >
+      {homeHero.action.label}
+    </Button>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* Fills the first screen behind the fixed header; the copy sits at the bottom. */
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Dimmed over the black backing so the beige copy stays readable on bright photos. */
+  .home-hero__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.8;
+  }
+
+  .home-hero__content {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: var(--header-height) var(--site-gutter) var(--spacing-30);
+    color: var(--color-blush-cardstock);
+
+    @variant md {
+      padding-bottom: calc(var(--spacing-48) + var(--spacing-4));
+    }
+  }
+
+  .home-hero__heading {
+    max-width: var(--heading-measure);
+  }
+
+  .home-hero__subheading {
+    margin: var(--spacing-16) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--text-heading-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+
+    @variant md {
+      margin-top: var(--spacing-8);
+      font-size: var(--text-heading);
+      line-height: var(--leading-tight);
+    }
+  }
+
+  .home-hero__action {
+    margin-top: var(--spacing-16);
+
+    @variant md {
+      margin-top: var(--spacing-8);
+    }
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import '@styles/global.css';
+import { pages, type PageKey } from '@data/pages';
+import { site } from '@data/site';
+import cover from '@assets/images/cover.png';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  page: PageKey;
+  /** Overrides the page's default share image, e.g. a post's lead photo. */
+  shareImage?: ImageMetadata;
+  /** Overrides the page title and description for detail routes such as a social post. */
+  title?: string;
+  description?: string;
+}
+
+const { page, shareImage = cover, title, description } = Astro.props;
+const meta = pages[page];
+const pageTitle = title ?? meta.title;
+const pageDescription = description ?? meta.description;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = await getImage({ src: shareImage, width: 1200, height: 630, format: 'jpg' });
+const ogImageUrl = new URL(ogImage.src, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={meta.themeColor} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline>
+      // Hides reveal targets before first paint only when motion will run, so content never
+      // flashes and stays visible without JavaScript or with reduced motion.
+      if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+        document.documentElement.dataset.motion = 'on';
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+    <script>
+      import { onPage, reveal, revealCharacters } from '@lib/motion';
+
+      onPage((signal) => {
+        reveal([...document.querySelectorAll('[data-reveal="fade"]')], signal);
+        document
+          .querySelectorAll<HTMLElement>('[data-reveal="characters"]')
+          .forEach((element) => revealCharacters(element, signal));
+      });
+    </script>
+  </body>
+</html>

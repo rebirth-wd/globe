@@ -8,7 +8,9 @@ const key = process.env.UNSPLASH_ACCESS_KEY;
 if (!key) throw new Error('UNSPLASH_ACCESS_KEY is not set');
 
 const api = async (url) => {
-  const res = await fetch(url, { headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' } });
+  const res = await fetch(url, {
+    headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' },
+  });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 };
@@ -58,7 +60,13 @@ if (mode === 'fetch') {
       await api(p.downloadLocation);
       await save(`${p.raw}&w=2400&q=78&fm=jpg`, file);
     }
-    credits.push({ name: p.name, id: p.id, photographer: p.photographer, profile: p.profile, page: p.page });
+    credits.push({
+      name: p.name,
+      id: p.id,
+      photographer: p.photographer,
+      profile: p.profile,
+      page: p.page,
+    });
   }
   await writeFile(`${root}/credits.json`, JSON.stringify(credits, null, 2) + '\n');
   await rm(`${root}/candidates`, { recursive: true, force: true });

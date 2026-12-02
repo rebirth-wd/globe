@@ -1,0 +1,49 @@
+import { pages } from './pages';
+import { site, fullAddress } from './site';
+
+export interface NavigationLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+export interface NavigationGroup {
+  label: string;
+  links: NavigationLink[];
+}
+
+export const primaryNavigation: NavigationLink[] = [
+  { label: 'About', href: pages.about.path },
+  { label: 'Social', href: pages.social.path },
+  { label: 'Upcoming events', href: pages.events.path },
+];
+
+export const visitMenu: NavigationGroup = {
+  label: 'Visit',
+  links: [
+    { label: 'Get directions', href: site.mapUrl, external: true },
+    { label: `Call ${site.phone.display}`, href: site.phone.href },
+    { label: 'Email us', href: `mailto:${site.email}` },
+  ],
+};
+
+export const headerAction: NavigationLink = { label: "What's on", href: pages.events.path };
+
+export const socialLinks: NavigationLink[] = [
+  { label: 'Instagram', href: site.social.instagram, external: true },
+  { label: 'Facebook', href: site.social.facebook, external: true },
+];
+
+export const footerNavigation: NavigationLink[] = [
+  { label: 'Home', href: pages.home.path },
+  ...primaryNavigation,
+  { label: 'Directions', href: site.mapUrl, external: true },
+];
+
+export const footerContact = {
+  address: fullAddress,
+  groups: [
+    { heading: 'Call', label: site.phone.display, href: site.phone.href },
+    { heading: 'Email', label: site.email, href: `mailto:${site.email}` },
+  ],
+};

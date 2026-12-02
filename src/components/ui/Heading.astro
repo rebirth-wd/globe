@@ -1,0 +1,157 @@
+---
+import { textColor, type ColorToken } from '@lib/tokens';
+
+/**
+ * Type-scale roles, each with its small and large size (switching at md, and lg for `graphic`):
+ * display 40→80, poster 40→10vw→12vw (max 180), graphic 45→105→144, feature 45→105,
+ * heading-lg 30→56, heading 24→40, card 20→24 (body font), label 20→24 (body font),
+ * eyebrow 20→22 uppercase.
+ */
+export type HeadingSize =
+  | 'display'
+  | 'poster'
+  | 'graphic'
+  | 'feature'
+  | 'heading-lg'
+  | 'heading'
+  | 'card'
+  | 'label'
+  | 'eyebrow';
+
+interface Props {
+  level: 1 | 2 | 3 | 4 | 5 | 6;
+  size: HeadingSize;
+  /** Text colour token; inherits the section's colour when left out. */
+  tone?: ColorToken;
+  align?: 'start' | 'center';
+  reveal?: 'fade' | 'characters' | false;
+  id?: string;
+  class?: string;
+}
+
+const {
+  level,
+  size,
+  tone,
+  align = 'start',
+  reveal = false,
+  id,
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = `h${level}` as const;
+---
+
+<Tag
+  id={id}
+  class:list={[
+    'heading',
+    `heading--${size}`,
+    align === 'center' && 'heading--center',
+    tone && textColor[tone],
+    className,
+  ]}
+  data-reveal={reveal || undefined}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  @reference '@styles/global.css';
+
+  .heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-tight);
+    overflow-wrap: break-word;
+  }
+
+  .heading--center {
+    text-align: center;
+  }
+
+  .heading--display {
+    font-size: var(--text-heading);
+    line-height: var(--leading-none);
+    letter-spacing: var(--tracking-normal);
+
+    @variant md {
+      font-size: var(--text-display);
+    }
+  }
+
+  .heading--poster {
+    font-size: var(--text-heading);
+    line-height: var(--leading-none);
+    text-transform: uppercase;
+
+    @variant sm {
+      font-size: var(--text-poster-fluid);
+    }
+
+    @variant md {
+      font-size: min(var(--text-poster-fluid-lg), var(--text-poster-xl));
+    }
+  }
+
+  .heading--graphic,
+  .heading--feature {
+    font-size: var(--text-heading-md);
+    line-height: var(--leading-none);
+
+    @variant md {
+      font-size: var(--text-poster);
+    }
+  }
+
+  .heading--graphic {
+    @variant lg {
+      font-size: var(--text-poster-lg);
+    }
+  }
+
+  .heading--heading-lg {
+    font-size: var(--text-heading-xs);
+    line-height: var(--leading-tight);
+
+    @variant md {
+      font-size: var(--text-heading-lg);
+    }
+  }
+
+  .heading--heading {
+    font-size: var(--text-heading-sm);
+    line-height: var(--leading-tight);
+
+    @variant md {
+      font-size: var(--text-heading);
+    }
+  }
+
+  .heading--card,
+  .heading--label {
+    font-family: var(--font-body);
+    font-size: var(--text-title);
+    line-height: var(--leading-snug);
+
+    @variant md {
+      font-size: var(--text-heading-sm);
+    }
+  }
+
+  .heading--card {
+    font-weight: var(--font-weight-black);
+  }
+
+  .heading--eyebrow {
+    font-size: var(--text-title);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+
+    @variant md {
+      font-size: var(--text-subheading);
+    }
+  }
+</style>

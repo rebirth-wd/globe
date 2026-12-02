@@ -1,0 +1,19 @@
+---
+import Dropdown from '@components/ui/Dropdown.astro';
+import { visitMenu } from '@data/navigation';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+---
+
+<Dropdown
+  id="visit-menu"
+  label={visitMenu.label}
+  links={visitMenu.links}
+  align="end"
+  class={className}
+  {...rest}
+/>

@@ -1,0 +1,112 @@
+---
+export interface TabItem {
+  /** Kebab-case id that items in the panel name in data-tab-item. */
+  id: string;
+  label: string;
+  /** Shows every item, whatever its group. */
+  showsAll?: boolean;
+}
+
+interface Props {
+  /** Unique id prefix for the tabs and the panel. */
+  id: string;
+  /** Accessible name of the tab list. */
+  label: string;
+  tabs: TabItem[];
+  /** Id of the tab selected first; the first tab when left out. */
+  selected?: string;
+  class?: string;
+}
+
+const { id, label, tabs, selected = tabs[0]?.id, class: className, ...rest } = Astro.props;
+const panelId = `${id}-panel`;
+const tabId = (tab: TabItem): string => `${id}-tab-${tab.id}`;
+const initial = tabs.find((tab) => tab.id === selected) ?? tabs[0];
+---
+
+<div class:list={['tabs', className]} data-tabs {...rest}>
+  <div class="tabs__list" role="tablist" aria-label={label}>
+    {tabs.map((tab) => {
+      const active = tab === initial;
+      return (
+        <button
+          id={tabId(tab)}
+          type="button"
+          class="tabs__tab"
+          role="tab"
+          aria-selected={active ? 'true' : 'false'}
+          aria-controls={panelId}
+          tabindex={active ? 0 : -1}
+          data-tab={tab.id}
+          data-tab-all={tab.showsAll || undefined}
+        >
+          {tab.label}
+        </button>
+      );
+    })}
+  </div>
+  <div
+    id={panelId}
+    class="tabs__panel"
+    role="tabpanel"
+    aria-labelledby={initial ? tabId(initial) : undefined}
+  >
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initTabs } from '@lib/tabs';
+
+  onPage(initTabs);
+</script>
+
+<style>
+  .tabs__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+  }
+
+  .tabs__tab {
+    position: relative;
+    padding: var(--spacing-8) var(--spacing-16);
+    border: 1px solid var(--color-ink-black);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-blush-cardstock);
+    color: var(--color-ink-black);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-compact);
+    cursor: pointer;
+    transition:
+      color var(--duration-base),
+      background-color var(--duration-base);
+
+    /* Grows the hit area to the touch minimum without changing the pill. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      min-height: var(--touch-target);
+      height: 100%;
+      transform: translateY(-50%);
+    }
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+  }
+
+  .tabs__tab[aria-selected='true'] {
+    background-color: var(--color-ink-black);
+    color: var(--color-blush-cardstock);
+  }
+
+  .tabs__panel {
+    margin-top: var(--spacing-40);
+  }
+</style>

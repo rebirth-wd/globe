@@ -1,0 +1,68 @@
+---
+import { site } from '@data/site';
+
+interface Props {
+  /** `header` is 16px tall (cap height); `footer` fills the width of its container. */
+  size: 'header' | 'footer';
+  /** Accessible name of the mark. */
+  title?: string;
+  class?: string;
+}
+
+const { size, title = site.name, class: className, ...rest } = Astro.props;
+
+/*
+ * The reference wordmark is 139 x 16 (header) and 1093 x 126 (footer), both 8.69:1. The text is
+ * drawn with its cap height filling the box and stretched to that ratio with textLength, so the
+ * box stays the same size whether or not the web font has loaded.
+ */
+const width = 1390;
+const height = 160;
+const capHeightRatio = 0.75;
+const fontSize = height / capHeightRatio;
+---
+
+<svg
+  class:list={['logo-mark', `logo-mark--${size}`, className]}
+  viewBox={`0 0 ${width} ${height}`}
+  role="img"
+  aria-label={title}
+  {...rest}
+>
+  <text
+    class="logo-mark__text"
+    x="0"
+    y={height}
+    font-size={fontSize}
+    textLength={width}
+    lengthAdjust="spacingAndGlyphs"
+    aria-hidden="true"
+  >
+    {site.wordmark.toUpperCase()}
+  </text>
+</svg>
+
+<style>
+  .logo-mark {
+    display: block;
+    overflow: visible;
+    fill: currentColor;
+  }
+
+  .logo-mark__text {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-extrabold);
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .logo-mark--header {
+    height: var(--wordmark-height);
+    width: auto;
+    aspect-ratio: var(--wordmark-ratio);
+  }
+
+  .logo-mark--footer {
+    width: 100%;
+    height: auto;
+  }
+</style>

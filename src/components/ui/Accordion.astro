@@ -1,0 +1,133 @@
+---
+import Minus from '@components/graphics/icons/Minus.astro';
+import Plus from '@components/graphics/icons/Plus.astro';
+
+export interface AccordionItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  /** Unique id prefix for the triggers and panels. */
+  id: string;
+  items: AccordionItem[];
+  /** Level of the heading that wraps each question, to fit the page outline. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  class?: string;
+}
+
+const { id, items, headingLevel = 3, class: className, ...rest } = Astro.props;
+const HeadingTag = `h${headingLevel}` as const;
+---
+
+<div class:list={['accordion', className]} data-accordion {...rest}>
+  {items.map((item, index) => {
+    const triggerId = `${id}-trigger-${index}`;
+    const panelId = `${id}-panel-${index}`;
+    return (
+      <div class="accordion__item">
+        <HeadingTag class="accordion__heading">
+          <button
+            id={triggerId}
+            type="button"
+            class="accordion__trigger"
+            aria-expanded="false"
+            aria-controls={panelId}
+            data-accordion-trigger
+          >
+            <span class="accordion__question">{item.question}</span>
+            <span class="accordion__icon accordion__icon--open">
+              <Plus />
+            </span>
+            <span class="accordion__icon accordion__icon--close">
+              <Minus />
+            </span>
+          </button>
+        </HeadingTag>
+        <div
+          id={panelId}
+          class="accordion__panel"
+          role="region"
+          aria-labelledby={triggerId}
+          hidden="until-found"
+          data-animation="accordion"
+        >
+          <p class="accordion__answer">{item.answer}</p>
+        </div>
+      </div>
+    );
+  })}
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initAccordions } from '@lib/accordion';
+
+  onPage(initAccordions);
+</script>
+
+<style>
+  @reference '@styles/global.css';
+
+  .accordion {
+    border-bottom: 1px solid var(--color-ink-black);
+  }
+
+  .accordion__item {
+    border-top: 1px solid var(--color-ink-black);
+  }
+
+  .accordion__heading {
+    margin: 0;
+  }
+
+  .accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    width: 100%;
+    min-height: var(--touch-target);
+    padding: var(--spacing-16) 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-subheading);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    text-align: start;
+    cursor: pointer;
+    transition: color var(--duration-base);
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+
+    @variant md {
+      padding-block: var(--spacing-24);
+      font-size: var(--text-heading-sm);
+    }
+  }
+
+  .accordion__icon {
+    display: flex;
+    flex: none;
+  }
+
+  .accordion__trigger[aria-expanded='true'] .accordion__icon--open,
+  .accordion__trigger[aria-expanded='false'] .accordion__icon--close {
+    display: none;
+  }
+
+  .accordion__panel {
+    overflow: hidden;
+  }
+
+  .accordion__answer {
+    max-width: var(--content-measure);
+    margin: 0;
+    padding-bottom: var(--spacing-24);
+  }
+</style>

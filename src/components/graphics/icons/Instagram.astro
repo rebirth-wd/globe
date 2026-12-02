@@ -1,0 +1,28 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+interface Props extends HTMLAttributes<'svg'> {
+  /** Accessible name; leave out when a visible or aria label already names the control. */
+  title?: string;
+}
+
+const { title, ...rest } = Astro.props;
+---
+
+<svg
+  viewBox="0 0 20 20"
+  width="20"
+  height="20"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  role={title ? 'img' : undefined}
+  aria-hidden={title ? undefined : 'true'}
+  focusable="false"
+  {...rest}
+>
+  {title && <title>{title}</title>}
+  <rect x="1.5" y="1.5" width="17" height="17" rx="5" />
+  <circle cx="10" cy="10" r="4" />
+  <circle cx="15" cy="5" r="0.6" fill="currentColor" stroke="none" />
+</svg>

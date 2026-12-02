@@ -1,0 +1,132 @@
+---
+import Chevron from '@components/graphics/icons/Chevron.astro';
+import type { NavigationLink } from '@data/navigation';
+
+interface Props {
+  /** Unique id; the menu is `${id}-menu`. */
+  id: string;
+  label: string;
+  links: NavigationLink[];
+  /** Which edge of the button the menu lines up with. */
+  align?: 'start' | 'end';
+  class?: string | undefined;
+}
+
+const { id, label, links, align = 'start', class: className, ...rest } = Astro.props;
+const menuId = `${id}-menu`;
+---
+
+<div class:list={['dropdown', `dropdown--${align}`, className]} data-dropdown {...rest}>
+  <button
+    id={id}
+    type="button"
+    class="dropdown__toggle"
+    aria-expanded="false"
+    aria-controls={menuId}
+    data-dropdown-toggle
+  >
+    <span>{label}</span>
+    <span class="dropdown__chevron">
+      <Chevron />
+    </span>
+  </button>
+  <ul id={menuId} class="dropdown__menu" hidden data-dropdown-menu>
+    {links.map((link) => (
+      <li>
+        <a
+          class="dropdown__link"
+          href={link.href}
+          target={link.external ? '_blank' : undefined}
+          rel={link.external ? 'noopener noreferrer' : undefined}
+        >
+          {link.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initDropdowns } from '@lib/dropdown';
+
+  onPage(initDropdowns);
+</script>
+
+<style>
+  .dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .dropdown__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    height: 100%;
+    min-height: var(--touch-target);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-compact);
+    cursor: pointer;
+    transition: color var(--duration-base);
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+  }
+
+  .dropdown__chevron {
+    display: inline-flex;
+  }
+
+  .dropdown__toggle[aria-expanded='true'] .dropdown__chevron {
+    rotate: 180deg;
+  }
+
+  .dropdown__menu {
+    position: absolute;
+    top: 100%;
+    z-index: var(--z-raised);
+    min-width: var(--dropdown-width);
+    margin: 0;
+    padding: var(--spacing-8) 0;
+    border: 1px solid var(--color-ink-black);
+    background-color: var(--color-blush-cardstock);
+    color: var(--color-ink-black);
+    list-style: none;
+  }
+
+  .dropdown--start .dropdown__menu {
+    left: 0;
+  }
+
+  .dropdown--end .dropdown__menu {
+    right: 0;
+  }
+
+  .dropdown__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: var(--spacing-8) var(--spacing-16);
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-compact);
+    text-decoration: none;
+    transition: color var(--duration-base);
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+  }
+</style>

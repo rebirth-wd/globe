@@ -1,0 +1,76 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type SectionTone = 'beige' | 'violet' | 'black' | 'white';
+
+interface Props extends HTMLAttributes<'section'> {
+  /** Kebab-case section name, written to data-section for the layout and motion gates. */
+  name: string;
+  tone?: SectionTone;
+  as?: 'section' | 'div' | 'header' | 'footer';
+  /** Lays children on the 6-column (12 from md) grid with the site gutter. */
+  grid?: boolean;
+}
+
+const {
+  name,
+  tone = 'beige',
+  as: Tag = 'section',
+  grid = false,
+  class: className,
+  ...rest
+} = Astro.props;
+
+if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
+  throw new Error(`Section name "${name}" must be kebab-case.`);
+}
+---
+
+<Tag
+  class:list={['section', `section--${tone}`, grid && 'section--grid', className]}
+  data-section={name}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  @reference '@styles/global.css';
+
+  .section {
+    position: relative;
+    background-color: var(--section-background);
+    color: var(--section-color);
+  }
+
+  .section--beige {
+    --section-background: var(--color-blush-cardstock);
+    --section-color: var(--color-ink-black);
+  }
+
+  .section--violet {
+    --section-background: var(--color-festival-violet);
+    --section-color: var(--color-blush-cardstock);
+  }
+
+  .section--black {
+    --section-background: var(--color-ink-black);
+    --section-color: var(--color-paper-white);
+  }
+
+  .section--white {
+    --section-background: var(--color-paper-white);
+    --section-color: var(--color-ink-black);
+  }
+
+  .section--grid {
+    display: grid;
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+    column-gap: var(--column-gutter);
+    padding-inline: var(--site-gutter);
+
+    @variant md {
+      --grid-columns: var(--grid-columns-wide);
+    }
+  }
+</style>

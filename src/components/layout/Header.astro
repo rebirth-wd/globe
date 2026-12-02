@@ -1,0 +1,253 @@
+---
+import Button from '@components/ui/Button.astro';
+import SocialIcon from '@components/graphics/icons/SocialIcon.astro';
+import HeaderDropdown from './HeaderDropdown.astro';
+import LogoMark from './LogoMark.astro';
+import MobileMenu from './MobileMenu.astro';
+import { pages } from '@data/pages';
+import { headerAction, primaryNavigation, socialLinks } from '@data/navigation';
+import { headerLabels } from '@data/ui';
+import { isCurrentPath } from '@lib/paths';
+
+interface Props {
+  /**
+   * Start transparent with beige text, for pages whose first element carries
+   * data-header-overlay (the home hero). The script keeps this in step with scrolling.
+   */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+const { pathname } = Astro.url;
+---
+
+<header
+  class="site-header"
+  data-section="header"
+  data-site-header
+  data-overlay={String(overlay)}
+  data-menu-open="false"
+>
+  <a class="site-header__skip-link" href="#main" data-skip-link>
+    {headerLabels.skipLink}
+  </a>
+  <div class="site-header__bar">
+    <div class="site-header__start">
+      <a class="site-header__home" href={pages.home.path}>
+        <LogoMark size="header" />
+      </a>
+      <nav class="site-header__nav" aria-label={headerLabels.primaryNavigation}>
+        <ul class="site-header__nav-list">
+          {primaryNavigation.map((link) => {
+            const current = isCurrentPath(link.href, pathname);
+            return (
+              <li>
+                <a
+                  class:list={[
+                    'site-header__nav-link',
+                    current && 'site-header__nav-link--current',
+                  ]}
+                  href={link.href}
+                  aria-current={current ? 'page' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
+    <div class="site-header__end">
+      <div class="site-header__visit">
+        <HeaderDropdown />
+      </div>
+      <span class="site-header__rule" aria-hidden="true"></span>
+      <Button href={headerAction.href}>{headerAction.label}</Button>
+      <ul class="site-header__social" aria-label={headerLabels.socialNavigation}>
+        {socialLinks.map((link) => (
+          <li>
+            <a
+              class="site-header__social-link"
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.label}
+            >
+              <SocialIcon network={link.network} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      <MobileMenu pathname={pathname} />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initHeader } from '@lib/header';
+
+  onPage(initHeader);
+</script>
+
+<style>
+  @reference '@styles/global.css';
+
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    height: var(--header-height);
+    background-color: var(--color-blush-cardstock);
+    color: var(--color-ink-black);
+    transition:
+      background-color var(--duration-base),
+      color var(--duration-base);
+  }
+
+  .site-header[data-overlay='true'],
+  .site-header[data-menu-open='true'] {
+    background-color: var(--color-transparent);
+    color: var(--color-blush-cardstock);
+  }
+
+  .site-header__skip-link {
+    position: absolute;
+    top: 0;
+    left: var(--site-gutter);
+    z-index: var(--z-skip-link);
+    padding: var(--spacing-8) var(--spacing-16);
+    background-color: var(--color-spotlight-magenta);
+    color: var(--color-paper-white);
+    font-weight: var(--font-weight-bold);
+    transform: translateY(-100%);
+
+    &:focus-visible {
+      transform: none;
+    }
+  }
+
+  .site-header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding-inline: var(--site-gutter);
+  }
+
+  .site-header__start,
+  .site-header__end {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .site-header__end {
+    gap: var(--spacing-16);
+  }
+
+  .site-header__home {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    color: inherit;
+  }
+
+  .site-header__nav {
+    position: relative;
+    display: none;
+    height: 100%;
+    padding-inline-start: var(--spacing-36);
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(var(--spacing-36) / 2 - 1px);
+      width: 2px;
+      height: var(--header-rule-height);
+      background-color: currentColor;
+      transform: translateY(-50%);
+    }
+
+    @variant md {
+      display: block;
+    }
+  }
+
+  .site-header__nav-list {
+    display: flex;
+    gap: var(--spacing-16);
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-bold);
+    line-height: var(--leading-compact);
+    text-decoration: none;
+    transition: color var(--duration-base);
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+  }
+
+  .site-header__nav-link--current::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--nav-indicator-height);
+    background-color: var(--color-spotlight-magenta);
+  }
+
+  .site-header__visit,
+  .site-header__rule,
+  .site-header__social {
+    display: none;
+
+    @variant md {
+      display: flex;
+    }
+  }
+
+  .site-header__visit {
+    height: 100%;
+  }
+
+  .site-header__rule {
+    width: 2px;
+    height: var(--header-rule-height);
+    background-color: currentColor;
+  }
+
+  .site-header__social {
+    align-items: center;
+    gap: var(--spacing-20);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .site-header__social-link {
+    display: flex;
+    align-items: center;
+    height: var(--social-icon-size);
+    color: inherit;
+    transition: color var(--duration-base);
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+  }
+</style>

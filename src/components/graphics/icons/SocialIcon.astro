@@ -1,0 +1,16 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import type { SocialNetwork } from '@data/navigation';
+import Facebook from './Facebook.astro';
+import Instagram from './Instagram.astro';
+
+interface Props extends HTMLAttributes<'svg'> {
+  network: SocialNetwork;
+}
+
+const { network, ...rest } = Astro.props;
+const icons = { instagram: Instagram, facebook: Facebook } as const;
+const Icon = icons[network];
+---
+
+<Icon {...rest} />

@@ -1,0 +1,153 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+export type ButtonVariant = 'magenta' | 'violet' | 'black' | 'white' | 'orange' | 'beige';
+export type ButtonSize = 'default' | 'large';
+
+interface Props extends Omit<HTMLAttributes<'button'>, 'type'> {
+  /** Renders a link when set, otherwise a button. */
+  href?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  /** `mobile` fills the width only below the sm breakpoint, as the home hero does. */
+  fullWidth?: boolean | 'mobile';
+  /** Opens the link in a new tab. */
+  external?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+}
+
+const {
+  href,
+  variant = 'magenta',
+  size = 'default',
+  fullWidth = false,
+  external = false,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const classes = [
+  'button',
+  `button--${variant}`,
+  size === 'large' && 'button--large',
+  fullWidth === true && 'button--full-width',
+  fullWidth === 'mobile' && 'button--full-width-mobile',
+  className,
+];
+---
+
+{href ? (
+  <a
+    href={href}
+    class:list={classes}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
+    {...rest}
+  >
+    <slot />
+  </a>
+) : (
+  <button type={type} class:list={classes} {...rest}>
+    <slot />
+  </button>
+)}
+
+<style>
+  @reference '@styles/global.css';
+
+  .button {
+    --button-background: var(--color-spotlight-magenta);
+    --button-color: var(--color-paper-white);
+    --button-hover-background: var(--color-ink-black);
+    --button-hover-color: var(--color-paper-white);
+
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8);
+    border: 0;
+    border-radius: var(--radius-none);
+    background-color: var(--button-background);
+    color: var(--button-color);
+    font-family: var(--font-display);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-none);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      color var(--duration-base),
+      background-color var(--duration-base);
+
+    /* Grows the hit area to the touch minimum without changing the measured box. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      min-height: var(--touch-target);
+      height: 100%;
+      transform: translateY(-50%);
+    }
+
+    &:hover {
+      background-color: var(--button-hover-background);
+      color: var(--button-hover-color);
+    }
+  }
+
+  .button--violet {
+    --button-background: var(--color-festival-violet);
+  }
+
+  .button--black {
+    --button-background: var(--color-ink-black);
+    --button-hover-background: var(--color-spotlight-magenta);
+  }
+
+  .button--white,
+  .button--orange,
+  .button--beige {
+    --button-color: var(--color-ink-black);
+    --button-hover-background: var(--color-spotlight-magenta);
+  }
+
+  .button--white {
+    --button-background: var(--color-paper-white);
+  }
+
+  .button--orange {
+    --button-background: var(--color-curtain-orange);
+  }
+
+  .button--beige {
+    --button-background: var(--color-blush-cardstock);
+  }
+
+  .button--large {
+    padding: var(--spacing-16);
+    font-size: var(--text-title);
+    line-height: var(--leading-snug);
+
+    @variant md {
+      font-size: var(--text-subheading);
+    }
+  }
+
+  .button--full-width {
+    width: 100%;
+  }
+
+  .button--full-width-mobile {
+    width: 100%;
+
+    @variant sm {
+      width: auto;
+    }
+  }
+</style>

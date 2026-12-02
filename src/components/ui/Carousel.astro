@@ -1,0 +1,152 @@
+---
+import { carouselLabels } from '@data/ui';
+import type { CarouselOptions } from '@lib/carousel';
+
+interface Props extends Partial<CarouselOptions> {
+  /** Accessible name of the carousel. */
+  label: string;
+  /** `full` makes every cell as wide as the carousel; `auto` lets each cell size itself. */
+  cellWidth?: 'full' | 'auto';
+  /** Space between cells. */
+  gap?: 'none' | 'small' | 'gutter';
+  class?: string;
+}
+
+const {
+  label,
+  cellWidth = 'full',
+  gap = 'none',
+  class: className,
+  autoplay,
+  align,
+  wrap,
+  draggable,
+  dots,
+  ticker,
+  adaptiveHeight,
+  ...rest
+} = Astro.props;
+
+// Options left out are dropped by JSON and fall back to the script's defaults.
+const options = JSON.stringify({ autoplay, align, wrap, draggable, dots, ticker, adaptiveHeight });
+---
+
+<div
+  class:list={['carousel', className]}
+  role="region"
+  aria-roledescription={carouselLabels.roleDescription}
+  aria-label={label}
+  data-carousel={options}
+  {...rest}
+>
+  <div
+    class:list={['carousel__viewport', draggable !== false && 'carousel__viewport--draggable']}
+    tabindex="0"
+    data-carousel-viewport
+    data-animation="carousel"
+  >
+    <div
+      class:list={[
+        'carousel__track',
+        `carousel__track--${cellWidth}`,
+        `carousel__track--gap-${gap}`,
+      ]}
+      data-carousel-track
+    >
+      <slot />
+    </div>
+  </div>
+  {dots && (
+    <>
+      <div
+        class="carousel__dots"
+        role="group"
+        aria-label={carouselLabels.pagination}
+        data-carousel-dots
+      />
+      <template data-carousel-dot-template>
+        <button type="button" class="carousel__dot" />
+      </template>
+    </>
+  )}
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initCarousels } from '@lib/carousel';
+
+  onPage(initCarousels);
+</script>
+
+<style>
+  .carousel__viewport {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .carousel__viewport--draggable {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  .carousel__track {
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    align-items: start;
+    user-select: none;
+  }
+
+  .carousel__track--full {
+    grid-auto-columns: 100%;
+  }
+
+  .carousel__track--auto {
+    grid-auto-columns: max-content;
+  }
+
+  .carousel__track--gap-small {
+    column-gap: var(--spacing-8);
+  }
+
+  .carousel__track--gap-gutter {
+    column-gap: var(--column-gutter);
+  }
+
+  /* Reserves the dots' height before the script adds them, so nothing shifts. */
+  .carousel__dots {
+    display: flex;
+    gap: var(--spacing-8);
+    min-height: var(--pagination-dot-size);
+    margin-top: var(--spacing-64);
+  }
+
+  .carousel__dot {
+    position: relative;
+    width: var(--pagination-dot-size);
+    height: var(--pagination-dot-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-round);
+    background-color: var(--color-blush-cardstock);
+    cursor: pointer;
+    transition: background-color var(--duration-base);
+
+    /* Taller hit area for touch without moving the dots apart. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: var(--touch-target);
+      transform: translateY(-50%);
+    }
+
+    &[aria-current='true'] {
+      background-color: var(--color-spotlight-magenta);
+    }
+  }
+</style>

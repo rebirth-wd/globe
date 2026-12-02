@@ -1,0 +1,49 @@
+---
+interface Props {
+  /** How far the content travels each way, as a percentage of the wrapper's height. */
+  yPercent?: number;
+  /**
+   * Crops the moving layer to the wrapper, for photos that fill a sized box; the layer is made
+   * taller by yPercent at both ends so no edge shows. Leave off for free-floating art.
+   */
+  clip?: boolean;
+  class?: string;
+}
+
+const { yPercent = 10, clip = false, class: className, ...rest } = Astro.props;
+---
+
+<div
+  class:list={['parallax', clip && 'parallax--clip', className]}
+  style={`--parallax-range: ${yPercent}%`}
+  data-parallax={yPercent}
+  data-animation="parallax"
+  {...rest}
+>
+  <div class="parallax__layer" data-parallax-layer>
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initParallax } from '@lib/parallax';
+
+  onPage(initParallax);
+</script>
+
+<style>
+  .parallax {
+    position: relative;
+  }
+
+  .parallax--clip {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .parallax--clip .parallax__layer {
+    position: absolute;
+    inset: calc(var(--parallax-range) * -1) 0;
+  }
+</style>

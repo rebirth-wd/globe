@@ -19,6 +19,6 @@ export const footerStrip: { text: string; action: NavigationLink } = {
 };
 
 export const footerLegal = {
-  copyright: `© ${new Date().getFullYear()} ${site.name}, ${fullAddress}.`,
+  copyright: (year: number): string => `© ${year} ${site.name}, ${fullAddress}.`,
   credit: 'Photos from Unsplash contributors, used under the Unsplash License.',
 };

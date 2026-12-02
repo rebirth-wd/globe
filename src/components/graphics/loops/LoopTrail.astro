@@ -1,0 +1,149 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className, ...rest } = Astro.props;
+
+// Geometry in viewBox units. The trail is a prolate trochoid (a point on a rolling wheel's
+// spoke beyond its rim), which draws the run of loops; its height breathes along the way.
+const width = 1600;
+const height = 640;
+const loops = 5;
+const startX = 80;
+const endX = 1520;
+const middleY = 330;
+const spoke = 120;
+const steps = loops * 16;
+const turn = Math.PI * 2 * loops;
+const advance = (endX - startX) / turn;
+
+const round = (value: number): number => Math.round(value * 10) / 10;
+
+const points = Array.from({ length: steps + 1 }, (_, step) => {
+  const t = (step / steps) * turn;
+  const reach = 150 + 50 * Math.sin(t / 2.7);
+  return {
+    x: startX + advance * t - spoke * Math.sin(t),
+    y: middleY + reach * Math.cos(t) + 40 * Math.sin(t / 5),
+  };
+});
+
+// Catmull-Rom through the samples, written as cubic Béziers for a smooth hand-drawn line.
+const trail = points.reduce((path, point, index) => {
+  if (index === 0) return `M${round(point.x)} ${round(point.y)}`;
+  const before = points[index - 2] ?? points[index - 1] ?? point;
+  const from = points[index - 1] ?? point;
+  const after = points[index + 1] ?? point;
+  const c1 = { x: from.x + (point.x - before.x) / 6, y: from.y + (point.y - before.y) / 6 };
+  const c2 = { x: point.x - (after.x - from.x) / 6, y: point.y - (after.y - from.y) / 6 };
+  return `${path} C${round(c1.x)} ${round(c1.y)} ${round(c2.x)} ${round(c2.y)} ${round(point.x)} ${round(point.y)}`;
+}, '');
+
+// pathLength makes each ring's dash pattern repeat a whole number of times, so no seam shows.
+const dottedRing = { cx: 1220, cy: 300, r: 220, length: 1380 };
+const brokenRing = { cx: 380, cy: 340, r: 150, length: 940 };
+---
+
+<div class:list={['loop-trail', className]} aria-hidden="true" {...rest}>
+  <svg
+    class="loop-trail__art"
+    viewBox={`0 0 ${width} ${height}`}
+    focusable="false"
+    data-loop-trail
+    data-animation="loop-trail"
+  >
+    <g data-loop-trail-ring="-1" data-origin={`${brokenRing.cx} ${brokenRing.cy}`}>
+      <circle
+        class="loop-trail__ring loop-trail__ring--broken"
+        cx={brokenRing.cx}
+        cy={brokenRing.cy}
+        r={brokenRing.r}
+        pathLength={brokenRing.length}
+      />
+    </g>
+    <path class="loop-trail__trail" d={trail} data-loop-trail-path></path>
+    <g data-loop-trail-ring="1" data-origin={`${dottedRing.cx} ${dottedRing.cy}`}>
+      <circle
+        class="loop-trail__ring loop-trail__ring--dots-magenta"
+        cx={dottedRing.cx}
+        cy={dottedRing.cy}
+        r={dottedRing.r}
+        pathLength={dottedRing.length}
+      />
+      <circle
+        class="loop-trail__ring loop-trail__ring--dots-orange"
+        cx={dottedRing.cx}
+        cy={dottedRing.cy}
+        r={dottedRing.r}
+        pathLength={dottedRing.length}
+      />
+    </g>
+  </svg>
+</div>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initLoopTrail } from '@lib/loop-trail';
+
+  onPage(initLoopTrail);
+</script>
+
+<style>
+  @reference '@styles/global.css';
+
+  /* Covers its positioned parent and crops the oversized art, blending over the band below. */
+  .loop-trail {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: difference;
+  }
+
+  .loop-trail__art {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 190%;
+    height: auto;
+    transform: translate(-50%, -50%);
+
+    @variant md {
+      width: 95%;
+    }
+  }
+
+  .loop-trail__trail,
+  .loop-trail__ring {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .loop-trail__trail {
+    stroke: var(--color-curtain-orange);
+    stroke-width: 12;
+  }
+
+  .loop-trail__ring--broken {
+    stroke: var(--color-spotlight-magenta);
+    stroke-width: 14;
+    stroke-dasharray: 520 120 180 120;
+  }
+
+  .loop-trail__ring--dots-magenta,
+  .loop-trail__ring--dots-orange {
+    stroke-width: 18;
+    stroke-dasharray: 0 46;
+  }
+
+  .loop-trail__ring--dots-magenta {
+    stroke: var(--color-spotlight-magenta);
+  }
+
+  .loop-trail__ring--dots-orange {
+    stroke: var(--color-curtain-orange);
+    stroke-dashoffset: 23;
+  }
+</style>

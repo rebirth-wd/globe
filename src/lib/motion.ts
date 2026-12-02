@@ -9,15 +9,23 @@ gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, SplitText);
 gsap.registerEase('reveal', gsap.parseEase('power4.out'));
 gsap.registerEase('characters', gsap.parseEase('power3.out'));
 gsap.registerEase('overlay', gsap.parseEase('power1.inOut'));
+gsap.registerEase('disclosure', gsap.parseEase('power2.inOut'));
+gsap.registerEase('carousel', gsap.parseEase('power3.out'));
+gsap.registerEase('twinkle', gsap.parseEase('sine.inOut'));
+gsap.registerEase('graphic', gsap.parseEase('none'));
+gsap.registerEase('parallax', gsap.parseEase('none'));
 
 /** Timings measured from the reference's production bundle. */
 export const timing = {
   reveal: { duration: 0.85, stagger: 0.05, start: 'top 95%' },
   characters: { duration: 0.5, stagger: 0.02, offsetY: '25%', start: 'top bottom' },
   overlay: { duration: 0.375 },
+  disclosure: { duration: 0.3 },
   scrollTo: { duration: 0.75, offset: 55 },
-  carousel: { autoplay: 6000, settle: 0.6, tickerPixelsPerFrame: 0.5 },
-  graphic: { loop: 14 },
+  carousel: { autoplay: 6000, settle: 0.6, tickerPixelsPerFrame: 0.5, dragThreshold: 3 },
+  graphic: { loop: 14, draw: 9 },
+  twinkle: { shortest: 0.9, longest: 2.4, dimmest: 0.3, smallest: 0.82 },
+  parallax: { start: 'top bottom', end: 'bottom top' },
 } as const;
 
 export const motionQuery = '(prefers-reduced-motion: no-preference)';
@@ -64,6 +72,31 @@ export function motion(
   );
 }
 
+/**
+ * Runs setup in a gsap context that is reverted when the page signal aborts. For scroll state
+ * that must work with reduced motion too (it changes colours, not position).
+ */
+export function scoped(
+  setup: (context: gsap.Context) => void,
+  signal: AbortSignal,
+  scope?: Element,
+): gsap.Context {
+  const context = gsap.context(setup, scope);
+  signal.addEventListener('abort', () => context.revert(), { once: true });
+  return context;
+}
+
+/** Reports whether an element is on screen, until the page signal aborts. */
+export function whileInView(
+  element: Element,
+  onChange: (visible: boolean) => void,
+  signal: AbortSignal,
+): void {
+  const observer = new IntersectionObserver(([entry]) => onChange(entry?.isIntersecting ?? false));
+  observer.observe(element);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+}
+
 /** Plays an animation only while its element is on screen, so loops cost nothing off screen. */
 export function playWhileInView(
   element: Element,
@@ -71,12 +104,42 @@ export function playWhileInView(
   signal: AbortSignal,
 ): void {
   animation.pause();
-  const observer = new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting) animation.play();
-    else animation.pause();
+  whileInView(
+    element,
+    (visible) => {
+      if (visible) animation.play();
+      else animation.pause();
+    },
+    signal,
+  );
+}
+
+/** Duration for a user-triggered transition: instant when the visitor asked for reduced motion. */
+export const userDuration = (seconds: number): number => (prefersReducedMotion() ? 0 : seconds);
+
+/** Opens or closes a disclosure panel by animating its height between 0 and its content. */
+export function toggleHeight(element: HTMLElement, open: boolean): gsap.core.Tween {
+  gsap.killTweensOf(element);
+  return gsap.fromTo(
+    element,
+    { height: open ? 0 : element.offsetHeight },
+    {
+      height: open ? 'auto' : 0,
+      duration: userDuration(timing.disclosure.duration),
+      ease: 'disclosure',
+      ...(open ? { clearProps: 'height' } : {}),
+    },
+  );
+}
+
+/** Fades a full-screen layer in or out; visibility follows opacity so hidden layers take no focus. */
+export function fadeLayer(element: HTMLElement, visible: boolean): gsap.core.Tween {
+  gsap.killTweensOf(element);
+  return gsap.to(element, {
+    autoAlpha: visible ? 1 : 0,
+    duration: userDuration(timing.overlay.duration),
+    ease: 'overlay',
   });
-  observer.observe(element);
-  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
 
 /** Fades elements in as they scroll into view, batched like the reference. */

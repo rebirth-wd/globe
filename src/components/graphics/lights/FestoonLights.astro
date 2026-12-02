@@ -1,0 +1,119 @@
+---
+interface Props {
+  /** Number of strings of bulbs draped across the art, front to back. */
+  strands?: 1 | 2 | 3;
+  class?: string;
+}
+
+const { strands = 2, class: className, ...rest } = Astro.props;
+
+type BulbTone = 'warm' | 'orange' | 'magenta';
+
+// Layout of the art in viewBox units: each string hangs from its two anchor heights with a sag.
+const width = 1600;
+const height = 360;
+const overhang = 20;
+const layouts = [
+  { anchor: 24, sag: 120, bulbs: 14 },
+  { anchor: 64, sag: 170, bulbs: 17 },
+  { anchor: 8, sag: 230, bulbs: 20 },
+];
+const tones: BulbTone[] = ['warm', 'warm', 'orange', 'warm', 'magenta'];
+const capWidth = 8;
+const capHeight = 7;
+const glassRadiusX = 8;
+const glassRadiusY = 11;
+
+// A quadratic curve whose control point sits at twice the sag gives a parabola through the anchors.
+const wires = layouts.slice(0, strands).map(({ anchor, sag, bulbs }, strand) => {
+  const start = -overhang;
+  const end = width + overhang;
+  const pointAt = (t: number) => ({
+    x: start + (end - start) * t,
+    y: anchor + 4 * sag * t * (1 - t),
+  });
+  return {
+    path: `M${start} ${anchor} Q${width / 2} ${anchor + 2 * sag} ${end} ${anchor}`,
+    bulbs: Array.from({ length: bulbs }, (_, index) => {
+      const { x, y } = pointAt((index + 0.5) / bulbs);
+      return {
+        x: Math.round(x * 10) / 10,
+        y: Math.round(y * 10) / 10,
+        tone: tones[(index + strand * 2) % tones.length] ?? 'warm',
+      };
+    }),
+  };
+});
+---
+
+<svg
+  class:list={['festoon-lights', className]}
+  viewBox={`0 0 ${width} ${height}`}
+  aria-hidden="true"
+  focusable="false"
+  data-twinkle
+  data-animation="twinkle"
+  {...rest}
+>
+  {wires.map((wire) => (
+    <g>
+      <path class="festoon-lights__wire" d={wire.path} />
+      {wire.bulbs.map((bulb) => (
+        <g class={`festoon-lights__bulb festoon-lights__bulb--${bulb.tone}`} data-bulb>
+          <rect
+            class="festoon-lights__cap"
+            x={bulb.x - capWidth / 2}
+            y={bulb.y}
+            width={capWidth}
+            height={capHeight}
+          />
+          <ellipse
+            class="festoon-lights__glass"
+            cx={bulb.x}
+            cy={bulb.y + capHeight + glassRadiusY - 1}
+            rx={glassRadiusX}
+            ry={glassRadiusY}
+          />
+        </g>
+      ))}
+    </g>
+  ))}
+</svg>
+
+<script>
+  import { onPage } from '@lib/motion';
+  import { initTwinkle } from '@lib/twinkle';
+
+  onPage(initTwinkle);
+</script>
+
+<style>
+  .festoon-lights {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+  }
+
+  .festoon-lights__wire {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .festoon-lights__cap {
+    fill: currentColor;
+  }
+
+  .festoon-lights__bulb--warm .festoon-lights__glass {
+    fill: var(--color-blush-cardstock);
+  }
+
+  .festoon-lights__bulb--orange .festoon-lights__glass {
+    fill: var(--color-curtain-orange);
+  }
+
+  .festoon-lights__bulb--magenta .festoon-lights__glass {
+    fill: var(--color-spotlight-magenta);
+  }
+</style>

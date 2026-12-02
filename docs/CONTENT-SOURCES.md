@@ -57,4 +57,6 @@ goes beyond these facts is flagged in QA-REPORT.md for review.
 
 A promotional paragraph Alex found online, age unknown. Used only for its general message on the About page
 (refurbished venue, genuine hospitality, local team, attention to service), rewritten without slang.
-Not used, pending confirmation: accommodation/rooms, and the "4.4-star rating with 56 reviews" figure.
+Accommodation confirmed by Alex on 2 Dec 2026: mention it, but no booking calendar or room details.
+Meals: Alex thinks the pub serves meals; not found on the Facebook page, so not on the site until confirmed.
+Not used, pending confirmation: the "4.4-star rating with 56 reviews" figure.

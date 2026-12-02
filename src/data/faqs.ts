@@ -34,6 +34,11 @@ export const faqs: FrequentQuestion[] = [
       'We are always backing local music. Join the Bundy Jam Session with your voice or instrument, or send us a message about a gig.',
   },
   {
+    question: 'Can I stay at The Globe?',
+    answer:
+      'Yes, we have accommodation. Call or email us to ask about a room. There is no online booking.',
+  },
+  {
     question: 'Are you hiring?',
     answer:
       'We post when we are looking for weekend and night staff. Send your résumé to our email address to be considered.',

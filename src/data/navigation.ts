@@ -7,6 +7,12 @@ export interface NavigationLink {
   external?: boolean;
 }
 
+export type SocialNetwork = 'instagram' | 'facebook';
+
+export interface SocialLink extends NavigationLink {
+  network: SocialNetwork;
+}
+
 export interface NavigationGroup {
   label: string;
   links: NavigationLink[];
@@ -29,9 +35,9 @@ export const visitMenu: NavigationGroup = {
 
 export const headerAction: NavigationLink = { label: "What's on", href: pages.events.path };
 
-export const socialLinks: NavigationLink[] = [
-  { label: 'Instagram', href: site.social.instagram, external: true },
-  { label: 'Facebook', href: site.social.facebook, external: true },
+export const socialLinks: SocialLink[] = [
+  { label: 'Instagram', href: site.social.instagram, external: true, network: 'instagram' },
+  { label: 'Facebook', href: site.social.facebook, external: true, network: 'facebook' },
 ];
 
 export const footerNavigation: NavigationLink[] = [

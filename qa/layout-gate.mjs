@@ -88,8 +88,9 @@ for (const route of routes) {
 
     if (compareReference) {
       const expected = reference[route.reference]?.[width] ?? {};
-      for (const [name, box] of Object.entries(expected)) {
-        if (name === 'total' || !box) continue;
+      for (const [name, referenceName] of Object.entries(route.sections)) {
+        const box = expected[referenceName];
+        if (!box) continue;
         const actual = geometry[name];
         if (!actual) {
           report.push(`${route.page} @${width} ${name}: not built`);

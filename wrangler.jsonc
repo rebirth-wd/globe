@@ -1,0 +1,11 @@
+// Static-only Worker: the site is fully prerendered, so Cloudflare serves dist/client as assets with no
+// server code. Trailing-slash URLs match Astro's directory output.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "globe-hotel",
+  "compatibility_date": "2026-11-23",
+  "assets": {
+    "directory": "./dist/client",
+    "html_handling": "auto-trailing-slash"
+  }
+}

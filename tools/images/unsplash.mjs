@@ -4,9 +4,8 @@
 import { mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
-const key =
-  process.env.UNSPLASH_ACCESS_KEY || process.env.UNSPLASH_API_KEY || process.env.UNSPLASH_KEY;
-if (!key) throw new Error('No Unsplash access key found in the environment');
+const key = process.env.UNSPLASH_ACCESS_KEY;
+if (!key) throw new Error('UNSPLASH_ACCESS_KEY is not set');
 
 const api = async (url) => {
   const res = await fetch(url, { headers: { Authorization: `Client-ID ${key}`, 'Accept-Version': 'v1' } });

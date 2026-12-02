@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://globe-hotel.pages.dev/sitemap-index.xml
+Sitemap: https://globe-hotel.alexharris0079.workers.dev/sitemap-index.xml

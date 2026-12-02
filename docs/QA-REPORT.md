@@ -48,7 +48,7 @@ Full report: `qa/output/reference-report.txt` after running the command.
 - **About story** paraphrases an undated directory-listing paragraph (see `docs/CONTENT-SOURCES.md`).
 - **Copy beyond the facts** to check: "A big night of local bands to close out the year" (album launch), the
   footer line "Pull up a stool in the Pool Room or find a spot in the garden bar", and the About statements.
-- **Site URL** is a placeholder (`https://globe-hotel.pages.dev`); set `SITE_URL` at build time for the real domain
+- **Site URL** is the Cloudflare Workers address (`https://globe-hotel.alexharris0079.workers.dev`) until a custom domain is set; set `SITE_URL` at build time for the real domain
   (canonical, sitemap, OG tags and robots.txt).
 
 ## Known gaps

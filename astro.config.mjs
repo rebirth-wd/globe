@@ -5,7 +5,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://globe-hotel.pages.dev',
+  site: process.env.SITE_URL || 'https://globe-hotel.alexharris0079.workers.dev',
   output: 'static',
   adapter: cloudflare({ imageService: 'compile' }),
   integrations: [sitemap(), react()],

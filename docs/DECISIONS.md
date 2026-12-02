@@ -33,7 +33,7 @@ Ambiguities in the brief, and how they were resolved. Newest at the bottom of ea
 
 - **Copy source.** Facebook page read through the owner's signed-in Chrome on 2 Dec 2026; facts are
   listed in `docs/CONTENT-SOURCES.md`. Opening hours are not published there and are never stated.
-- **Site URL.** No domain was given; `site` defaults to `https://globe-hotel.pages.dev` and can be
+- **Site URL.** No domain was given; `site` defaults to the live Workers address `https://globe-hotel.alexharris0079.workers.dev` and can be
   set with the `SITE_URL` environment variable at build time.
 
 ## Photos

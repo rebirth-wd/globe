@@ -1,20 +1,61 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import Header from '@components/layout/Header.astro';
-import Footer from '@components/layout/Footer.astro';
-import HomeHero from '@components/sections/home/HomeHero.astro';
-import HomeQuotes from '@components/sections/home/HomeQuotes.astro';
-import HomeLatest from '@components/sections/home/HomeLatest.astro';
-import HomeWhatsOn from '@components/sections/home/HomeWhatsOn.astro';
+import MenuNav from '@components/layout/MenuNav.astro';
 ---
 
 <BaseLayout page="home">
-  <Header overlay />
-  <main id="main">
-    <HomeHero />
-    <HomeQuotes />
-    <HomeLatest />
-    <HomeWhatsOn />
+  <MenuNav />
+  <main id="main" class="home">
+    <section class="welcome" aria-labelledby="welcome-title">
+      <p class="welcome__eyebrow">Bundaberg North · Queensland</p>
+      <h1 id="welcome-title">The ‘New’ Globe Hotel</h1>
+      <p class="welcome__copy">A local home for live music, good company and cold drinks.</p>
+    </section>
   </main>
-  <Footer />
 </BaseLayout>
+
+<style>
+  :global(body) {
+    min-height: 100vh;
+    margin: 0;
+    background: #f2eee7;
+    color: #201e1c;
+  }
+
+  .home {
+    display: grid;
+    min-height: calc(100svh - 104px);
+    place-items: center;
+    padding: clamp(2rem, 8vw, 8rem) 1.5rem;
+    text-align: center;
+  }
+
+  .welcome {
+    max-width: 48rem;
+  }
+
+  .welcome__eyebrow {
+    margin: 0 0 1.25rem;
+    color: #756b61;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .welcome h1 {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(3rem, 8vw, 6.75rem);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
+  }
+
+  .welcome__copy {
+    margin: 1.5rem auto 0;
+    color: #655e57;
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 1.6;
+  }
+</style>

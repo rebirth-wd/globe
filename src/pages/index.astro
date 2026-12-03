@@ -32,16 +32,19 @@ import MenuNav from '@components/layout/MenuNav.astro';
   }
 
   .home {
+    width: 100%;
     min-height: calc(100svh - 104px);
-    padding: clamp(1.25rem, 3vw, 3rem);
+    margin: 0;
+    padding: 0;
   }
 
   .home__promos {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(0.75rem, 2vw, 1.5rem);
-    width: min(100%, 1440px);
-    margin-inline: auto;
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
     align-items: start;
   }
 
@@ -49,12 +52,7 @@ import MenuNav from '@components/layout/MenuNav.astro';
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  @media (max-width: 600px) {
-    .home__promos {
-      grid-template-columns: 1fr;
-      max-width: 34rem;
-    }
+    margin: 0;
+    padding: 0;
   }
 </style>

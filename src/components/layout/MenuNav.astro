@@ -31,17 +31,20 @@
   }
 
   .menu-bar__brand {
-    flex: 0 0 auto;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
+    line-height: 0;
   }
 
   .menu-bar__brand img {
     display: block;
-    width: auto;
+    width: clamp(110px, 13vw, 160px);
+    height: auto;
     max-width: min(160px, 30vw);
     max-height: 72px;
     object-fit: contain;
+    object-position: left center;
   }
 
   .menu-bar__links {

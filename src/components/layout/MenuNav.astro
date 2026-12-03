@@ -1,4 +1,25 @@
+---
+import navBg from '@assets/images/nav.jpg';
+import tear from '@assets/images/tear.png';
+---
+
 <header class="menu-bar">
+  <img
+    class="menu-bar__bg"
+    src={navBg.src}
+    alt=""
+    width={navBg.width}
+    height={navBg.height}
+    aria-hidden="true"
+  />
+  <img
+    class="menu-bar__tear"
+    src={tear.src}
+    alt=""
+    width={tear.width}
+    height={tear.height}
+    aria-hidden="true"
+  />
   <a class="menu-bar__brand" href="/" aria-label="The Globe Hotel home">
     <img src="/logo.png" alt="The Globe Hotel" />
   </a>
@@ -23,11 +44,19 @@
     justify-content: space-between;
     gap: 2rem;
     padding: 1rem clamp(1.25rem, 6vw, 6rem);
+    overflow: visible;
     background-color: #1d1c1b;
-    background-image: linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 12%)), url('/blackhead4.jpg');
-    background-position: center;
-    background-size: cover;
     color: #f8f5ef;
+  }
+
+  .menu-bar__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
   }
 
   .menu-bar__brand {
@@ -100,6 +129,17 @@
   .menu-bar a:focus-visible {
     outline: 2px solid #f8f5ef;
     outline-offset: 4px;
+  }
+
+  .menu-bar__tear {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    bottom: 0;
+    width: clamp(160px, 22vw, 280px);
+    height: auto;
+    transform: translate(-50%, 50%);
+    pointer-events: none;
   }
 
   @media (max-width: 760px) {

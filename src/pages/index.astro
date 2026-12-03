@@ -1,4 +1,5 @@
 ---
+import redBg from '@assets/images/red-bg.webp';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import MenuNav from '@components/layout/MenuNav.astro';
 ---
@@ -22,7 +23,14 @@ import MenuNav from '@components/layout/MenuNav.astro';
     </section>
 
     <section class="Features1" id="Features1" aria-labelledby="Features1-title">
-      <div class="Features1__bg" data-features1-bg aria-hidden="true"></div>
+      <img
+        class="Features1__bg"
+        data-features1-bg
+        src={redBg.src}
+        width={redBg.width}
+        height={redBg.height}
+        alt=""
+      />
       <div class="Features1__content">
         <h2 class="Features1__title" id="Features1-title">
           LIVE MUSIC CENTRAL
@@ -49,7 +57,7 @@ import MenuNav from '@components/layout/MenuNav.astro';
   if (section && bg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const update = () => {
       const top = section.getBoundingClientRect().top;
-      bg.style.transform = `translate3d(0, ${-top * 0.5}px, 0)`;
+      bg.style.transform = `translate3d(-50%, -50%, 0) translate3d(0, ${-top * 0.5}px, 0)`;
     };
 
     update();
@@ -94,27 +102,33 @@ import MenuNav from '@components/layout/MenuNav.astro';
   .Features1 {
     position: relative;
     display: grid;
-    min-height: clamp(32rem, 75vh, 58rem);
     place-items: center;
     box-sizing: border-box;
-    padding: clamp(3rem, 8vw, 7rem) 1.5rem;
+    padding: 1.25rem 1.5rem;
     overflow: hidden;
+    background-color: #9e1517;
     color: #f8f5ef;
     text-align: center;
+  }
+
+  .Features1::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: rgb(120 0 0 / 55%);
+    pointer-events: none;
   }
 
   .Features1__bg {
     position: absolute;
     z-index: 0;
-    left: 0;
-    width: 100%;
-    top: calc(-50vh - 50%);
-    height: calc(100% + 100vh + 100%);
-    background-color: #9e1517;
-    background-image:
-      linear-gradient(rgb(120 0 0 / 55%), rgb(120 0 0 / 55%)), url('../assets/images/red-bg.webp');
-    background-position: center;
-    background-size: cover;
+    left: 50%;
+    top: 50%;
+    width: 1400px;
+    height: 720px;
+    max-width: none;
+    transform: translate(-50%, -50%);
     pointer-events: none;
     will-change: transform;
   }
@@ -127,7 +141,7 @@ import MenuNav from '@components/layout/MenuNav.astro';
 
   .Features1__title {
     margin: 0 auto;
-    padding: 0 0 1rem;
+    padding: 0 0 0.5rem;
     border-bottom: 4px dotted rgb(248 245 239 / 85%);
     font-family: var(--font-grime, 'PF Fuel Grime', ui-sans-serif, system-ui, sans-serif);
     font-size: clamp(2.5rem, 7vw, 5.5rem);
@@ -138,10 +152,10 @@ import MenuNav from '@components/layout/MenuNav.astro';
   }
 
   .Features1__details {
-    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+    margin: 0.75rem 0 0;
     font-size: clamp(1.1rem, 2.8vw, 2rem);
     font-weight: 600;
-    line-height: 1.8;
+    line-height: 1.2;
   }
 
   .Features1__action {
@@ -150,7 +164,7 @@ import MenuNav from '@components/layout/MenuNav.astro';
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    margin-top: clamp(2.5rem, 6vw, 4rem);
+    margin-top: 1rem;
     padding: 0.75rem 2rem;
     border: 2px solid #f8f5ef;
     border-radius: 1.5rem;
@@ -187,9 +201,7 @@ import MenuNav from '@components/layout/MenuNav.astro';
     }
 
     .Features1__bg {
-      top: 0;
-      height: 100%;
-      transform: none;
+      transform: translate(-50%, -50%);
     }
   }
 </style>

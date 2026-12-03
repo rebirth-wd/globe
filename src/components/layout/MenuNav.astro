@@ -3,166 +3,43 @@ import navBg from '@assets/images/nav.jpg';
 import tear from '@assets/images/tear.png';
 ---
 
-<header class="menu-bar">
+<header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef]">
   <img
-    class="menu-bar__bg"
+    class="absolute inset-0 -z-10 h-full w-full object-cover"
     src={navBg.src}
     alt=""
-    width={navBg.width}
-    height={navBg.height}
     aria-hidden="true"
   />
   <img
-    class="menu-bar__tear"
+    class="pointer-events-none absolute bottom-0 left-1/2 z-20 w-full h-auto -translate-x-1/2 translate-y-1/2"
     src={tear.src}
     alt=""
     aria-hidden="true"
   />
-  <a class="menu-bar__brand" href="/" aria-label="The Globe Hotel home">
-    <img src="/logo.png" alt="The Globe Hotel" />
+  <a
+    class="inline-flex shrink-0 items-center leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    href="/"
+    aria-label="The Globe Hotel home"
+  >
+    <img
+      class="block h-auto max-h-[72px] w-[clamp(110px,13vw,160px)] object-contain object-left"
+      src="/logo.png"
+      alt="The Globe Hotel"
+    />
   </a>
   <nav aria-label="Main menu">
-    <ul class="menu-bar__links">
-      <li><a href="/">Home</a></li>
-      <li><a href="/about">About</a></li>
-      <li><a href="/events">What's on</a></li>
-      <li><a href="/social">Social</a></li>
+    <ul class="m-0 flex list-none flex-wrap justify-center gap-[clamp(1rem,3vw,2.5rem)] p-0 max-md:order-3 max-md:flex-1 max-md:basis-full max-md:justify-start max-md:gap-x-5 max-md:gap-y-0">
+      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/">Home</a></li>
+      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/about">About</a></li>
+      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/events">What's on</a></li>
+      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/social">Social</a></li>
     </ul>
   </nav>
-  <a class="menu-bar__action" href="tel:+61409417186" aria-label="Call The Globe Hotel to book">Book now</a>
+  <a
+    class="button max-md:ml-auto"
+    href="tel:+614****7186"
+    aria-label="Call The Globe Hotel to book"
+  >
+    Book now
+  </a>
 </header>
-
-<style>
-  .menu-bar {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    min-height: 104px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    padding: 1rem clamp(1.25rem, 6vw, 6rem);
-    overflow: visible;
-    background-color: #1d1c1b;
-    color: #f8f5ef;
-  }
-
-  .menu-bar__bg {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
-
-  .menu-bar__brand {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    line-height: 0;
-  }
-
-  .menu-bar__brand img {
-    display: block;
-    width: clamp(110px, 13vw, 160px);
-    height: auto;
-    max-width: min(160px, 30vw);
-    max-height: 72px;
-    object-fit: contain;
-    object-position: left center;
-  }
-
-  .menu-bar__links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: clamp(1rem, 3vw, 2.5rem);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .menu-bar__links a {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    color: inherit;
-    font-size: 0.875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    transition: color 160ms ease;
-  }
-
-  .menu-bar__links a:hover,
-  .menu-bar__links a:focus-visible {
-    color: #d7b998;
-  }
-
-  .menu-bar__action {
-    flex: 0 0 auto;
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    padding: 0.55rem 1.25rem;
-    border: 1px solid rgb(255 255 255 / 75%);
-    border-radius: 999px;
-    background: #a92c20;
-    color: #fff;
-    font-size: 0.875rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: background-color 160ms ease;
-  }
-
-  .menu-bar__action:hover {
-    background: #c33b2d;
-  }
-
-  .menu-bar a:focus-visible {
-    outline: 2px solid #f8f5ef;
-    outline-offset: 4px;
-  }
-
-  .menu-bar__tear {
-    position: absolute;
-    z-index: 2;
-    left: 50%;
-    bottom: 0;
-    width: 100%;
-    height: auto;
-    transform: translate(-50%, 50%);
-    pointer-events: none;
-  }
-
-  @media (max-width: 760px) {
-    .menu-bar {
-      flex-wrap: wrap;
-      gap: 0.75rem 1rem;
-      padding-block: 1rem;
-    }
-
-    .menu-bar__links {
-      order: 3;
-      flex: 1 0 100%;
-      justify-content: flex-start;
-      gap: 0 1.25rem;
-    }
-
-    .menu-bar__action {
-      margin-inline-start: auto;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .menu-bar__links a,
-    .menu-bar__action {
-      transition: none;
-    }
-  }
-</style>

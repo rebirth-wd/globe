@@ -6,10 +6,19 @@ import MenuNav from '@components/layout/MenuNav.astro';
 <BaseLayout page="home">
   <MenuNav />
   <main id="main" class="home">
-    <section class="welcome" aria-labelledby="welcome-title">
-      <p class="welcome__eyebrow">Bundaberg North · Queensland</p>
-      <h1 id="welcome-title">The ‘New’ Globe Hotel</h1>
-      <p class="welcome__copy">A local home for live music, good company and cold drinks.</p>
+    <section class="home__promos" aria-label="Weekly events and live music flyers">
+      <img
+        class="home__promo"
+        src="/promo1.png"
+        alt="This week's Globe Hotel events and live music flyer"
+        fetchpriority="high"
+      />
+      <img
+        class="home__promo"
+        src="/promo2.png"
+        alt="This week's featured live music flyer at The Globe Hotel"
+        fetchpriority="high"
+      />
     </section>
   </main>
 </BaseLayout>
@@ -23,39 +32,29 @@ import MenuNav from '@components/layout/MenuNav.astro';
   }
 
   .home {
-    display: grid;
     min-height: calc(100svh - 104px);
-    place-items: center;
-    padding: clamp(2rem, 8vw, 8rem) 1.5rem;
-    text-align: center;
+    padding: clamp(1.25rem, 3vw, 3rem);
   }
 
-  .welcome {
-    max-width: 48rem;
+  .home__promos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    width: min(100%, 1440px);
+    margin-inline: auto;
+    align-items: start;
   }
 
-  .welcome__eyebrow {
-    margin: 0 0 1.25rem;
-    color: #756b61;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+  .home__promo {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
-  .welcome h1 {
-    margin: 0;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: clamp(3rem, 8vw, 6.75rem);
-    font-weight: 400;
-    line-height: 0.98;
-    letter-spacing: -0.055em;
-  }
-
-  .welcome__copy {
-    margin: 1.5rem auto 0;
-    color: #655e57;
-    font-size: clamp(1rem, 2vw, 1.25rem);
-    line-height: 1.6;
+  @media (max-width: 600px) {
+    .home__promos {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+    }
   }
 </style>

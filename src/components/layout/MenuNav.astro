@@ -10,6 +10,7 @@
       <li><a href="/social">Social</a></li>
     </ul>
   </nav>
+  <a class="menu-bar__action" href="tel:+61409417186" aria-label="Call The Globe Hotel to book">Book now</a>
 </header>
 
 <style>
@@ -46,7 +47,7 @@
   .menu-bar__links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: center;
     gap: clamp(1rem, 3vw, 2.5rem);
     margin: 0;
     padding: 0;
@@ -70,27 +71,56 @@
     color: #d7b998;
   }
 
+  .menu-bar__action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1.25rem;
+    border: 1px solid rgb(255 255 255 / 75%);
+    border-radius: 999px;
+    background: #a92c20;
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 160ms ease;
+  }
+
+  .menu-bar__action:hover {
+    background: #c33b2d;
+  }
+
   .menu-bar a:focus-visible {
     outline: 2px solid #f8f5ef;
     outline-offset: 4px;
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 760px) {
     .menu-bar {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
       padding-block: 1rem;
     }
 
     .menu-bar__links {
+      order: 3;
+      flex: 1 0 100%;
       justify-content: flex-start;
       gap: 0 1.25rem;
+    }
+
+    .menu-bar__action {
+      margin-inline-start: auto;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .menu-bar__links a {
+    .menu-bar__links a,
+    .menu-bar__action {
       transition: none;
     }
   }

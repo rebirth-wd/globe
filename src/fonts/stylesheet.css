@@ -1,0 +1,16 @@
+/* Distinct families: both cuts are a single weight, so sharing 'PF Fuel' made one face win. */
+@font-face {
+  font-family: 'PF Fuel Decay';
+  src: url('PFFuel-Decay.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Fuel Grime';
+  src: url('PFFuel-Grime.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

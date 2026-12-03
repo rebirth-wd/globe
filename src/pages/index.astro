@@ -23,13 +23,19 @@ import MenuNav from '@components/layout/MenuNav.astro';
 
     <section class="sale" aria-labelledby="sale-title">
       <div class="sale__content">
-        <h2 class="sale__title" id="sale-title">LIVE MUSIC CENTRAL</h2>
+        <h2 class="sale__title" id="sale-title">
+          LIVE MUSIC CENTRAL
+        </h2>
         <p class="sale__details">
-          Live music Thursday to Sunday<br />
-          The Globe Hotel · Bundaberg North, Queensland<br />
+          Live music Thursday to Sunday
+          <br />
+          The Globe Hotel · Bundaberg North, Queensland
+          <br />
           Zero cover charge
         </p>
-        <a class="sale__action" href="/events">SEE WHAT'S ON <span aria-hidden="true">›</span></a>
+        <a class="sale__action" href="/events">
+          SEE WHAT'S ON <span aria-hidden="true">›</span>
+        </a>
       </div>
     </section>
   </main>
@@ -75,8 +81,8 @@ import MenuNav from '@components/layout/MenuNav.astro';
     box-sizing: border-box;
     padding: clamp(3rem, 8vw, 7rem) 1.5rem;
     background-color: #9e1517;
-    background-image: linear-gradient(rgb(120 0 0 / 55%), rgb(120 0 0 / 55%)),
-      url('../assets/images/red-bg.webp');
+    background-image:
+      linear-gradient(rgb(120 0 0 / 55%), rgb(120 0 0 / 55%)), url('../assets/images/red-bg.webp');
     background-position: center;
     background-size: cover;
     background-attachment: fixed;
@@ -92,9 +98,10 @@ import MenuNav from '@components/layout/MenuNav.astro';
     margin: 0 auto;
     padding: 0 0 1rem;
     border-bottom: 4px dotted rgb(248 245 239 / 85%);
-    font-family: var(--font-display, Georgia, 'Times New Roman', serif);
+    font-family: var(--font-grime, 'PF Fuel Grime', ui-sans-serif, system-ui, sans-serif);
     font-size: clamp(2.5rem, 7vw, 5.5rem);
-    font-weight: 900;
+    font-weight: 400;
+    font-synthesis: none;
     line-height: 1;
     letter-spacing: 0.02em;
   }
@@ -121,7 +128,9 @@ import MenuNav from '@components/layout/MenuNav.astro';
     font-size: clamp(1.25rem, 3vw, 2rem);
     font-weight: 900;
     text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease;
   }
 
   .sale__action:hover,

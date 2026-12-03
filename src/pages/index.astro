@@ -20,6 +20,18 @@ import MenuNav from '@components/layout/MenuNav.astro';
         fetchpriority="high"
       />
     </section>
+
+    <section class="sale" aria-labelledby="sale-title">
+      <div class="sale__content">
+        <h2 class="sale__title" id="sale-title">ON SALE NOW!</h2>
+        <p class="sale__details">
+          Live music Thursday to Sunday<br />
+          The Globe Hotel · Bundaberg North, Queensland<br />
+          Zero cover charge
+        </p>
+        <a class="sale__action" href="/events">SEE WHAT'S ON <span aria-hidden="true">›</span></a>
+      </div>
+    </section>
   </main>
 </BaseLayout>
 
@@ -54,5 +66,89 @@ import MenuNav from '@components/layout/MenuNav.astro';
     height: auto;
     margin: 0;
     padding: 0;
+  }
+
+  .sale {
+    display: grid;
+    min-height: clamp(32rem, 75vh, 58rem);
+    place-items: center;
+    box-sizing: border-box;
+    padding: clamp(3rem, 8vw, 7rem) 1.5rem;
+    background-color: #9e1517;
+    background-image: linear-gradient(rgb(120 0 0 / 55%), rgb(120 0 0 / 55%)),
+      url('../assets/images/red-bg.webp');
+    background-position: center;
+    background-size: cover;
+    background-attachment: fixed;
+    color: #f8f5ef;
+    text-align: center;
+  }
+
+  .sale__content {
+    width: min(100%, 56rem);
+  }
+
+  .sale__title {
+    margin: 0 auto;
+    padding: 0 0 1rem;
+    border-bottom: 4px dotted rgb(248 245 239 / 85%);
+    font-family: var(--font-display, Georgia, 'Times New Roman', serif);
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .sale__details {
+    margin: clamp(2rem, 5vw, 3.5rem) 0 0;
+    font-size: clamp(1.1rem, 2.8vw, 2rem);
+    font-weight: 600;
+    line-height: 1.8;
+  }
+
+  .sale__action {
+    display: inline-flex;
+    min-height: 4.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 6vw, 4rem);
+    padding: 0.75rem 2rem;
+    border: 2px solid #f8f5ef;
+    border-radius: 1.5rem;
+    background: #111;
+    color: #f8f5ef;
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    font-weight: 900;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .sale__action:hover,
+  .sale__action:focus-visible {
+    background: #f8f5ef;
+    color: #111;
+  }
+
+  .sale__action span {
+    font-size: 1.5em;
+    line-height: 0.7;
+  }
+
+  @media (max-width: 600px) {
+    .home__promos {
+      grid-template-columns: 1fr;
+    }
+
+    .sale {
+      min-height: 34rem;
+      background-attachment: scroll;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sale__action {
+      transition: none;
+    }
   }
 </style>

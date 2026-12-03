@@ -11,6 +11,10 @@ import MenuNav from '@components/layout/MenuNav.astro';
       <h1 id="welcome-title">The ‘New’ Globe Hotel</h1>
       <p class="welcome__copy">A local home for live music, good company and cold drinks.</p>
     </section>
+    <section class="promo-images" aria-label="Promotions">
+      <img src="/promo1.png" alt="The Globe Hotel promotion" />
+      <img src="/promo2.png" alt="The Globe Hotel promotion" />
+    </section>
   </main>
 </BaseLayout>
 
@@ -23,15 +27,21 @@ import MenuNav from '@components/layout/MenuNav.astro';
   }
 
   .home {
-    display: grid;
     min-height: calc(100svh - 104px);
-    place-items: center;
-    padding: clamp(2rem, 8vw, 8rem) 1.5rem;
-    text-align: center;
+    margin: 0;
+    padding: 0;
   }
 
   .welcome {
-    max-width: 48rem;
+    display: grid;
+    min-height: min(60svh, 680px);
+    align-content: center;
+    justify-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: clamp(2rem, 8vw, 8rem) 1.5rem;
+    text-align: center;
   }
 
   .welcome__eyebrow {
@@ -57,5 +67,23 @@ import MenuNav from '@components/layout/MenuNav.astro';
     color: #655e57;
     font-size: clamp(1rem, 2vw, 1.25rem);
     line-height: 1.6;
+  }
+
+  .promo-images {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .promo-images img {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
   }
 </style>

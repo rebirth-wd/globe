@@ -1,5 +1,7 @@
 <header class="menu-bar">
-  <a class="menu-bar__brand" href="/" aria-label="The Globe Hotel home">THE GLOBE</a>
+  <a class="menu-bar__brand" href="/" aria-label="The Globe Hotel home">
+    <img src="/logo.png" alt="The Globe Hotel" />
+  </a>
   <nav aria-label="Main menu">
     <ul class="menu-bar__links">
       <li><a href="/">Home</a></li>
@@ -21,7 +23,7 @@
     gap: 2rem;
     padding: 1rem clamp(1.25rem, 6vw, 6rem);
     background-color: #1d1c1b;
-    background-image: linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 12%)), url('/menu-texture.svg');
+    background-image: linear-gradient(rgb(0 0 0 / 12%), rgb(0 0 0 / 12%)), url('/blackhead4.jpg');
     background-position: center;
     background-size: cover;
     color: #f8f5ef;
@@ -29,12 +31,16 @@
 
   .menu-bar__brand {
     flex: 0 0 auto;
-    color: inherit;
-    font-family: Georgia, 'Times New Roman', serif;
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .menu-bar__brand img {
+    display: block;
+    width: auto;
+    max-width: min(160px, 30vw);
+    max-height: 72px;
+    object-fit: contain;
   }
 
   .menu-bar__links {

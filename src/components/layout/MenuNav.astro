@@ -1,6 +1,8 @@
 ---
 import navBg from '@assets/images/nav.jpg';
 import tear from '@assets/images/tear.png';
+import logo from '@assets/images/logo.png';
+import contactButton from '@components/buttons/contact.png';
 ---
 
 <header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef]">
@@ -22,8 +24,8 @@ import tear from '@assets/images/tear.png';
     aria-label="The Globe Hotel home"
   >
     <img
-      class="block h-auto max-h-[72px] w-[clamp(110px,13vw,160px)] object-contain object-left"
-      src="/logo.png"
+      class="m-1 block h-auto max-h-[88px] w-[clamp(120px,16vw,200px)] object-contain object-left"
+      src={logo.src}
       alt="The Globe Hotel"
     />
   </a>
@@ -36,10 +38,14 @@ import tear from '@assets/images/tear.png';
     </ul>
   </nav>
   <a
-    class="button max-md:ml-auto"
-    href="tel:+614****7186"
-    aria-label="Call The Globe Hotel to book"
+    class="inline-flex max-md:ml-auto focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    href="/contact"
+    aria-label="Contact The Globe Hotel"
   >
-    Book now
+    <img
+      class="block h-auto max-h-[48px] w-auto cursor-pointer object-contain"
+      src={contactButton.src}
+      alt="Contact"
+    />
   </a>
 </header>

@@ -1,14 +1,21 @@
 ---
 import redBg from '@assets/images/red-bg.webp';
+import globeEventsTitle from '@assets/images/globe-events-title.png';
+import poolPhoto from '@assets/images/pool-photo.png';
+import jokerPhoto from '@assets/images/joker-photo.png';
+import rafflePhoto from '@assets/images/raffle-photo.png';
+import musicPhoto from '@assets/images/music-photo.png';
+import tear from '@assets/images/tear.png';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import MenuNav from '@components/layout/MenuNav.astro';
+import whatsOnButton from '@components/buttons/whats-on.png';
 ---
 
 <BaseLayout page="home">
   <MenuNav />
   <main id="main" class="w-full min-h-[calc(100svh-104px)]">
     <section
-      class="grid w-full grid-cols-1 items-start gap-0 sm:grid-cols-2"
+      class="hero-flyers relative grid w-full grid-cols-1 items-start gap-0 overflow-visible sm:grid-cols-2"
       aria-label="Weekly events and live music flyers"
     >
       <img
@@ -22,6 +29,12 @@ import MenuNav from '@components/layout/MenuNav.astro';
         src="/promo2.png"
         alt="This week's featured live music flyer at The Globe Hotel"
         fetchpriority="high"
+      />
+      <img
+        class="pointer-events-none absolute bottom-0 left-1/2 z-20 w-full h-auto -translate-x-1/2 translate-y-1/2"
+        src={tear.src}
+        alt=""
+        aria-hidden="true"
       />
     </section>
 
@@ -41,25 +54,36 @@ import MenuNav from '@components/layout/MenuNav.astro';
         alt=""
         style="height: calc(100% + 100vh); transform: translate(-50%, -50%);"
       />
-      <div class="relative z-10 w-full max-w-4xl py-12 md:py-20">
+      <div class="relative z-10 w-full max-w-4xl py-[50px] px-[100px]">
         <h2
-          class="mx-auto w-[clamp(40%,40%,40%)] min-w-44 border-b-4 border-dotted border-[rgb(248_245_239/85%)] px-4 pb-2 text-center font-grime text-[clamp(2.5rem,7vw,5.5rem)] font-normal leading-none tracking-wide"
+          class="mx-auto w-full px-4 text-center leading-none"
           id="Features1-title"
         >
-          LIVE MUSIC CENTRAL
+          <img
+            class="mx-auto block h-auto w-[clamp(240px,55vw,540px)] object-contain"
+            src={globeEventsTitle.src}
+            alt="Globe Events"
+            draggable="false"
+          />
         </h2>
-        <p class="mt-3 text-[clamp(1.1rem,2.8vw,2rem)] font-semibold leading-snug">
-          Live music Thursday to Sunday
-          <br />
-          The Globe Hotel · Bundaberg North, Queensland
-          <br />
-          Zero cover charge
-        </p>
-        <a class="button mt-4" href="/events">
-          SEE WHAT'S ON{' '}
-          <span class="text-[1.5em] leading-[0.7]" aria-hidden="true">
-            ›
-          </span>
+        <div class="mx-auto mt-5 grid max-w-[940px] grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <img class="block h-auto w-full rotate-[-2deg] select-none object-cover" src={poolPhoto.src} alt="Pool comps" draggable="false" />
+          <img class="block h-auto w-full rotate-[1.5deg] select-none object-cover" src={jokerPhoto.src} alt="Jag the Joker" draggable="false" />
+          <img class="block h-auto w-full rotate-[-3.5deg] select-none object-cover" src={rafflePhoto.src} alt="Meat raffles" draggable="false" />
+          <img class="block h-auto w-full rotate-[2.5deg] select-none object-cover" src={musicPhoto.src} alt="Live acts" draggable="false" />
+        </div>
+        <a
+          class="image-button mt-[50px] select-none leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+          href="/events"
+          aria-label="See what's on at The Globe Hotel"
+          rel="bookmark"
+        >
+          <img
+            class="block h-auto max-h-[64px] w-auto cursor-pointer select-none object-contain"
+            src={whatsOnButton.src}
+            alt="What's on"
+            draggable="false"
+          />
         </a>
       </div>
     </section>

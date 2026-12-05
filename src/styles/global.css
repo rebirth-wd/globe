@@ -216,6 +216,48 @@
   }
 }
 
+/* Global hover scale for image-based buttons / links. */
+.image-button {
+  display: inline-flex;
+  transform: scale(1);
+  transition: transform 0.15s ease-out;
+}
+
+.image-button:hover {
+  transform: scale(1.06);
+}
+
+/* Hard outline shadow around main-menu text so it pops against textured backgrounds. */
+.nav-link__text {
+  text-shadow:
+    -1px -1px 0 #000,
+    1px -1px 0 #000,
+    -1px 1px 0 #000,
+    1px 1px 0 #000,
+    0 -1px 0 #000,
+    0 1px 0 #000,
+    -1px 0 0 #000,
+    1px 0 0 #000;
+}
+
+/* Drop-shadow under the hero flyers section: solid black at the bottom edge, fading
+   to 0% opacity over 70px, rendered as a gradient strip below the section. */
+.hero-flyers::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 1),
+    rgb(0 0 0 / 0)
+  );
+  pointer-events: none;
+  z-index: 10;
+}
+
 /* Reduced motion: the one place !important is allowed, so no component can opt back in. */
 @media (prefers-reduced-motion: reduce) {
   *,

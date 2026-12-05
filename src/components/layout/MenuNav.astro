@@ -28,14 +28,16 @@ const navItems = [
     aria-hidden="true"
   />
   <a
-    class="inline-flex shrink-0 items-center leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    class="inline-flex shrink-0 select-none items-center leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
     href="/"
     aria-label="The Globe Hotel home"
+    rel="home"
   >
     <img
-      class="m-1 block h-auto max-h-[88px] w-[clamp(120px,16vw,200px)] object-contain object-left"
+      class="m-1 block h-auto max-h-[88px] w-[clamp(120px,16vw,200px)] cursor-pointer select-none object-contain object-left"
       src={logo.src}
       alt="The Globe Hotel"
+      draggable="false"
     />
   </a>
   <nav aria-label="Main menu">
@@ -45,7 +47,7 @@ const navItems = [
         return (
           <li>
             <a
-              class="nav-link relative inline-flex min-h-[64px] items-center text-[1.75rem] uppercase text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none"
+              class="nav-link relative inline-flex min-h-[64px] items-center text-[1.75rem] uppercase text-inherit no-underline transition-colors duration-150 focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none"
               class:list={[{ 'is-active': isActive }]}
               href={href}
               aria-current={isActive ? 'page' : undefined}
@@ -53,7 +55,7 @@ const navItems = [
               <span class="nav-link__text font-grime">{label}</span>
               {isActive && (
                 <img
-                  class="nav-link__brush pointer-events-none absolute left-1/2 top-[calc(50%+4px)] -z-10 h-auto w-[70px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
+                  class="nav-link__brush pointer-events-none absolute left-1/2 top-[calc(50%+4px)] -z-10 h-auto w-[70px] max-w-none -translate-x-1/2 -translate-y-1/2 select-none object-contain"
                   src={redBrush.src}
                   alt=""
                   aria-hidden="true"
@@ -66,14 +68,15 @@ const navItems = [
     </ul>
   </nav>
   <a
-    class="inline-flex max-md:ml-auto focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    class="image-button max-md:ml-auto select-none leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
     href="/contact"
     aria-label="Contact The Globe Hotel"
   >
     <img
-      class="block h-auto max-h-[48px] w-auto cursor-pointer object-contain"
+      class="block h-auto max-h-[48px] w-auto cursor-pointer select-none object-contain"
       src={contactButton.src}
       alt="Contact"
+      draggable="false"
     />
   </a>
 </header>

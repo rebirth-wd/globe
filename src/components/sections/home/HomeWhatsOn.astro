@@ -1,8 +1,8 @@
 ---
 import Section from '@components/layout/Section.astro';
+import Button from '@components/ui/Button.astro';
 import Heading from '@components/ui/Heading.astro';
 import LoopTrail from '@components/graphics/loops/LoopTrail.astro';
-import whatsOnButton from '@components/buttons/whats-on.png';
 import { homeWhatsOn } from '@data/home';
 ---
 
@@ -30,17 +30,9 @@ import { homeWhatsOn } from '@data/home';
       <div class="home-whats-on__body" data-reveal="fade">
         <p class="home-whats-on__kicker">{homeWhatsOn.featureKicker}</p>
         <p class="home-whats-on__text">{homeWhatsOn.featureText}</p>
-        <a
-          class="home-whats-on__action inline-flex leading-none focus-visible:outline-2 focus-visible:outline-[#1d1c1b] focus-visible:outline-offset-4"
-          href="/events"
-          aria-label="See what's on at The Globe Hotel"
-        >
-          <img
-            class="block h-auto max-h-[64px] w-auto cursor-pointer object-contain"
-            src={whatsOnButton.src}
-            alt="What's on"
-          />
-        </a>
+        <Button href={homeWhatsOn.action.href} class="home-whats-on__action">
+          {homeWhatsOn.action.label}
+        </Button>
       </div>
     </article>
   </div>

@@ -3,6 +3,15 @@ import navBg from '@assets/images/nav.jpg';
 import tear from '@assets/images/tear.png';
 import logo from '@assets/images/logo.png';
 import contactButton from '@components/buttons/contact.png';
+import redBrush from '@components/buttons/red-brush.png';
+
+const currentPath = Astro.url.pathname;
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/events', label: "What's on" },
+  { href: '/social', label: 'Social' },
+];
 ---
 
 <header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef]">
@@ -31,10 +40,29 @@ import contactButton from '@components/buttons/contact.png';
   </a>
   <nav aria-label="Main menu">
     <ul class="m-0 flex list-none flex-wrap justify-center gap-[clamp(1rem,3vw,2.5rem)] p-0 max-md:order-3 max-md:flex-1 max-md:basis-full max-md:justify-start max-md:gap-x-5 max-md:gap-y-0">
-      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/">Home</a></li>
-      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/about">About</a></li>
-      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/events">What's on</a></li>
-      <li><a class="inline-flex min-h-[44px] items-center text-sm font-semibold tracking-wide text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none" href="/social">Social</a></li>
+      {navItems.map(({ href, label }) => {
+        const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
+        return (
+          <li>
+            <a
+              class="nav-link relative inline-flex min-h-[64px] items-center text-[1.75rem] uppercase text-inherit no-underline transition-colors duration-150 hover:text-[#d7b998] focus-visible:text-[#d7b998] focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 motion-reduce:transition-none"
+              class:list={[{ 'is-active': isActive }]}
+              href={href}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <span class="nav-link__text font-grime">{label}</span>
+              {isActive && (
+                <img
+                  class="nav-link__brush pointer-events-none absolute left-1/2 top-[calc(50%+4px)] -z-10 h-auto w-[70px] max-w-none -translate-x-1/2 -translate-y-1/2 object-contain"
+                  src={redBrush.src}
+                  alt=""
+                  aria-hidden="true"
+                />
+              )}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
   <a

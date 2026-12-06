@@ -1,0 +1,260 @@
+---
+import dartboard from '@assets/images/dartboard.png';
+import { timelineEntries } from '@data/timeline';
+import { dateTagTransform, imageHeight, imageWidth, lightWedges, viewBox } from '@lib/dartboard';
+import { renderMarkdown } from '@lib/markdown';
+---
+
+<div data-features2-timeline class="mx-auto w-[min(100%,calc(1400px*3/2))] px-[5vw]">
+  <div class="relative w-full">
+    <img
+      class="Features2__dartboard block h-auto w-full select-none object-contain"
+      width={imageWidth}
+      height={imageHeight}
+      src={dartboard.src}
+      alt="The Globe Hotel's history"
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+    />
+
+    <svg
+      class="absolute inset-0 h-full w-full"
+      viewBox={viewBox}
+      preserveAspectRatio="xMidYMid meet"
+      aria-label="Interactive history of The Globe Hotel"
+    >
+      <defs>
+        <filter id="timeline-marker-shadow" x="-40%" y="-40%" width="180%" height="180%">
+          <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dilated" />
+          <feGaussianBlur in="dilated" stdDeviation="4" result="blurred" />
+          <feFlood flood-color="#000" flood-opacity="1" result="black" />
+          <feComposite in="black" in2="blurred" operator="in" result="shadow" />
+          <feComposite in="SourceGraphic" in2="shadow" operator="over" />
+        </filter>
+      </defs>
+      {timelineEntries.map((entry, index) => {
+        const wedge = lightWedges[index];
+        if (!wedge) return null;
+        const forceStandardOrientation = entry.year === 'Late 1800s' || entry.year === '1907';
+        const flipText = entry.year === '2010–2011' || entry.year === '2013';
+        const isReversed =
+          (wedge.midAngle > 90 && wedge.midAngle <= 270 && !forceStandardOrientation) !== flipText;
+        const markerSize = entry.year.length > 8 ? 40 : 56;
+        const yearRotation = isReversed ? 90 : -90;
+        const yearAnchor = isReversed ? 'end' : 'start';
+        const triangleHeight = markerSize * 0.72;
+        const triangleHalfWidth = triangleHeight * 0.55;
+        const trianglePath = `M 0 0 L ${-triangleHalfWidth} ${-triangleHeight} L ${triangleHalfWidth} ${-triangleHeight} Z`;
+        const yearOffset = -(triangleHeight + markerSize * 0.14);
+        const markerGap = 16;
+
+        return (
+          <g
+            class="timeline-wedge outline-none"
+            data-features2-wedge={index}
+            data-year={entry.year}
+            data-title={entry.title}
+            tabindex="0"
+            role="button"
+            aria-label={`Open ${entry.year} — ${entry.title}`}
+            aria-haspopup="dialog"
+            aria-controls="features2-timeline-dialog"
+          >
+            <path d={wedge.path} fill="transparent" stroke="none" />
+            <path
+              class="timeline-wedge__highlight"
+              d={wedge.path}
+              fill="rgba(0,168,255,0.45)"
+              stroke="none"
+              pointer-events="none"
+            />
+            <g transform={dateTagTransform(wedge).transform} pointer-events="none">
+              <g transform={`translate(0 ${-markerGap})`}>
+                <g
+                  class="timeline-wedge__date"
+                  aria-hidden="true"
+                  filter="url(#timeline-marker-shadow)"
+                >
+                  <path class="timeline-wedge__triangle" d={trianglePath} fill="#5AB2ED" />
+                  <text
+                    class="timeline-wedge__year"
+                    transform={`translate(0 ${yearOffset}) rotate(${yearRotation})`}
+                    fill="#5AB2ED"
+                    font-family="Inter, Arial, sans-serif"
+                    font-size={markerSize}
+                    font-weight="900"
+                    letter-spacing={markerSize * -0.08}
+                    text-anchor={yearAnchor}
+                    dominant-baseline="central"
+                  >
+                    {entry.year.toUpperCase()}
+                  </text>
+                </g>
+              </g>
+            </g>
+          </g>
+        );
+      })}
+    </svg>
+  </div>
+
+  {timelineEntries.map((entry, index) => (
+    <template data-features2-story={index}>
+      <div
+        class="leading-relaxed [&_p]:m-0 [&_p+p]:mt-16"
+        set:html={renderMarkdown(entry.markdown)}
+      />
+    </template>
+  ))}
+
+  <dialog
+    id="features2-timeline-dialog"
+    data-features2-dialog
+    class="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[42rem] overflow-hidden rounded-[1rem] border-0 bg-paper-white p-0 text-left text-ink-black shadow-2xl backdrop:bg-black/70"
+    aria-labelledby="features2-timeline-dialog-title"
+  >
+    <div class="relative flex max-h-[calc(100dvh_-_2rem)] flex-col">
+      <button
+        type="button"
+        data-features2-close
+        class="absolute top-16 right-16 z-10 flex h-44 min-h-44 w-44 items-center justify-center rounded-round border-0 bg-[#00A8FF] p-0 font-display text-heading-xs leading-none text-paper-white hover:bg-[#008DD4] hover:text-paper-white"
+        aria-label="Close timeline story"
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
+      <h2
+        id="features2-timeline-dialog-title"
+        data-features2-dialog-title
+        class="m-0 shrink-0 px-24 pt-24 pr-80 font-display text-heading-sm font-extrabold sm:px-32 sm:pt-32 sm:pr-120"
+      ></h2>
+      <div
+        data-features2-dialog-story
+        class="min-h-0 overflow-y-auto px-24 pt-16 pb-24 sm:px-32 sm:pb-32"
+      ></div>
+    </div>
+  </dialog>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-features2-timeline]');
+
+  if (root) {
+    const dialog = root.querySelector<HTMLDialogElement>('[data-features2-dialog]');
+    const dialogTitle = root.querySelector<HTMLElement>('[data-features2-dialog-title]');
+    const dialogStory = root.querySelector<HTMLElement>('[data-features2-dialog-story]');
+    const closeButton = root.querySelector<HTMLButtonElement>('[data-features2-close]');
+    const wedges = root.querySelectorAll<SVGGElement>('[data-features2-wedge]');
+
+    if (dialog && dialogTitle && dialogStory && closeButton) {
+      let triggeringWedge: SVGGElement | null = null;
+      let previousBodyOverflow = '';
+      let openedByPointer = false;
+
+      const openStory = (wedge: SVGGElement) => {
+        const index = wedge.dataset.features2Wedge;
+        const story = root.querySelector<HTMLTemplateElement>(`[data-features2-story="${index}"]`);
+
+        if (!story || dialog.open) return;
+
+        triggeringWedge = wedge;
+        dialogTitle.textContent = `${wedge.dataset.year ?? ''} — ${wedge.dataset.title ?? ''}`;
+        dialogStory.replaceChildren(story.content.cloneNode(true));
+        dialogStory.scrollTop = 0;
+        previousBodyOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        dialog.showModal();
+      };
+
+      wedges.forEach((wedge) => {
+        wedge.addEventListener('click', () => {
+          openedByPointer = true;
+          openStory(wedge);
+        });
+        wedge.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openedByPointer = false;
+            openStory(wedge);
+          }
+        });
+      });
+
+      closeButton.addEventListener('click', () => dialog.close());
+
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+
+        const bounds = dialog.getBoundingClientRect();
+        const isBackdrop =
+          event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom;
+
+        if (isBackdrop) dialog.close();
+      });
+
+      dialog.addEventListener('close', () => {
+        document.body.style.overflow = previousBodyOverflow;
+        const wedgeToBlur = openedByPointer ? triggeringWedge : null;
+        triggeringWedge = null;
+        openedByPointer = false;
+        if (wedgeToBlur) {
+          setTimeout(() => wedgeToBlur.blur(), 0);
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .timeline-wedge__highlight,
+  .timeline-wedge__date {
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .timeline-wedge__date {
+    transform: translateY(8px);
+    transition:
+      opacity 180ms ease-out,
+      transform 180ms ease-out;
+  }
+
+  .timeline-wedge:is(:hover, :focus-visible) .timeline-wedge__highlight,
+  .timeline-wedge:is(:hover, :focus-visible) .timeline-wedge__date {
+    opacity: 1;
+  }
+
+  .timeline-wedge:is(:hover, :focus-visible) .timeline-wedge__date {
+    transform: translateY(0);
+    animation: timeline-date-bounce 1s ease-in-out infinite;
+  }
+
+  .timeline-wedge:focus-visible .timeline-wedge__highlight {
+    stroke: #fff;
+    stroke-width: 2;
+  }
+
+  @keyframes timeline-date-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-wedge__highlight,
+    .timeline-wedge__date {
+      transition: none;
+    }
+  }
+
+  [data-features2-close] {
+    cursor: inherit;
+  }
+</style>

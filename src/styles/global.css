@@ -258,6 +258,24 @@
   z-index: 10;
 }
 
+/* Drop-shadow at the bottom of Features1: solid black at the boundary with Features2,
+   fading upward to 0% opacity over 70px. */
+.Features1::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 70px;
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / 1),
+    rgb(0 0 0 / 0)
+  );
+  pointer-events: none;
+  z-index: 5;
+}
+
 /* Reduced motion: the one place !important is allowed, so no component can opt back in. */
 @media (prefers-reduced-motion: reduce) {
   *,

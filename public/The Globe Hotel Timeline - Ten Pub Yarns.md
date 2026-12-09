@@ -1,129 +1,43 @@
-# 1875 — When the Burnett Introduced Itself
-
-Every town has that one character who promises they've settled down, only to prove otherwise the first chance they get. Around North Bundaberg, that character has always been the Burnett River.
-
-Back in **1875**, the river climbed out of its banks and wandered through the fledgling settlement as if it owned the place. For many locals, it was the first real reminder that living beside a beautiful river came with a few conditions attached.
-
-Now, plenty of communities would've packed up and headed for higher ground. Not here. The locals simply marked the highest waterline they could find, nodded thoughtfully and probably muttered, "Well... that's handy to know."
-
-That flood became the benchmark against which every flood afterwards would be measured. Little did anyone realise the Burnett treated benchmarks less like records and more like personal challenges.
+Here are the ten stories locked to the ten specific beats in the Globe Hotel's history, keeping the real historical bones intact while stretching the whispers, scandals, and barroom embellishment into proper tall-tale territory.
 
 ---
 
-# 1890 — The River Came Back for Another Round
+### 1. Setting the Stage — A Pub on Perry Street - 1875
 
-If the Burnett River expected applause for its performance in 1875, it clearly felt the audience deserved an encore.
+Before the Globe ever poured a single schooner, North Bundaberg's riverfront was already earning a reputation for drama—most famously in big Burnett River floods like 1875. Rumour has it the Perry Street patch was originally claimed over a midnight card game where the winner swore the river never rose past his bootlaces—a claim tested the very next morning when water crept up to his ankles. By the time the Globe staked its claim on Perry Street, it wasn't picking a quiet spot; it was planting its posts right where river trade, weary travellers, and tall tales collided.
 
-In **January 1890**, floodwaters swept through North Bundaberg once again, washing away riverbank infrastructure and cutting the community off from the southern side of town. Perry Street felt the full force of Mother Nature reminding everyone who really owned the waterfront.
+### 2. Raising a Two-Storey Timber Landmark - 1890
 
-Some folks later claimed they watched sheds float past like lazy houseboats. Others insisted the fish were practically knocking on front doors asking for directions. As with all good pub stories, the details may have grown over the years—but the flood certainly did.
+Someone looked at bustling North Bundaberg and decided the neighbourhood needed a proper two-storey timber hotel. Barroom lore says the builder allegedly "borrowed" a few extra lengths of prime timber that had mysteriously gone missing upriver—though nobody ever proved a thing because the floorboards creaked with suspiciously good character. Built to feed, house, and quench the thirst of working folk, pastoralists, and passers-through, the Globe quickly became a Perry Street fixture where deals, whispers, and friendships all shared space at the bar.
 
-The river had made its point. Thankfully, the people of North Bundaberg were just as stubborn.
+### 3. More Than Just a Bar - 1907
 
----
+By January 1907, the Globe had long since proved it was a home as much as a watering hole. Long-time Bundaberg resident Terence Aubrey Murray—who had lived in the district for roughly three decades—died at his residence inside the Globe Hotel. Naturally, late-night regulars liked to spin theories about secret ledgers, locked upstairs trunks, and mysterious midnight visitors tiptoeing down the hall, turning a quiet passing into years of hushed speculation—even if the truth was simply that an old local had made the pub his home.
 
-# 1893 — As If Once Wasn't Enough
+### 4. Fresh Paint, New Boss, Big Promises - 1909
 
-You'd think one major flood would satisfy any river.
+By late 1908 and into 1909, the Globe was pitching itself hard as a newly built or thoroughly renovated, up-to-date two-storey hotel on Perry Street, complete with stabling, boarders' rooms, a "first-class table," and refreshments advertised as true to label. Word around town was that the fresh coat of paint was hiding more than just old timber—some swore there was a secret back-room deal that swapped a prize trotter for the best corner of the bar. When proprietor G. Regan took over in 1909, the message was clear: the Globe meant business for locals and travellers alike.
 
-Not the Burnett.
+### 5. Wartime Years — Holding Steady on Perry Street - 1942
 
-In **February 1893**, two flood peaks rolled through in rapid succession. Just as people began sweeping mud from their verandahs, the river decided it wasn't quite finished and came back for another lap.
+During the strain of the Second World War—including the tough year of 1942 when rationing, overseas service, and river rises all pressed on North Bundaberg—the Globe kept its doors open as a familiar anchor. According to whispered bar yarns, if a bottle of something rare appeared under the counter during strict rationing, nobody asked which cousin knew a bloke who knew a bloke on the docks. While the wider world wrestled with global upheaval and the Burnett tested the banks nearby, the pub remained a steady place to gather, share news, and catch your breath.
 
-It's said that by the second flood, the locals had almost stopped asking, "How high will it get?" and started asking, "Who's shouting the first round when this is over?"
+### 6. Last Rounds for Licensee Erik John Olsen - 1946
 
-When a community survives two floods in quick succession and still sticks around, you know you're dealing with Queenslanders.
+A pub's character lives through the people behind the bar, and in late December 1946, North Bundaberg said goodbye to licensee Erik John Olsen, who passed away at Mater Misericordiae Hospital after guiding the Globe through the wartime era. Locals loved to claim Olsen had an uncanny sixth sense for knowing who was about to start a harmless argument—and who had left their tab unpaid since the previous wet season. Running a hotel through shortages and shifting times takes grit—and knowing every regular's order helps too.
 
----
+### 7. Official Paperwork Catches Up - 1949
 
-# Late 1800s — The Globe Hotel Rises
+By around 1949, the Globe Hotel was well-established in local life, even if the bureaucracy was only starting a formal Queensland Department of Health file on the premises. The story goes that whenever an inspector looked like arriving in town, someone at the Globe supposedly had a "premonition" just in time to polish the brass and stack the paperwork neatly—though that may have grown a little taller with every round told. To regulars, the pub didn't need a government folder to prove it existed—its real ledger was written across the counter one round at a time.
 
-Sometime around the turn of the century, someone looked at a flood-prone riverside settlement and had what can only be described as a magnificent idea.
+### 8. Mid-to-Late 20th Century — Changing Hands, Same Corner - 1979
 
-"What this place needs," they probably said, "is a proper pub."
+Across the decades that followed, ownership shifted, renovations came and went, and archival snapshots and valuations tracked the old building's evolution. Every time a new hand took the reins, old-timers swore there was a hidden stash or an old pub legend bricked up behind the plaster waiting to be rediscovered. Through changing styles and shifting highway traffic in North Bundaberg, the Globe stayed put on Perry Street—still a classic neighbourhood pub at heart.
 
-And so the Globe Hotel was built—a classic two-storey timber hotel that welcomed river workers, farmers, travellers and anyone else looking for a cold drink, a hot meal or a warm bed.
+### 9. 2010–2011 — Mud on the Boards, Heart in the Room - 2011
 
-It quickly became far more than a watering hole. It became the place where business deals were struck, celebrations were held, friendships were made and, every now and then, a story grew just a little bigger with every retelling.
+When the Burnett surged during the 2010–2011 floods, North Bundaberg took a heavy hit—and the Globe wasn't spared the realities of riverside weather. By the time the water receded, stories were already circulating about mysterious floating crates and how the heaviest bar stool in town had somehow walked three metres down the room. Yet what kept an old pub like the Globe alive through messy clean-ups was the same thing that built it: locals pitching in, scraping back the mud, and getting the doors ready to welcome people back.
 
-Good pubs don't just serve beer. They become part of the family history.
+### 10. January 2013 — Standing Firm When the River Peaked - 2013
 
----
-
-# 1907 — A Place Called Home
-
-By **1907**, the Globe Hotel wasn't simply somewhere to have a drink—it had become home for many people living and working in North Bundaberg.
-
-That year saw the passing of Terence Aubrey Murray, a resident of Bundaberg for more than three decades, who died at his residence within the Globe Hotel.
-
-It's a quiet reminder that country pubs have always been more than bars. They've been boarding houses, meeting places and homes where generations have shared both life's celebrations and its farewells.
-
-Every old pub collects stories. Some are loud enough to fill the public bar. Others are remembered more quietly, but they're no less important.
-
----
-
-# 1942 — War Abroad, Flood at Home
-
-The world was at war in **1942**, but while headlines were filled with distant battles, North Bundaberg found itself fighting something much closer to home.
-
-Heavy rains pushed the Burnett River over its banks yet again, sending floodwaters racing through the streets while many local families already had loved ones serving overseas.
-
-The Globe stood through it all. It had already weathered decades of floods, and this was simply another chapter in its long-running argument with the river.
-
-History often remembers wars and heroes. Around here, people also remember who had a dry floor, a hot meal and a place to gather when everything outside was under water.
-
----
-
-# 1946 — Saying Goodbye to the Publican
-
-Every great pub is remembered by its publicans.
-
-Some are remembered because they poured a decent beer. Others because they remembered every customer's name. The very best managed both.
-
-In **December 1946**, licensee Erik John Olsen passed away after guiding the Globe Hotel through the difficult war years.
-
-A publican does far more than pull handles behind a bar. They settle disagreements, celebrate milestones, lend an ear when it's needed and somehow know exactly when someone is due for "just one more."
-
-When people remember an old pub fondly, chances are they're remembering the people behind the bar just as much as the building itself.
-
----
-
-# 1949 — The Day the Government Found the Pub
-
-By **1949**, the Globe Hotel had been standing for decades.
-
-Finally, the Queensland Department of Health opened an official inspection and licensing file documenting the hotel's ongoing operation and improvements.
-
-The locals probably weren't too surprised. As far as they were concerned, the Globe had always been there. Government paperwork was simply catching up with what everyone already knew.
-
-After all, anyone can write history in a filing cabinet. A pub writes its history one conversation at a time.
-
----
-
-# 2010–2011 — The Flood Everyone Remembers
-
-Ask ten locals about the **2010–2011 La Niña floods**, and you'll likely hear ten different stories.
-
-One remembers the speed of the water. Another remembers neighbours helping neighbours. Someone else remembers rescuing the family photo albums before worrying about anything else.
-
-The Burnett once again pushed into major flood territory, affecting homes, businesses and the heart of North Bundaberg.
-
-What everyone agrees on is this: when the water finally disappeared, the community rolled up its sleeves, grabbed a shovel and got to work. That's always been the North Bundaberg way.
-
----
-
-# 2013 — The Day the Globe Refused to Sink
-
-If the Burnett River had been keeping score, **January 2013** was its biggest swing yet.
-
-Ex-Tropical Cyclone Oswald drove the river to a record **9.53 metres**, forcing the evacuation of North Bundaberg and leaving destruction across the suburb. It was the biggest flood most locals had ever seen.
-
-But old Queensland pubs are funny things. They creak, they groan, they collect a century's worth of stories in their walls—and they don't give up easily. The Globe's timber frame stood firm through the torrent, adding yet another chapter to a history already overflowing with remarkable tales.
-
-Maybe that's the real story of the Globe Hotel.
-
-Not that it never faced hardship.
-
-It's that every time life, history or the Burnett River threw its worst at the old place, someone swept the floor, opened the doors, poured the first beer and welcomed everyone back inside.
-
-Because that's what a proper Australian pub has always done.
+Ex-Tropical Cyclone Oswald pushed the Burnett to a record flood height in January 2013, putting North Bundaberg through one of its toughest tests ever. Half the town swore the old timber walls practically sang their own war songs as the water rose, while one overly enthusiastic regular claimed a catfish tried to belly up to the bar for a slab. Even when water tore through the suburb, the Globe's old timber bones held together—proving once again that while floods come and go, a stubborn old pub with a century of stories isn't easily knocked down.

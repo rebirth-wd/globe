@@ -1,0 +1,86 @@
+To get that exact behavior—clicking a folded/closed newspaper to open a spread, then clicking an article to smoothly fly/morph out into a larger floating view—you can combine a 3D page flip with a **FLIP** (`First, Last, Invert, Play`) transition or the native CSS **View Transitions API**.
+
+### Architecture for the Two-Stage Effect
+
+1. **Newspaper Cover to Open Spread**
+* Use a 3D perspective wrapper (`perspective: 1400px`) with a hinged leaf (`transform-origin: left center` or `center`) and `transform-style: preserve-3d` / `backface-visibility: hidden`.
+* Clicking the newspaper rotates the cover/front sheet (`rotateY(-180deg)`) to reveal the inner spread with clickable `.article` blocks.
+
+
+2. **Article Morph / Float into Larger View**
+* **Easiest zero-dependency way:** Native CSS `view-transition-name` inside `document.startViewTransition(...)`. Give the clicked article thumbnail/card and the floating modal/card the same `view-transition-name` when active so the browser interpolates position and size automatically.
+* **Fine-grained control:** Use **GSAP Flip** (`Flip.from(...)`) or a manual FLIP snippet—measure the article's `getBoundingClientRect()` inside the open page, append/move it into a fixed floating layer centered on screen, and animate from the old rect to the new rect.
+
+
+
+### Where to Grab Reference Patterns & Reverse-Engineer
+
+* **3D Page Flip Mechanics:** Search CodePen for `"3d book flip"` or `"css page flip"`—implementations using `rotateY`, `transform-style: preserve-3d`, and `backface-visibility: hidden` map directly to opening a folded newspaper spread.
+* **Shared-Element Morph (Card to Floating Modal):** Search CodePen or MDN for `"View Transitions API card to modal"` or `"GSAP Flip card expand"`. That exact pattern handles the article lifting off the newsprint page into a larger floating card.
+* **Classic Newspaper Spin / Entrance:** CodePen demos for `"spinning newspaper"` or `"newspaper headline animation"` are handy if you want a classic retro entrance before the user clicks to open it.
+
+### Starter Skeleton (Page Open + Article Float)
+
+```html
+<div class="newspaper" id="newspaper">
+  <div class="cover" id="cover">Cover — Click to Open</div>
+  <div class="spread">
+    <article class="article" data-title="Morning Dispatch" data-body="Full article text here...">
+      <h3>Morning Dispatch</h3>
+      <p>Click to lift out...</p>
+    </article>
+  </div>
+</div>
+
+<div class="floating-modal" id="modal" hidden>
+  <button id="closeModal">Close</button>
+  <h2 id="modalTitle"></h2>
+  <p id="modalBody"></p>
+</div>
+
+```
+
+```css
+.newspaper { perspective: 1400px; position: relative; width: 420px; height: 280px; }
+.cover {
+  position: inset 0; transform-origin: left center; transform-style: preserve-3d;
+  backface-visibility: hidden; transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+.newspaper.is-open .cover { transform: rotateY(-165deg); pointer-events: none; }
+.floating-modal { position: fixed; inset: 10vh 15vw; z-index: 50; background: #faf6ee; padding: 2rem; }
+
+```
+
+```js
+const newspaper = document.getElementById('newspaper');
+const modal = document.getElementById('modal');
+
+document.getElementById('cover').addEventListener('click', () => {
+  newspaper.classList.add('is-open');
+});
+
+newspaper.addEventListener('click', (e) => {
+  const card = e.target.closest('.article');
+  if (!card) return;
+
+  const rect = card.getBoundingClientRect();
+  document.getElementById('modalTitle').textContent = card.dataset.title;
+  document.getElementById('modalBody').textContent = card.dataset.body;
+
+  modal.hidden = false;
+  const target = modal.getBoundingClientRect();
+  const dx = rect.left - target.left;
+  const dy = rect.top - target.top;
+  const sx = rect.width / target.width;
+  const sy = rect.height / target.height;
+
+  modal.animate([
+    { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, transformOrigin: 'top left' },
+    { transform: 'translate(0, 0) scale(1, 1)', transformOrigin: 'top left' }
+  ], { duration: 420, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+});
+
+```
+
+If you want to go further, I can write out a complete working snippet with multi-page turning or wire it up to reverse/close back into the exact article spot on the page.

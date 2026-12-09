@@ -36,11 +36,11 @@ import { renderMarkdown } from '@lib/markdown';
       {timelineEntries.map((entry, index) => {
         const wedge = lightWedges[index];
         if (!wedge) return null;
-        const forceStandardOrientation = entry.year === 'Late 1800s' || entry.year === '1907';
-        const flipText = entry.year === '2010–2011' || entry.year === '2013';
+        const forceStandardOrientation = entry.year === '1898' || entry.year === '1907';
+        const flipText = entry.year === '2011' || entry.year === '2013';
         const isReversed =
           (wedge.midAngle > 90 && wedge.midAngle <= 270 && !forceStandardOrientation) !== flipText;
-        const markerSize = entry.year.length > 8 ? 40 : 56;
+        const markerSize = 56;
         const yearRotation = isReversed ? 90 : -90;
         const yearAnchor = isReversed ? 'end' : 'start';
         const triangleHeight = markerSize * 0.72;

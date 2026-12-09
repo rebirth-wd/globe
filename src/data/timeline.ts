@@ -46,7 +46,7 @@ When a community survives two floods in quick succession and still sticks around
   },
   {
     id: 4,
-    year: 'Late 1800s',
+    year: '1898',
     title: 'The Globe Hotel Rises',
     markdown: `Sometime around the turn of the century, someone looked at a flood-prone riverside settlement and had what can only be described as a magnificent idea.
 
@@ -110,7 +110,7 @@ After all, anyone can write history in a filing cabinet. A pub writes its histor
   },
   {
     id: 9,
-    year: '2010–2011',
+    year: '2011',
     title: 'The Flood Everyone Remembers',
     markdown: `Ask ten locals about the **2010–2011 La Niña floods**, and you'll likely hear ten different stories.
 

@@ -1,8 +1,9 @@
 ---
 import dartboard from '@assets/images/dartboard.png';
+import closeButton from '@components/buttons/close.png';
 import { timelineEntries } from '@data/timeline';
 import { dateTagTransform, imageHeight, imageWidth, lightWedges, viewBox } from '@lib/dartboard';
-import { renderMarkdown } from '@lib/markdown';
+import { Image } from 'astro:assets';
 ---
 
 <div data-features2-timeline class="mx-auto w-[min(100%,calc(1400px*3/2))] px-[5vw]">
@@ -100,10 +101,14 @@ import { renderMarkdown } from '@lib/markdown';
   </div>
 
   {timelineEntries.map((entry, index) => (
-    <template data-features2-story={index}>
-      <div
-        class="leading-relaxed [&_p]:m-0 [&_p+p]:mt-16"
-        set:html={renderMarkdown(entry.markdown)}
+    <template data-features2-image={index}>
+      <Image
+        class="features2-dialog-image block max-h-[calc(100dvh_-_6rem)] max-w-[calc(100vw_-_4rem)] object-contain"
+        src={entry.image}
+        alt={entry.title}
+        loading="eager"
+        decoding="async"
+        draggable="false"
       />
     </template>
   ))}
@@ -111,27 +116,28 @@ import { renderMarkdown } from '@lib/markdown';
   <dialog
     id="features2-timeline-dialog"
     data-features2-dialog
-    class="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-[42rem] overflow-hidden rounded-[1rem] border-0 bg-paper-white p-0 text-left text-ink-black shadow-2xl backdrop:bg-black/70"
-    aria-labelledby="features2-timeline-dialog-title"
+    class="m-auto flex max-h-[calc(100dvh_-_2rem)] w-auto max-w-[calc(100%_-_2rem)] items-center justify-center overflow-hidden rounded-[1rem] border-0 bg-transparent p-0"
+    aria-label="Newspaper clipping"
   >
-    <div class="relative flex max-h-[calc(100dvh_-_2rem)] flex-col">
+    <div class="relative inline-block rounded-lg border border-white/20 bg-transparent p-16 shadow-2xl">
       <button
         type="button"
         data-features2-close
-        class="absolute top-16 right-16 z-10 flex h-44 min-h-44 w-44 items-center justify-center rounded-round border-0 bg-[#00A8FF] p-0 font-display text-heading-xs leading-none text-paper-white hover:bg-[#008DD4] hover:text-paper-white"
-        aria-label="Close timeline story"
+        class="absolute top-8 right-8 z-10 cursor-[inherit] select-none border-0 bg-transparent p-0 opacity-90 hover:opacity-100 focus-visible:outline-none"
+        style="cursor: inherit"
+        aria-label="Close newspaper clipping"
       >
-        <span aria-hidden="true">&times;</span>
+        <Image
+          src={closeButton}
+          alt=""
+          width={100}
+          class="pointer-events-none block h-auto w-auto select-none border-0 object-contain"
+          loading="eager"
+          decoding="async"
+          draggable="false"
+        />
       </button>
-      <h2
-        id="features2-timeline-dialog-title"
-        data-features2-dialog-title
-        class="m-0 shrink-0 px-24 pt-24 pr-80 font-display text-heading-sm font-extrabold sm:px-32 sm:pt-32 sm:pr-120"
-      ></h2>
-      <div
-        data-features2-dialog-story
-        class="min-h-0 overflow-y-auto px-24 pt-16 pb-24 sm:px-32 sm:pb-32"
-      ></div>
+      <div data-features2-dialog-image></div>
     </div>
   </dialog>
 </div>
@@ -141,26 +147,43 @@ import { renderMarkdown } from '@lib/markdown';
 
   if (root) {
     const dialog = root.querySelector<HTMLDialogElement>('[data-features2-dialog]');
-    const dialogTitle = root.querySelector<HTMLElement>('[data-features2-dialog-title]');
-    const dialogStory = root.querySelector<HTMLElement>('[data-features2-dialog-story]');
+    const dialogImage = root.querySelector<HTMLElement>('[data-features2-dialog-image]');
     const closeButton = root.querySelector<HTMLButtonElement>('[data-features2-close]');
     const wedges = root.querySelectorAll<SVGGElement>('[data-features2-wedge]');
 
-    if (dialog && dialogTitle && dialogStory && closeButton) {
+    if (dialog && dialogImage && closeButton) {
       let triggeringWedge: SVGGElement | null = null;
       let previousBodyOverflow = '';
       let openedByPointer = false;
 
       const openStory = (wedge: SVGGElement) => {
         const index = wedge.dataset.features2Wedge;
-        const story = root.querySelector<HTMLTemplateElement>(`[data-features2-story="${index}"]`);
+        const imageTemplate = root.querySelector<HTMLTemplateElement>(`[data-features2-image="${index}"]`);
 
-        if (!story || dialog.open) return;
+        if (!imageTemplate || dialog.open) return;
 
         triggeringWedge = wedge;
-        dialogTitle.textContent = `${wedge.dataset.year ?? ''} — ${wedge.dataset.title ?? ''}`;
-        dialogStory.replaceChildren(story.content.cloneNode(true));
-        dialogStory.scrollTop = 0;
+        dialogImage.replaceChildren(imageTemplate.content.cloneNode(true));
+
+        const img = dialogImage.querySelector<HTMLImageElement>('img');
+        const revealImage = () => {
+          if (!img) return;
+          void img.offsetWidth; // force reflow so the transition runs
+          img.classList.add('is-visible');
+          dialog.classList.add('features2-dialog--open');
+        };
+
+        if (img && img.complete && img.naturalWidth > 0) {
+          requestAnimationFrame(revealImage);
+        } else {
+          img?.addEventListener('load', revealImage, { once: true });
+          requestAnimationFrame(() => {
+            if (img && img.complete && img.naturalWidth > 0 && !img.classList.contains('is-visible')) {
+              revealImage();
+            }
+          });
+        }
+
         previousBodyOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         dialog.showModal();
@@ -197,6 +220,7 @@ import { renderMarkdown } from '@lib/markdown';
 
       dialog.addEventListener('close', () => {
         document.body.style.overflow = previousBodyOverflow;
+        dialog.classList.remove('features2-dialog--open');
         const wedgeToBlur = openedByPointer ? triggeringWedge : null;
         triggeringWedge = null;
         openedByPointer = false;
@@ -247,14 +271,43 @@ import { renderMarkdown } from '@lib/markdown';
     }
   }
 
+  .features2-dialog-image {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  .features2-dialog-image.is-visible {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 500ms ease-out,
+      transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  dialog[data-features2-dialog]::backdrop {
+    background-color: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0);
+    transition:
+      background-color 500ms ease-out,
+      backdrop-filter 500ms ease-out;
+  }
+
+  dialog[data-features2-dialog].features2-dialog--open::backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(8px);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .timeline-wedge__highlight,
     .timeline-wedge__date {
       transition: none;
     }
+
+    .features2-dialog-image {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
   }
 
-  [data-features2-close] {
-    cursor: inherit;
-  }
 </style>

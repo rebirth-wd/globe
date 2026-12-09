@@ -1,14 +1,29 @@
+import img1875 from '@assets/images/newpaper/1875.png';
+import img1890 from '@assets/images/newpaper/1890.png';
+import img1893 from '@assets/images/newpaper/1893.png';
+import img1898 from '@assets/images/newpaper/1898.png';
+import img1907 from '@assets/images/newpaper/1907.png';
+import img1942 from '@assets/images/newpaper/1942.png';
+import img1946 from '@assets/images/newpaper/1946.png';
+import img1949 from '@assets/images/newpaper/1949.png';
+import img2011 from '@assets/images/newpaper/2011.png';
+import img2013 from '@assets/images/newpaper/2013.png';
+
+type ImageSource = typeof img1875;
+
 export type TimelineEntry = {
   id: number;
   year: string;
   title: string;
   markdown: string;
+  image: ImageSource;
 };
 
 export const timelineEntries: TimelineEntry[] = [
   {
     id: 1,
     year: '1875',
+    image: img1875,
     title: 'When the Burnett Introduced Itself',
     markdown: `Every town has that one character who promises they've settled down, only to prove otherwise the first chance they get. Around North Bundaberg, that character has always been the Burnett River.
 
@@ -21,6 +36,7 @@ That flood became the benchmark against which every flood afterwards would be me
   {
     id: 2,
     year: '1890',
+    image: img1890,
     title: 'The River Came Back for Another Round',
     markdown: `If the Burnett River expected applause for its performance in 1875, it clearly felt the audience deserved an encore.
 
@@ -33,6 +49,7 @@ The river had made its point. Thankfully, the people of North Bundaberg were jus
   {
     id: 3,
     year: '1893',
+    image: img1893,
     title: "As If Once Wasn't Enough",
     markdown: `You'd think one major flood would satisfy any river.
 
@@ -47,6 +64,7 @@ When a community survives two floods in quick succession and still sticks around
   {
     id: 4,
     year: '1898',
+    image: img1898,
     title: 'The Globe Hotel Rises',
     markdown: `Sometime around the turn of the century, someone looked at a flood-prone riverside settlement and had what can only be described as a magnificent idea.
 
@@ -61,6 +79,7 @@ Good pubs don't just serve beer. They become part of the family history.`,
   {
     id: 5,
     year: '1907',
+    image: img1907,
     title: 'A Place Called Home',
     markdown: `By **1907**, the Globe Hotel wasn't simply somewhere to have a drink—it had become home for many people living and working in North Bundaberg.
 
@@ -73,6 +92,7 @@ Every old pub collects stories. Some are loud enough to fill the public bar. Oth
   {
     id: 6,
     year: '1942',
+    image: img1942,
     title: 'War Abroad, Flood at Home',
     markdown: `The world was at war in **1942**, but while headlines were filled with distant battles, North Bundaberg found itself fighting something much closer to home.
 
@@ -85,6 +105,7 @@ History often remembers wars and heroes. Around here, people also remember who h
   {
     id: 7,
     year: '1946',
+    image: img1946,
     title: 'Saying Goodbye to the Publican',
     markdown: `Every great pub is remembered by its publicans.
 
@@ -99,6 +120,7 @@ When people remember an old pub fondly, chances are they're remembering the peop
   {
     id: 8,
     year: '1949',
+    image: img1949,
     title: 'The Day the Government Found the Pub',
     markdown: `By **1949**, the Globe Hotel had been standing for decades.
 
@@ -111,6 +133,7 @@ After all, anyone can write history in a filing cabinet. A pub writes its histor
   {
     id: 9,
     year: '2011',
+    image: img2011,
     title: 'The Flood Everyone Remembers',
     markdown: `Ask ten locals about the **2010–2011 La Niña floods**, and you'll likely hear ten different stories.
 
@@ -123,6 +146,7 @@ What everyone agrees on is this: when the water finally disappeared, the communi
   {
     id: 10,
     year: '2013',
+    image: img2013,
     title: 'The Day the Globe Refused to Sink',
     markdown: `If the Burnett River had been keeping score, **January 2013** was its biggest swing yet.
 

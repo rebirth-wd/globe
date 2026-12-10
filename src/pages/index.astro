@@ -84,7 +84,7 @@ const photoRotations = [
             tabindex="0"
             aria-label="Pool comps - flip for details"
           >
-            <div class="flip-card__inner relative w-full">
+            <div class="flip-card__inner relative w-full" style={`--rot: ${photoRotations[0]}deg;`}>
               <img
                 class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
                 src={poolPhoto.src}
@@ -93,7 +93,6 @@ const photoRotations = [
                 height={poolPhoto.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotate(${photoRotations[0]}deg);`}
               />
               <img
                 class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
@@ -103,7 +102,6 @@ const photoRotations = [
                 height={poolPhotoBack.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotateY(180deg) rotate(${-photoRotations[0]}deg);`}
               />
             </div>
           </div>
@@ -112,7 +110,7 @@ const photoRotations = [
             tabindex="0"
             aria-label="Jag the Joker - flip for details"
           >
-            <div class="flip-card__inner relative w-full">
+            <div class="flip-card__inner relative w-full" style={`--rot: ${photoRotations[1]}deg;`}>
               <img
                 class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
                 src={jokerPhoto.src}
@@ -121,7 +119,6 @@ const photoRotations = [
                 height={jokerPhoto.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotate(${photoRotations[1]}deg);`}
               />
               <img
                 class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
@@ -131,7 +128,6 @@ const photoRotations = [
                 height={jokerPhotoBack.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotateY(180deg) rotate(${-photoRotations[1]}deg);`}
               />
             </div>
           </div>
@@ -140,7 +136,7 @@ const photoRotations = [
             tabindex="0"
             aria-label="Meat raffles - flip for details"
           >
-            <div class="flip-card__inner relative w-full">
+            <div class="flip-card__inner relative w-full" style={`--rot: ${photoRotations[2]}deg;`}>
               <img
                 class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
                 src={rafflePhoto.src}
@@ -149,7 +145,6 @@ const photoRotations = [
                 height={rafflePhoto.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotate(${photoRotations[2]}deg);`}
               />
               <img
                 class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
@@ -159,7 +154,6 @@ const photoRotations = [
                 height={rafflePhotoBack.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotateY(180deg) rotate(${-photoRotations[2]}deg);`}
               />
             </div>
           </div>
@@ -168,7 +162,7 @@ const photoRotations = [
             tabindex="0"
             aria-label="Live acts - flip for details"
           >
-            <div class="flip-card__inner relative w-full">
+            <div class="flip-card__inner relative w-full" style={`--rot: ${photoRotations[3]}deg;`}>
               <img
                 class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
                 src={musicPhoto.src}
@@ -177,7 +171,6 @@ const photoRotations = [
                 height={musicPhoto.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotate(${photoRotations[3]}deg);`}
               />
               <img
                 class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
@@ -187,7 +180,6 @@ const photoRotations = [
                 height={musicPhotoBack.height}
                 draggable="false"
                 loading="lazy"
-                style={`transform: rotateY(180deg) rotate(${-photoRotations[3]}deg);`}
               />
             </div>
           </div>
@@ -255,25 +247,53 @@ const photoRotations = [
 
 <style>
   .flip-card {
-    perspective: 1000px;
+    position: relative;
+    z-index: 1;
+    perspective: 900px;
+  }
+
+  .flip-card:hover,
+  .flip-card:focus-visible {
+    z-index: 50;
   }
 
   .flip-card__inner {
-    transition: transform 0.5s ease-out;
+    --rot: 0deg;
+    transform: rotate(var(--rot)) translateZ(0) scale(1);
     transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .flip-card__front,
   .flip-card__back {
     backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.85) inset,
+      0 2px 4px rgb(0 0 0 / 0.14),
+      0 10px 20px -6px rgb(0 0 0 / 0.24);
+  }
+
+  .flip-card__front {
+    transform: translateZ(2px);
   }
 
   .flip-card__back {
-    transform: rotateY(180deg);
+    transform: rotateY(180deg) translateZ(2px);
   }
 
   .flip-card:hover .flip-card__inner,
   .flip-card:focus-visible .flip-card__inner {
-    transform: rotateY(180deg);
+    transform: rotate(calc(var(--rot) * 0.35)) rotateY(180deg) translateY(-4px) scale(1.35);
+  }
+
+  .flip-card:hover .flip-card__front,
+  .flip-card:hover .flip-card__back,
+  .flip-card:focus-visible .flip-card__front,
+  .flip-card:focus-visible .flip-card__back {
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.9) inset,
+      0 6px 12px rgb(0 0 0 / 0.16),
+      0 18px 28px -8px rgb(0 0 0 / 0.28);
   }
 </style>

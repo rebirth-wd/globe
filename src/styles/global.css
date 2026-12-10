@@ -227,14 +227,23 @@
 }
 
 /* Global hover scale for image-based buttons / links. */
-.image-button {
+.image-button,
+.image-button-hover {
   display: inline-flex;
   transform: scale(1);
   transition: transform 0.15s ease-out;
 }
 
-.image-button:hover {
+.image-button:hover,
+.image-button-hover:hover {
   transform: scale(1.06);
+}
+
+.image-button img,
+.image-button-hover img,
+.image-button svg,
+.image-button-hover svg {
+  pointer-events: none;
 }
 
 /* Hard outline shadow around main-menu text so it pops against textured backgrounds. */

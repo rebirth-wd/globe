@@ -1,10 +1,14 @@
 ---
 import redBg from '@assets/images/red-bg.webp';
 import globeEventsTitle from '@assets/images/globe-events-title.png';
-import poolPhoto from '@assets/images/pool-photo.png';
-import jokerPhoto from '@assets/images/joker-photo.png';
-import rafflePhoto from '@assets/images/raffle-photo.png';
-import musicPhoto from '@assets/images/music-photo.png';
+import poolPhoto from '@assets/images/photos/pool-photo.png';
+import poolPhotoBack from '@assets/images/photos/pool-photo-back.png';
+import jokerPhoto from '@assets/images/photos/joker-photo.png';
+import jokerPhotoBack from '@assets/images/photos/joker-photo-back.png';
+import rafflePhoto from '@assets/images/photos/raffle-photo.png';
+import rafflePhotoBack from '@assets/images/photos/raffle-photo-back.png';
+import musicPhoto from '@assets/images/photos/music-photo.png';
+import musicPhotoBack from '@assets/images/photos/music-photo-back.png';
 import dartBg from '@assets/images/dart-bg.png';
 import dartCursor from '@assets/images/dart-cursor-lg.png';
 import tear from '@assets/images/tear.png';
@@ -12,6 +16,14 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import MenuNav from '@components/layout/MenuNav.astro';
 import Features2Timeline from '@components/sections/home/Features2Timeline.astro';
 import whatsOnButton from '@components/buttons/whats-on.png';
+
+const MAX_ROTATION = 5;
+const photoRotations = [
+  Math.random() * MAX_ROTATION * 2 - MAX_ROTATION,
+  Math.random() * MAX_ROTATION * 2 - MAX_ROTATION,
+  Math.random() * MAX_ROTATION * 2 - MAX_ROTATION,
+  Math.random() * MAX_ROTATION * 2 - MAX_ROTATION,
+].map((n) => parseFloat(n.toFixed(2))) as [number, number, number, number];
 ---
 
 <BaseLayout page="home">
@@ -67,30 +79,118 @@ import whatsOnButton from '@components/buttons/whats-on.png';
           />
         </h2>
         <div class="mx-auto mt-5 grid max-w-[940px] grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <img
-            class="block h-auto w-full rotate-[-2deg] select-none object-cover transition-transform duration-300 ease-out hover:rotate-[-6deg]"
-            src={poolPhoto.src}
-            alt="Pool comps"
-            draggable="false"
-          />
-          <img
-            class="block h-auto w-full rotate-[1.5deg] select-none object-cover transition-transform duration-300 ease-out hover:rotate-[5.5deg]"
-            src={jokerPhoto.src}
-            alt="Jag the Joker"
-            draggable="false"
-          />
-          <img
-            class="block h-auto w-full rotate-[-3.5deg] select-none object-cover transition-transform duration-300 ease-out hover:rotate-[-7.5deg]"
-            src={rafflePhoto.src}
-            alt="Meat raffles"
-            draggable="false"
-          />
-          <img
-            class="block h-auto w-full rotate-[2.5deg] select-none object-cover transition-transform duration-300 ease-out hover:rotate-[6.5deg]"
-            src={musicPhoto.src}
-            alt="Live acts"
-            draggable="false"
-          />
+          <div
+            class="flip-card group cursor-pointer select-none"
+            tabindex="0"
+            aria-label="Pool comps - flip for details"
+          >
+            <div class="flip-card__inner relative w-full">
+              <img
+                class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
+                src={poolPhoto.src}
+                alt="Pool comps"
+                width={poolPhoto.width}
+                height={poolPhoto.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotate(${photoRotations[0]}deg);`}
+              />
+              <img
+                class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
+                src={poolPhotoBack.src}
+                alt="Pool comps - back"
+                width={poolPhotoBack.width}
+                height={poolPhotoBack.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotateY(180deg) rotate(${-photoRotations[0]}deg);`}
+              />
+            </div>
+          </div>
+          <div
+            class="flip-card group cursor-pointer select-none"
+            tabindex="0"
+            aria-label="Jag the Joker - flip for details"
+          >
+            <div class="flip-card__inner relative w-full">
+              <img
+                class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
+                src={jokerPhoto.src}
+                alt="Jag the Joker"
+                width={jokerPhoto.width}
+                height={jokerPhoto.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotate(${photoRotations[1]}deg);`}
+              />
+              <img
+                class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
+                src={jokerPhotoBack.src}
+                alt="Jag the Joker - back"
+                width={jokerPhotoBack.width}
+                height={jokerPhotoBack.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotateY(180deg) rotate(${-photoRotations[1]}deg);`}
+              />
+            </div>
+          </div>
+          <div
+            class="flip-card group cursor-pointer select-none"
+            tabindex="0"
+            aria-label="Meat raffles - flip for details"
+          >
+            <div class="flip-card__inner relative w-full">
+              <img
+                class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
+                src={rafflePhoto.src}
+                alt="Meat raffles"
+                width={rafflePhoto.width}
+                height={rafflePhoto.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotate(${photoRotations[2]}deg);`}
+              />
+              <img
+                class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
+                src={rafflePhotoBack.src}
+                alt="Meat raffles - back"
+                width={rafflePhotoBack.width}
+                height={rafflePhotoBack.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotateY(180deg) rotate(${-photoRotations[2]}deg);`}
+              />
+            </div>
+          </div>
+          <div
+            class="flip-card group cursor-pointer select-none"
+            tabindex="0"
+            aria-label="Live acts - flip for details"
+          >
+            <div class="flip-card__inner relative w-full">
+              <img
+                class="flip-card__front block aspect-auto h-auto w-full select-none object-cover"
+                src={musicPhoto.src}
+                alt="Live acts"
+                width={musicPhoto.width}
+                height={musicPhoto.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotate(${photoRotations[3]}deg);`}
+              />
+              <img
+                class="flip-card__back absolute inset-0 block h-full w-full select-none object-cover"
+                src={musicPhotoBack.src}
+                alt="Live acts - back"
+                width={musicPhotoBack.width}
+                height={musicPhotoBack.height}
+                draggable="false"
+                loading="lazy"
+                style={`transform: rotateY(180deg) rotate(${-photoRotations[3]}deg);`}
+              />
+            </div>
+          </div>
         </div>
         <a
           class="image-button mt-[50px] select-none leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
@@ -152,3 +252,28 @@ import whatsOnButton from '@components/buttons/whats-on.png';
     window.addEventListener('resize', update);
   }
 </script>
+
+<style>
+  .flip-card {
+    perspective: 1000px;
+  }
+
+  .flip-card__inner {
+    transition: transform 0.5s ease-out;
+    transform-style: preserve-3d;
+  }
+
+  .flip-card__front,
+  .flip-card__back {
+    backface-visibility: hidden;
+  }
+
+  .flip-card__back {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card:hover .flip-card__inner,
+  .flip-card:focus-visible .flip-card__inner {
+    transform: rotateY(180deg);
+  }
+</style>

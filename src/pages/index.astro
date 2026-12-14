@@ -1,6 +1,6 @@
 ---
-import redBg from '@assets/images/red-bg.webp';
-import globeEventsTitle from '@assets/images/globe-events-title.png';
+import redBg from '@assets/images/backgrounds/red-bg.webp';
+import globeEventsTitle from '@assets/images/logos/globe-events-title.png';
 import poolPhoto from '@assets/images/photos/pool-photo.png';
 import poolPhotoBack from '@assets/images/photos/pool-photo-back.png';
 import jokerPhoto from '@assets/images/photos/joker-photo.png';
@@ -9,13 +9,16 @@ import rafflePhoto from '@assets/images/photos/raffle-photo.png';
 import rafflePhotoBack from '@assets/images/photos/raffle-photo-back.png';
 import musicPhoto from '@assets/images/photos/music-photo.png';
 import musicPhotoBack from '@assets/images/photos/music-photo-back.png';
-import dartBg from '@assets/images/dart-bg.png';
-import dartCursor from '@assets/images/dart-cursor-lg.png';
-import tear from '@assets/images/tear.png';
+import dartBg from '@assets/images/darts/dart-bg.png';
+import dartCursor from '@assets/images/darts/dart-cursor-lg.png';
+import tear from '@assets/images/textures/tear.png';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import MenuNav from '@components/layout/MenuNav.astro';
 import Features2Timeline from '@components/sections/home/Features2Timeline.astro';
-import whatsOnButton from '@components/buttons/whats-on.png';
+import Features3 from '@components/sections/home/Features3.astro';
+import whatsOnButton from '@assets/images/buttons/whats-on.png';
+import promo1 from '@assets/images/promos/promo1.png';
+import promo2 from '@assets/images/promos/promo2.png';
 
 const MAX_ROTATION = 5;
 const photoRotations = [
@@ -35,13 +38,17 @@ const photoRotations = [
     >
       <img
         class="w-full"
-        src="/promo1.png"
+        src={promo1.src}
+        width={promo1.width}
+        height={promo1.height}
         alt="This week's Globe Hotel events and live music flyer"
         fetchpriority="high"
       />
       <img
         class="w-full"
-        src="/promo2.png"
+        src={promo2.src}
+        width={promo2.width}
+        height={promo2.height}
         alt="This week's featured live music flyer at The Globe Hotel"
         fetchpriority="high"
       />
@@ -226,6 +233,8 @@ const photoRotations = [
         <Features2Timeline />
       </div>
     </section>
+
+    <Features3 />
   </main>
 </BaseLayout>
 

@@ -2,7 +2,8 @@
 import '@styles/global.css';
 import { pages, type PageKey } from '@data/pages';
 import { site } from '@data/site';
-import cover from '@assets/images/cover.png';
+import cover from '@assets/images/hero/cover.png';
+import favicon from '@assets/images/icons/favicon.svg';
 import { getImage } from 'astro:assets';
 
 interface Props {
@@ -32,7 +33,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={meta.themeColor} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={favicon.src} type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <meta property="og:type" content="website" />

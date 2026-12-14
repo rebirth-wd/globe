@@ -1,6 +1,6 @@
 ---
-import dartboard from '@assets/images/dartboard.png';
-import closeButton from '@components/buttons/close.png';
+import dartboard from '@assets/images/darts/dartboard.png';
+import closeButton from '@assets/images/buttons/close.png';
 import { timelineEntries } from '@data/timeline';
 import { dateTagTransform, imageHeight, imageWidth, lightWedges, viewBox } from '@lib/dartboard';
 import { Image } from 'astro:assets';
@@ -158,7 +158,9 @@ import { Image } from 'astro:assets';
 
       const openStory = (wedge: SVGGElement) => {
         const index = wedge.dataset.features2Wedge;
-        const imageTemplate = root.querySelector<HTMLTemplateElement>(`[data-features2-image="${index}"]`);
+        const imageTemplate = root.querySelector<HTMLTemplateElement>(
+          `[data-features2-image="${index}"]`,
+        );
 
         if (!imageTemplate || dialog.open) return;
 
@@ -178,7 +180,12 @@ import { Image } from 'astro:assets';
         } else {
           img?.addEventListener('load', revealImage, { once: true });
           requestAnimationFrame(() => {
-            if (img && img.complete && img.naturalWidth > 0 && !img.classList.contains('is-visible')) {
+            if (
+              img &&
+              img.complete &&
+              img.naturalWidth > 0 &&
+              !img.classList.contains('is-visible')
+            ) {
               revealImage();
             }
           });
@@ -309,5 +316,4 @@ import { Image } from 'astro:assets';
       transition: none;
     }
   }
-
 </style>

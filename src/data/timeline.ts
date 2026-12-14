@@ -1,13 +1,13 @@
-import img1875 from '@assets/images/newpaper/1875.png';
-import img1890 from '@assets/images/newpaper/1890.png';
-import img1893 from '@assets/images/newpaper/1893.png';
-import img1898 from '@assets/images/newpaper/1898.png';
-import img1907 from '@assets/images/newpaper/1907.png';
-import img1942 from '@assets/images/newpaper/1942.png';
-import img1946 from '@assets/images/newpaper/1946.png';
-import img1949 from '@assets/images/newpaper/1949.png';
-import img2011 from '@assets/images/newpaper/2011.png';
-import img2013 from '@assets/images/newpaper/2013.png';
+import img1875 from '@assets/images/newspaper/1875.png';
+import img1890 from '@assets/images/newspaper/1890.png';
+import img1893 from '@assets/images/newspaper/1893.png';
+import img1898 from '@assets/images/newspaper/1898.png';
+import img1907 from '@assets/images/newspaper/1907.png';
+import img1942 from '@assets/images/newspaper/1942.png';
+import img1946 from '@assets/images/newspaper/1946.png';
+import img1949 from '@assets/images/newspaper/1949.png';
+import img2011 from '@assets/images/newspaper/2011.png';
+import img2013 from '@assets/images/newspaper/2013.png';
 
 type ImageSource = typeof img1875;
 

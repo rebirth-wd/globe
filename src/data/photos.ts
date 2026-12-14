@@ -1,5 +1,5 @@
 import type { ImageMetadata } from 'astro';
-import cover from '@assets/images/cover.png';
+import cover from '@assets/images/hero/cover.png';
 
 export interface Photo {
   src: ImageMetadata;

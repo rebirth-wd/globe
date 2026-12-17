@@ -7,8 +7,7 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
 
 <section
   id="pool-table"
-  class="relative z-10 h-[1000px] w-full select-none overflow-hidden"
-  style="margin-bottom: -1000px;"
+  class="relative z-10 w-full select-none overflow-hidden"
 >
   <div class="pool-ball" data-ball="0">
     <img src={redBall.src} alt="" class="pool-ball-img" />
@@ -40,9 +39,10 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
   import { gsap } from 'gsap';
 
   const table = document.getElementById('pool-table')!;
+  const joinUs = document.getElementById('JoinUs')!;
   const balls = Array.from(table.querySelectorAll<HTMLDivElement>('.pool-ball'));
+  const topImage = document.querySelector<HTMLImageElement>('[data-join-top]');
 
-  const TOP_RAIL = 270;
   const REPEL_RADIUS = 170;
   const REPEL_FORCE = 15;
   const FRICTION = 0.986;
@@ -50,8 +50,31 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
   const RESTITUTION = 0.85;
 
   let W = table.clientWidth;
-  let H = table.clientHeight;
+  let H = joinUs.offsetHeight;
   let r = balls[0].offsetWidth / 2;
+  let TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+
+  // Match pool-table height to JoinUs section
+  function syncHeight() {
+    H = joinUs.offsetHeight;
+    table.style.height = H + 'px';
+    table.style.marginBottom = '-' + H + 'px';
+  }
+  syncHeight();
+
+  // Recalculate when images load (they affect the section height)
+  const joinImages = joinUs.querySelectorAll('img');
+  joinImages.forEach((img) => {
+    if (!img.complete) {
+      img.addEventListener('load', () => {
+        TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+        syncHeight();
+        for (const b of state) {
+          clampBall(b);
+        }
+      });
+    }
+  });
 
   interface BallState {
     x: number;
@@ -287,8 +310,9 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
 
   window.addEventListener('resize', () => {
     W = table.clientWidth;
-    H = table.clientHeight;
     r = balls[0].offsetWidth / 2;
+    TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+    syncHeight();
     for (const b of state) {
       clampBall(b);
     }

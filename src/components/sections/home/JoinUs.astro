@@ -1,28 +1,39 @@
 ---
-import joinBg from '@assets/images/backgrounds/join-bg.png';
+import joinBgTop from '@assets/images/backgrounds/join-bg-top.png';
+import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
 ---
 
 <section class="JoinUs" id="JoinUs" aria-labelledby="join-us-title">
-  <img
-    class="pointer-events-none absolute inset-0 w-full h-auto select-none"
-    src={joinBg.src}
-    alt=""
-    aria-hidden="true"
-    draggable="false"
-  />
+  <div class="join-us-images">
+    <img
+      class="pointer-events-none w-full h-auto select-none block"
+      src={joinBgTop.src}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      data-join-top
+    />
+    <img
+      class="pointer-events-none w-full h-auto select-none block"
+      src={joinBgBottom.src}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      data-join-bottom
+    />
+  </div>
 </section>
 
 <style>
   .JoinUs {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 1000px;
     width: 100%;
     background-color: #000000;
-    padding: 64px 36px;
-    text-align: center;
+  }
+
+  .join-us-images {
+    display: flex;
+    flex-direction: column;
   }
 
   .join-us-inner {

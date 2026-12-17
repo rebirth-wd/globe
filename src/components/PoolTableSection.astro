@@ -1,4 +1,8 @@
 ---
+import redBall from '@assets/images/backgrounds/balls/red.png';
+import yellowBall from '@assets/images/backgrounds/balls/yellow.png';
+import whiteBall from '@assets/images/backgrounds/balls/white.png';
+import blackBall from '@assets/images/backgrounds/balls/black.png';
 ---
 
 <section
@@ -6,10 +10,18 @@
   class="relative z-10 h-[1000px] w-full select-none overflow-hidden"
   style="margin-bottom: -1000px;"
 >
-  <div class="pool-ball" data-ball="0" style="background: radial-gradient(circle at 30% 30%, #ffeb3b, #fbc02d);"></div>
-  <div class="pool-ball" data-ball="1" style="background: radial-gradient(circle at 30% 30%, #2196f3, #1565c0);"></div>
-  <div class="pool-ball" data-ball="2" style="background: radial-gradient(circle at 30% 30%, #f44336, #c62828);"></div>
-  <div class="pool-ball" data-ball="3" style="background: radial-gradient(circle at 30% 30%, #424242, #000000);"></div>
+  <div class="pool-ball" data-ball="0">
+    <img src={redBall.src} alt="" class="pool-ball-img" />
+  </div>
+  <div class="pool-ball" data-ball="1">
+    <img src={yellowBall.src} alt="" class="pool-ball-img" />
+  </div>
+  <div class="pool-ball" data-ball="2">
+    <img src={whiteBall.src} alt="" class="pool-ball-img" />
+  </div>
+  <div class="pool-ball" data-ball="3">
+    <img src={blackBall.src} alt="" class="pool-ball-img" />
+  </div>
 </section>
 
 <style>
@@ -20,7 +32,14 @@
     width: 250px;
     height: 250px;
     border-radius: 9999px;
-    box-shadow: inset -8px -8px 20px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+  }
+
+  .pool-ball-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 </style>
 

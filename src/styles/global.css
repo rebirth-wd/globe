@@ -246,19 +246,6 @@
   pointer-events: none;
 }
 
-/* Hard outline shadow around main-menu text so it pops against textured backgrounds. */
-.nav-link__text {
-  text-shadow:
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000,
-    1px 1px 0 #000,
-    0 -1px 0 #000,
-    0 1px 0 #000,
-    -1px 0 0 #000,
-    1px 0 0 #000;
-}
-
 /* Drop-shadow under the hero flyers section: solid black at the bottom edge, fading
    to 0% opacity over 70px, rendered as a gradient strip below the section. */
 .hero-flyers::after {
@@ -273,9 +260,9 @@
   z-index: 10;
 }
 
-/* Drop-shadow at the bottom of Features1: solid black at the boundary with Features2,
+/* Drop-shadow at the bottom of GlobeEvents: solid black at the boundary with Dartboard,
    fading upward to 0% opacity over 70px. */
-.Features1::after {
+.GlobeEvents::after {
   content: '';
   position: absolute;
   bottom: 0;

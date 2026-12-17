@@ -6,10 +6,10 @@ import { dateTagTransform, imageHeight, imageWidth, lightWedges, viewBox } from 
 import { Image } from 'astro:assets';
 ---
 
-<div data-features2-timeline class="mx-auto w-[min(100%,calc(1400px*3/2))] px-[5vw]">
+<div data-dartboard-timeline class="mx-auto w-[min(100%,calc(1400px*3/2))] px-[5vw]">
   <div class="relative w-full">
     <img
-      class="Features2__dartboard block h-auto w-full select-none object-contain"
+      class="Dartboard__dartboard block h-auto w-full select-none object-contain"
       width={imageWidth}
       height={imageHeight}
       src={dartboard.src}
@@ -53,14 +53,14 @@ import { Image } from 'astro:assets';
         return (
           <g
             class="timeline-wedge outline-none"
-            data-features2-wedge={index}
+            data-dartboard-wedge={index}
             data-year={entry.year}
             data-title={entry.title}
             tabindex="0"
             role="button"
             aria-label={`Open ${entry.year} — ${entry.title}`}
             aria-haspopup="dialog"
-            aria-controls="features2-timeline-dialog"
+            aria-controls="dartboard-timeline-dialog"
           >
             <path d={wedge.path} fill="transparent" stroke="none" />
             <path
@@ -101,9 +101,9 @@ import { Image } from 'astro:assets';
   </div>
 
   {timelineEntries.map((entry, index) => (
-    <template data-features2-image={index}>
+    <template data-dartboard-image={index}>
       <Image
-        class="features2-dialog-image block max-h-[calc(100dvh_-_6rem)] max-w-[calc(100vw_-_4rem)] object-contain"
+        class="dartboard-dialog-image block max-h-[calc(100dvh_-_6rem)] max-w-[calc(100vw_-_4rem)] object-contain"
         src={entry.image}
         alt={entry.title}
         loading="eager"
@@ -114,15 +114,15 @@ import { Image } from 'astro:assets';
   ))}
 
   <dialog
-    id="features2-timeline-dialog"
-    data-features2-dialog
+    id="dartboard-timeline-dialog"
+    data-dartboard-dialog
     class="m-auto flex max-h-[calc(100dvh_-_2rem)] w-auto max-w-[calc(100%_-_2rem)] items-center justify-center overflow-hidden rounded-[1rem] border-0 bg-transparent p-0"
     aria-label="Newspaper clipping"
   >
-    <div class="relative inline-block rounded-lg border border-white/20 bg-transparent p-16 shadow-2xl">
+    <div class="relative inline-block rounded-lg border-0 bg-transparent p-16 shadow-2xl">
       <button
         type="button"
-        data-features2-close
+        data-dartboard-close
         class="image-button-hover absolute top-8 right-8 z-10 cursor-[inherit] select-none border-0 bg-transparent p-0 opacity-90 hover:opacity-100 focus-visible:outline-none"
         style="cursor: inherit"
         aria-label="Close newspaper clipping"
@@ -137,19 +137,19 @@ import { Image } from 'astro:assets';
           draggable="false"
         />
       </button>
-      <div data-features2-dialog-image></div>
+      <div data-dartboard-dialog-image></div>
     </div>
   </dialog>
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-features2-timeline]');
+  const root = document.querySelector<HTMLElement>('[data-dartboard-timeline]');
 
   if (root) {
-    const dialog = root.querySelector<HTMLDialogElement>('[data-features2-dialog]');
-    const dialogImage = root.querySelector<HTMLElement>('[data-features2-dialog-image]');
-    const closeButton = root.querySelector<HTMLButtonElement>('[data-features2-close]');
-    const wedges = root.querySelectorAll<SVGGElement>('[data-features2-wedge]');
+    const dialog = root.querySelector<HTMLDialogElement>('[data-dartboard-dialog]');
+    const dialogImage = root.querySelector<HTMLElement>('[data-dartboard-dialog-image]');
+    const closeButton = root.querySelector<HTMLButtonElement>('[data-dartboard-close]');
+    const wedges = root.querySelectorAll<SVGGElement>('[data-dartboard-wedge]');
 
     if (dialog && dialogImage && closeButton) {
       let triggeringWedge: SVGGElement | null = null;
@@ -157,9 +157,9 @@ import { Image } from 'astro:assets';
       let openedByPointer = false;
 
       const openStory = (wedge: SVGGElement) => {
-        const index = wedge.dataset.features2Wedge;
+        const index = wedge.dataset.dartboardWedge;
         const imageTemplate = root.querySelector<HTMLTemplateElement>(
-          `[data-features2-image="${index}"]`,
+          `[data-dartboard-image="${index}"]`,
         );
 
         if (!imageTemplate || dialog.open) return;
@@ -172,7 +172,7 @@ import { Image } from 'astro:assets';
           if (!img) return;
           void img.offsetWidth; // force reflow so the transition runs
           img.classList.add('is-visible');
-          dialog.classList.add('features2-dialog--open');
+          dialog.classList.add('dartboard-dialog--open');
         };
 
         if (img && img.complete && img.naturalWidth > 0) {
@@ -227,7 +227,9 @@ import { Image } from 'astro:assets';
 
       dialog.addEventListener('close', () => {
         document.body.style.overflow = previousBodyOverflow;
-        dialog.classList.remove('features2-dialog--open');
+        dialog.classList.remove('dartboard-dialog--open');
+        // Clear the image content so it doesn't remain visible
+        dialogImage.replaceChildren();
         const wedgeToBlur = openedByPointer ? triggeringWedge : null;
         triggeringWedge = null;
         openedByPointer = false;
@@ -278,12 +280,12 @@ import { Image } from 'astro:assets';
     }
   }
 
-  .features2-dialog-image {
+  .dartboard-dialog-image {
     opacity: 0;
     transform: scale(0.7);
   }
 
-  .features2-dialog-image.is-visible {
+  .dartboard-dialog-image.is-visible {
     opacity: 1;
     transform: scale(1);
     transition:
@@ -291,7 +293,15 @@ import { Image } from 'astro:assets';
       transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  dialog[data-features2-dialog]::backdrop {
+  dialog[data-dartboard-dialog] {
+    display: none;
+  }
+
+  dialog[data-dartboard-dialog][open] {
+    display: flex;
+  }
+
+  dialog[data-dartboard-dialog]::backdrop {
     background-color: rgba(0, 0, 0, 0);
     backdrop-filter: blur(0);
     transition:
@@ -299,7 +309,7 @@ import { Image } from 'astro:assets';
       backdrop-filter 500ms ease-out;
   }
 
-  dialog[data-features2-dialog].features2-dialog--open::backdrop {
+  dialog[data-dartboard-dialog].dartboard-dialog--open::backdrop {
     background-color: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(8px);
   }
@@ -310,7 +320,7 @@ import { Image } from 'astro:assets';
       transition: none;
     }
 
-    .features2-dialog-image {
+    .dartboard-dialog-image {
       opacity: 1;
       transform: none;
       transition: none;

@@ -9,13 +9,13 @@ import rafflePhoto from '@assets/images/photos/raffle-photo.png';
 import rafflePhotoBack from '@assets/images/photos/raffle-photo-back.png';
 import musicPhoto from '@assets/images/photos/music-photo.png';
 import musicPhotoBack from '@assets/images/photos/music-photo-back.png';
-import dartBg from '@assets/images/darts/dart-bg.png';
+import dartBg from '@assets/images/backgrounds/dart-bg.png';
 import dartCursor from '@assets/images/darts/dart-cursor-lg.png';
 import tear from '@assets/images/textures/tear.png';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import MenuNav from '@components/layout/MenuNav.astro';
-import Features2Timeline from '@components/sections/home/Features2Timeline.astro';
-import Features3 from '@components/sections/home/Features3.astro';
+import DartboardTimeline from '@components/sections/home/DartboardTimeline.astro';
+import JoinUs from '@components/sections/home/JoinUs.astro';
 import whatsOnButton from '@assets/images/buttons/whats-on.png';
 import promo1 from '@assets/images/promos/promo1.png';
 import promo2 from '@assets/images/promos/promo2.png';
@@ -61,23 +61,23 @@ const photoRotations = [
     </section>
 
     <section
-      class="Features1 relative grid place-items-center overflow-hidden bg-[#9e1517] px-6 py-5 text-center text-[#f8f5ef]"
-      id="Features1"
-      aria-labelledby="Features1-title"
+      class="GlobeEvents relative grid place-items-center overflow-hidden bg-[#9e1517] px-6 py-5 text-center text-[#f8f5ef]"
+      id="GlobeEvents"
+      aria-labelledby="GlobeEvents-title"
     >
       <div
         class="absolute inset-0 z-0 bg-[rgb(120_0_0/55%)] pointer-events-none"
         aria-hidden="true"
       ></div>
       <img
-        class="Features1__bg absolute left-1/2 top-1/2 z-0 w-full object-cover pointer-events-none will-change-transform"
-        data-features1-bg
+        class="GlobeEvents__bg absolute left-1/2 top-1/2 z-0 w-full object-cover pointer-events-none will-change-transform"
+        data-globe-events-bg
         src={redBg.src}
         alt=""
         style="height: calc(100% + 100vh); transform: translate(-50%, -50%);"
       />
       <div class="relative z-10 w-full max-w-4xl py-[50px] px-[100px]">
-        <h2 class="mx-auto w-full px-4 text-center leading-none" id="Features1-title">
+        <h2 class="mx-auto w-full px-4 text-center leading-none" id="GlobeEvents-title">
           <img
             class="mx-auto block h-auto w-[clamp(240px,55vw,540px)] object-contain"
             src={globeEventsTitle.src}
@@ -217,30 +217,30 @@ const photoRotations = [
     </div>
 
     <section
-      class="Features2 relative w-full overflow-hidden bg-white text-center"
-      id="Features2"
+      class="Dartboard relative w-full overflow-hidden bg-white text-center"
+      id="Dartboard"
       aria-label="Dartboard photograph"
       style={`cursor: url('${dartCursor.src}') 0 0, auto;`}
     >
       <img
-        class="pointer-events-none absolute inset-0 h-full w-full select-none object-cover"
+        class="pointer-events-none absolute top-0 left-0 w-full h-auto select-none"
         src={dartBg.src}
         alt=""
         aria-hidden="true"
         draggable="false"
       />
-      <div class="relative z-10 w-full py-6">
-        <Features2Timeline />
+      <div class="relative z-10 w-full py-[74px]">
+        <DartboardTimeline />
       </div>
     </section>
 
-    <Features3 />
+    <JoinUs />
   </main>
 </BaseLayout>
 
 <script>
-  const section = document.querySelector<HTMLElement>('.Features1');
-  const bg = section?.querySelector<HTMLElement>('[data-features1-bg]');
+  const section = document.querySelector<HTMLElement>('.GlobeEvents');
+  const bg = section?.querySelector<HTMLElement>('[data-globe-events-bg]');
 
   if (section && bg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const update = () => {

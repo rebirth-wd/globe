@@ -29,16 +29,9 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
     position: absolute;
     top: 0;
     left: 0;
-    width: 250px;
-    height: 250px;
-    border-radius: 9999px;
-    overflow: hidden;
   }
 
   .pool-ball-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     display: block;
   }
 </style>
@@ -51,7 +44,7 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
 
   const TOP_RAIL = 270;
   const REPEL_RADIUS = 170;
-  const REPEL_FORCE = 1.6;
+  const REPEL_FORCE = 15;
   const FRICTION = 0.986;
   const MAX_SPEED = 24;
   const RESTITUTION = 0.85;
@@ -67,6 +60,7 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
     vy: number;
     setX: (v: number) => void;
     setY: (v: number) => void;
+    hit: boolean;
   }
 
   const state: BallState[] = balls.map((el) => ({
@@ -76,10 +70,14 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
     vy: 0,
     setX: gsap.quickSetter(el, 'x', 'px'),
     setY: gsap.quickSetter(el, 'y', 'px'),
+    hit: false,
   }));
 
   let mx = -9999;
   let my = -9999;
+  let prevMx = -9999;
+  let prevMy = -9999;
+  let mouseSpeed = 0;
 
   function initializePositions() {
     const minX = r;
@@ -158,8 +156,18 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
 
   table.addEventListener('pointermove', (e) => {
     const rect = table.getBoundingClientRect();
-    mx = e.clientX - rect.left;
-    my = e.clientY - rect.top;
+    const newMx = e.clientX - rect.left;
+    const newMy = e.clientY - rect.top;
+    
+    // Calculate mouse speed
+    const dx = newMx - mx;
+    const dy = newMy - my;
+    mouseSpeed = Math.hypot(dx, dy);
+    
+    prevMx = mx;
+    prevMy = my;
+    mx = newMx;
+    my = newMy;
   });
 
   table.addEventListener('pointerleave', () => {
@@ -170,15 +178,40 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
   gsap.ticker.add(() => {
     const dt = gsap.ticker.deltaRatio(60);
 
-    // Mouse repulsion
-    for (const b of state) {
-      const dxm = b.x - mx;
-      const dym = b.y - my;
-      const distM = Math.hypot(dxm, dym);
-      if (distM > 0 && distM < REPEL_RADIUS) {
-        const push = ((1 - distM / REPEL_RADIUS) * REPEL_FORCE) * dt;
-        b.vx += (dxm / distM) * push;
-        b.vy += (dym / distM) * push;
+    // Check if all balls have stopped
+    const STOP_THRESHOLD = 0.1;
+    const allStopped = state.every((b) => Math.hypot(b.vx, b.vy) < STOP_THRESHOLD);
+    if (allStopped) {
+      for (const b of state) {
+        b.hit = false;
+      }
+    }
+
+    // Mouse repulsion (only if no ball has been hit yet in this set)
+    const anyHit = state.some((b) => b.hit);
+    if (!anyHit) {
+      for (const b of state) {
+        const dxm = b.x - mx;
+        const dym = b.y - my;
+        const distM = Math.hypot(dxm, dym);
+        
+        // Check if mouse is within the circular ball boundary
+        if (distM > 0 && distM < r) {
+          // Scale force by mouse speed (minimum speed threshold to avoid tiny movements)
+          const MIN_MOUSE_SPEED = 3;
+          if (mouseSpeed > MIN_MOUSE_SPEED) {
+            const speedMultiplier = Math.min(mouseSpeed / 5, 8); // Cap at 8x
+            const push = REPEL_FORCE * speedMultiplier * dt;
+            b.vx += (dxm / distM) * push;
+            b.vy += (dym / distM) * push;
+            
+            // Mark ALL balls as hit (one hit per set for all balls)
+            for (const allB of state) {
+              allB.hit = true;
+            }
+            break; // Exit the loop once we've hit a ball
+          }
+        }
       }
     }
 

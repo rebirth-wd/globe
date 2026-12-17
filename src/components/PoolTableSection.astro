@@ -1,0 +1,248 @@
+---
+---
+
+<section
+  id="pool-table"
+  class="relative h-[1000px] w-full select-none overflow-hidden bg-emerald-800"
+>
+  <div
+    id="top-rail"
+    class="pointer-events-none absolute left-0 top-0 h-[417px] w-full border-b-8 border-amber-900 bg-gradient-to-b from-stone-800 to-stone-700"
+  ></div>
+
+  <div class="pool-ball" data-ball="0" style="background: radial-gradient(circle at 30% 30%, #ffeb3b, #fbc02d);"></div>
+  <div class="pool-ball" data-ball="1" style="background: radial-gradient(circle at 30% 30%, #2196f3, #1565c0);"></div>
+  <div class="pool-ball" data-ball="2" style="background: radial-gradient(circle at 30% 30%, #f44336, #c62828);"></div>
+  <div class="pool-ball" data-ball="3" style="background: radial-gradient(circle at 30% 30%, #424242, #000000);"></div>
+</section>
+
+<style>
+  .pool-ball {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 250px;
+    border-radius: 9999px;
+    box-shadow: inset -8px -8px 20px rgba(0, 0, 0, 0.4), 0 8px 16px rgba(0, 0, 0, 0.3);
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  const table = document.getElementById('pool-table')!;
+  const balls = Array.from(table.querySelectorAll<HTMLDivElement>('.pool-ball'));
+
+  const TOP_RAIL = 417;
+  const REPEL_RADIUS = 170;
+  const REPEL_FORCE = 1.6;
+  const FRICTION = 0.986;
+  const MAX_SPEED = 24;
+  const RESTITUTION = 0.85;
+
+  let W = table.clientWidth;
+  let H = table.clientHeight;
+  let r = balls[0].offsetWidth / 2;
+
+  interface BallState {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    setX: (v: number) => void;
+    setY: (v: number) => void;
+  }
+
+  const state: BallState[] = balls.map((el) => ({
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    setX: gsap.quickSetter(el, 'x', 'px'),
+    setY: gsap.quickSetter(el, 'y', 'px'),
+  }));
+
+  let mx = -9999;
+  let my = -9999;
+
+  function initializePositions() {
+    const minX = r;
+    const maxX = W - r;
+    const minY = TOP_RAIL + r;
+    const maxY = H - r;
+
+    const cols = 2;
+    const rows = 2;
+    const spacingX = (maxX - minX) / (cols + 1);
+    const spacingY = (maxY - minY) / (rows + 1);
+
+    for (let i = 0; i < state.length; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      state[i].x = minX + spacingX * (col + 1);
+      state[i].y = minY + spacingY * (row + 1);
+      state[i].vx = 0;
+      state[i].vy = 0;
+    }
+
+    // Ensure no overlaps
+    const minDist = r * 2;
+    for (let i = 0; i < state.length; i++) {
+      for (let j = i + 1; j < state.length; j++) {
+        const dx = state[j].x - state[i].x;
+        const dy = state[j].y - state[i].y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < minDist) {
+          const overlap = (minDist - dist) * 0.5 + 1;
+          const nx = dx / (dist || 1);
+          const ny = dy / (dist || 1);
+          state[i].x -= nx * overlap;
+          state[i].y -= ny * overlap;
+          state[j].x += nx * overlap;
+          state[j].y += ny * overlap;
+        }
+      }
+    }
+
+    // Clamp to bounds
+    for (const b of state) {
+      b.x = Math.max(minX, Math.min(maxX, b.x));
+      b.y = Math.max(minY, Math.min(maxY, b.y));
+    }
+  }
+
+  function clampBall(b: BallState) {
+    const minX = r;
+    const maxX = W - r;
+    const minY = TOP_RAIL + r;
+    const maxY = H - r;
+
+    if (b.x - r < 0) {
+      b.x = r;
+      b.vx = Math.abs(b.vx) * RESTITUTION;
+    }
+    if (b.x + r > W) {
+      b.x = W - r;
+      b.vx = -Math.abs(b.vx) * RESTITUTION;
+    }
+    if (b.y - r < TOP_RAIL) {
+      b.y = TOP_RAIL + r;
+      b.vy = Math.abs(b.vy) * RESTITUTION;
+    }
+    if (b.y + r > H) {
+      b.y = H - r;
+      b.vy = -Math.abs(b.vy) * RESTITUTION;
+    }
+
+    b.x = Math.max(minX, Math.min(maxX, b.x));
+    b.y = Math.max(minY, Math.min(maxY, b.y));
+  }
+
+  initializePositions();
+
+  table.addEventListener('pointermove', (e) => {
+    const rect = table.getBoundingClientRect();
+    mx = e.clientX - rect.left;
+    my = e.clientY - rect.top;
+  });
+
+  table.addEventListener('pointerleave', () => {
+    mx = -9999;
+    my = -9999;
+  });
+
+  gsap.ticker.add(() => {
+    const dt = gsap.ticker.deltaRatio(60);
+
+    // Mouse repulsion
+    for (const b of state) {
+      const dxm = b.x - mx;
+      const dym = b.y - my;
+      const distM = Math.hypot(dxm, dym);
+      if (distM > 0 && distM < REPEL_RADIUS) {
+        const push = ((1 - distM / REPEL_RADIUS) * REPEL_FORCE) * dt;
+        b.vx += (dxm / distM) * push;
+        b.vy += (dym / distM) * push;
+      }
+    }
+
+    // Friction and speed cap
+    for (const b of state) {
+      const damp = Math.pow(FRICTION, dt);
+      b.vx *= damp;
+      b.vy *= damp;
+
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > MAX_SPEED) {
+        const scale = MAX_SPEED / speed;
+        b.vx *= scale;
+        b.vy *= scale;
+      }
+    }
+
+    // Integrate position
+    for (const b of state) {
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+
+    // Rail collisions
+    for (const b of state) {
+      clampBall(b);
+    }
+
+    // Ball-to-ball collisions
+    for (let i = 0; i < state.length; i++) {
+      for (let j = i + 1; j < state.length; j++) {
+        const a = state[i];
+        const b = state[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minDist = r * 2;
+
+        if (dist > 0 && dist < minDist) {
+          const nx = dx / dist;
+          const ny = dy / dist;
+
+          // Separate
+          const overlap = (minDist - dist) * 0.5;
+          a.x -= nx * overlap;
+          a.y -= ny * overlap;
+          b.x += nx * overlap;
+          b.y += ny * overlap;
+
+          // Re-clamp
+          clampBall(a);
+          clampBall(b);
+
+          // Impulse
+          const relNormalVel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+          if (relNormalVel > 0) {
+            const impulse = relNormalVel * RESTITUTION;
+            a.vx -= impulse * nx;
+            a.vy -= impulse * ny;
+            b.vx += impulse * nx;
+            b.vy += impulse * ny;
+          }
+        }
+      }
+    }
+
+    // Sync DOM
+    for (const b of state) {
+      b.setX(b.x - r);
+      b.setY(b.y - r);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    W = table.clientWidth;
+    H = table.clientHeight;
+    r = balls[0].offsetWidth / 2;
+    for (const b of state) {
+      clampBall(b);
+    }
+  });
+</script>

@@ -3,6 +3,7 @@ import redBall from '@assets/images/backgrounds/balls/red.png';
 import yellowBall from '@assets/images/backgrounds/balls/yellow.png';
 import whiteBall from '@assets/images/backgrounds/balls/white.png';
 import blackBall from '@assets/images/backgrounds/balls/black.png';
+import cue from '@assets/images/backgrounds/pool-table/cue.png';
 ---
 
 <section
@@ -21,6 +22,8 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
   <div class="pool-ball" data-ball="3">
     <img src={blackBall.src} alt="" class="pool-ball-img" />
   </div>
+  <img src={cue.src} alt="" class="pool-cue" />
+  <button type="button" class="pool-hit-btn">HIT</button>
 </section>
 
 <style>
@@ -28,10 +31,45 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
     position: absolute;
     top: 0;
     left: 0;
+    filter: drop-shadow(0 25px 30px rgba(0, 0, 0, 0.8));
   }
 
   .pool-ball-img {
     display: block;
+  }
+
+  .pool-cue {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: right center;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .pool-hit-btn {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 32px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid #333;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.2s;
+  }
+
+  .pool-hit-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateX(-50%) scale(1.05);
+  }
+
+  .pool-hit-btn:active {
+    transform: translateX(-50%) scale(0.95);
   }
 </style>
 
@@ -42,12 +80,13 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
   const joinUs = document.getElementById('JoinUs')!;
   const balls = Array.from(table.querySelectorAll<HTMLDivElement>('.pool-ball'));
   const topImage = document.querySelector<HTMLImageElement>('[data-join-top]');
+  const cue = document.querySelector<HTMLImageElement>('.pool-cue')!;
+  const hitBtn = document.querySelector<HTMLButtonElement>('.pool-hit-btn')!;
 
-  const REPEL_RADIUS = 170;
-  const REPEL_FORCE = 15;
   const FRICTION = 0.986;
   const MAX_SPEED = 24;
   const RESTITUTION = 0.85;
+  const HIT_FORCE = 20;
 
   let W = table.clientWidth;
   let H = joinUs.offsetHeight;
@@ -96,11 +135,28 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
     hit: false,
   }));
 
+  const whiteBall = state[2]; // White ball is index 2
+
   let mx = -9999;
   let my = -9999;
-  let prevMx = -9999;
-  let prevMy = -9999;
-  let mouseSpeed = 0;
+
+  // Cue positioning helpers
+  const setCueX = gsap.quickSetter(cue, 'x', 'px');
+  const setCueY = gsap.quickSetter(cue, 'y', 'px');
+  const setCueRotation = gsap.quickSetter(cue, 'rotation', 'deg');
+  let cueWidth = 0;
+  let cueHeight = 0;
+
+  // Wait for cue image to load to get dimensions
+  if (cue.complete) {
+    cueWidth = cue.offsetWidth;
+    cueHeight = cue.offsetHeight;
+  } else {
+    cue.addEventListener('load', () => {
+      cueWidth = cue.offsetWidth;
+      cueHeight = cue.offsetHeight;
+    });
+  }
 
   function initializePositions() {
     const minX = r;
@@ -179,23 +235,36 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
 
   table.addEventListener('pointermove', (e) => {
     const rect = table.getBoundingClientRect();
-    const newMx = e.clientX - rect.left;
-    const newMy = e.clientY - rect.top;
-    
-    // Calculate mouse speed
-    const dx = newMx - mx;
-    const dy = newMy - my;
-    mouseSpeed = Math.hypot(dx, dy);
-    
-    prevMx = mx;
-    prevMy = my;
-    mx = newMx;
-    my = newMy;
+    mx = e.clientX - rect.left;
+    my = e.clientY - rect.top;
   });
 
   table.addEventListener('pointerleave', () => {
     mx = -9999;
     my = -9999;
+  });
+
+  // Hit button handler
+  hitBtn.addEventListener('click', () => {
+    // Check if any ball has been hit (one hit per set)
+    const anyHit = state.some((b) => b.hit);
+    if (anyHit) return;
+
+    // Calculate direction from mouse to white ball
+    const dx = whiteBall.x - mx;
+    const dy = whiteBall.y - my;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist > 0) {
+      // Apply velocity to white ball in the direction the cue is pointing
+      whiteBall.vx += (dx / dist) * HIT_FORCE;
+      whiteBall.vy += (dy / dist) * HIT_FORCE;
+
+      // Mark ALL balls as hit (one hit per set for all balls)
+      for (const b of state) {
+        b.hit = true;
+      }
+    }
   });
 
   gsap.ticker.add(() => {
@@ -210,31 +279,26 @@ import blackBall from '@assets/images/backgrounds/balls/black.png';
       }
     }
 
-    // Mouse repulsion (only if no ball has been hit yet in this set)
-    const anyHit = state.some((b) => b.hit);
-    if (!anyHit) {
-      for (const b of state) {
-        const dxm = b.x - mx;
-        const dym = b.y - my;
-        const distM = Math.hypot(dxm, dym);
-        
-        // Check if mouse is within the circular ball boundary
-        if (distM > 0 && distM < r) {
-          // Scale force by mouse speed (minimum speed threshold to avoid tiny movements)
-          const MIN_MOUSE_SPEED = 3;
-          if (mouseSpeed > MIN_MOUSE_SPEED) {
-            const speedMultiplier = Math.min(mouseSpeed / 5, 8); // Cap at 8x
-            const push = REPEL_FORCE * speedMultiplier * dt;
-            b.vx += (dxm / distM) * push;
-            b.vy += (dym / distM) * push;
-            
-            // Mark ALL balls as hit (one hit per set for all balls)
-            for (const allB of state) {
-              allB.hit = true;
-            }
-            break; // Exit the loop once we've hit a ball
-          }
-        }
+    // Update cue position and rotation
+    if (cueWidth > 0 && mx > -9000) {
+      const dx = whiteBall.x - mx;
+      const dy = whiteBall.y - my;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 0) {
+        // Calculate angle from mouse to white ball
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+
+        // Calculate tip position (where cue touches the ball)
+        // Tip is on the edge of the ball, on the side facing the mouse
+        const tipX = whiteBall.x - (dx / dist) * r;
+        const tipY = whiteBall.y - (dy / dist) * r;
+
+        // Position cue so its tip (right-center) is at tipX, tipY
+        // Since transform-origin is right center, we offset by cue dimensions
+        setCueX(tipX - cueWidth);
+        setCueY(tipY - cueHeight / 2);
+        setCueRotation(angle);
       }
     }
 

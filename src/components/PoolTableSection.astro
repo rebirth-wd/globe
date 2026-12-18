@@ -23,7 +23,6 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     <img src={blackBall.src} alt="" class="pool-ball-img" />
   </div>
   <img src={cue.src} alt="" class="pool-cue" />
-  <button type="button" class="pool-hit-btn">HIT</button>
 </section>
 
 <style>
@@ -46,31 +45,6 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     pointer-events: none;
     z-index: 5;
   }
-
-  .pool-hit-btn {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 12px 32px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 2px solid #333;
-    border-radius: 8px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    z-index: 10;
-    transition: all 0.2s;
-  }
-
-  .pool-hit-btn:hover {
-    background: rgba(255, 255, 255, 1);
-    transform: translateX(-50%) scale(1.05);
-  }
-
-  .pool-hit-btn:active {
-    transform: translateX(-50%) scale(0.95);
-  }
 </style>
 
 <script>
@@ -81,13 +55,11 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
   const balls = Array.from(table.querySelectorAll<HTMLDivElement>('.pool-ball'));
   const topImage = document.querySelector<HTMLImageElement>('[data-join-top]');
   const cue = document.querySelector<HTMLImageElement>('.pool-cue')!;
-  const hitBtn = document.querySelector<HTMLButtonElement>('.pool-hit-btn')!;
 
   const FRICTION = 0.986;
   const MAX_SPEED = 24;
   const RESTITUTION = 0.85;
-  const HIT_FORCE = 20;
-
+  const HIT_FORCE = 35;
   let W = table.clientWidth;
   let H = joinUs.offsetHeight;
   let r = balls[0].offsetWidth / 2;
@@ -139,6 +111,17 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
 
   let mx = -9999;
   let my = -9999;
+  let cueFrozen = false;
+
+  // Strike animation state
+  let isStriking = false;
+  let strikeComplete = false;
+  let strikeAngle = 0;
+  let strikeTipX = 0;
+  let strikeTipY = 0;
+  let strikeProgress = 0;
+  let frozenCueX = 0;
+  let frozenCueY = 0;
 
   // Cue positioning helpers
   const setCueX = gsap.quickSetter(cue, 'x', 'px');
@@ -164,37 +147,29 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     const minY = TOP_RAIL + r;
     const maxY = H - r;
 
-    const cols = 2;
-    const rows = 2;
-    const spacingX = (maxX - minX) / (cols + 1);
-    const spacingY = (maxY - minY) / (rows + 1);
+    // 2x2 grid with 1px gap between balls
+    const gap = 1;
+    const spacing = r * 2 + gap; // diameter + gap
+
+    // Center the 2x2 block in the playable area
+    const blockWidth = spacing; // width of 2 balls + gap
+    const blockHeight = spacing; // height of 2 balls + gap
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+
+    // Positions for 2x2 grid (top-left, top-right, bottom-left, bottom-right)
+    const positions = [
+      { x: centerX - spacing / 2, y: centerY - spacing / 2 }, // top-left
+      { x: centerX + spacing / 2, y: centerY - spacing / 2 }, // top-right
+      { x: centerX - spacing / 2, y: centerY + spacing / 2 }, // bottom-left
+      { x: centerX + spacing / 2, y: centerY + spacing / 2 }, // bottom-right
+    ];
 
     for (let i = 0; i < state.length; i++) {
-      const col = i % cols;
-      const row = Math.floor(i / cols);
-      state[i].x = minX + spacingX * (col + 1);
-      state[i].y = minY + spacingY * (row + 1);
+      state[i].x = positions[i].x;
+      state[i].y = positions[i].y;
       state[i].vx = 0;
       state[i].vy = 0;
-    }
-
-    // Ensure no overlaps
-    const minDist = r * 2;
-    for (let i = 0; i < state.length; i++) {
-      for (let j = i + 1; j < state.length; j++) {
-        const dx = state[j].x - state[i].x;
-        const dy = state[j].y - state[i].y;
-        const dist = Math.hypot(dx, dy);
-        if (dist < minDist) {
-          const overlap = (minDist - dist) * 0.5 + 1;
-          const nx = dx / (dist || 1);
-          const ny = dy / (dist || 1);
-          state[i].x -= nx * overlap;
-          state[i].y -= ny * overlap;
-          state[j].x += nx * overlap;
-          state[j].y += ny * overlap;
-        }
-      }
     }
 
     // Clamp to bounds
@@ -244,60 +219,133 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     my = -9999;
   });
 
-  // Hit button handler
-  hitBtn.addEventListener('click', () => {
-    // Check if any ball has been hit (one hit per set)
-    const anyHit = state.some((b) => b.hit);
-    if (anyHit) return;
+  // Click anywhere in the pool table to hit
+  table.addEventListener('click', () => {
+    // Already mid-strike or already hit this set → ignore
+    if (isStriking || state.some((b) => b.hit)) return;
 
-    // Calculate direction from mouse to white ball
-    const dx = whiteBall.x - mx;
-    const dy = whiteBall.y - my;
+    const dx = mx - whiteBall.x;  // from ball to mouse (same as normal follow)
+    const dy = my - whiteBall.y;
     const dist = Math.hypot(dx, dy);
+    if (dist === 0) return;
 
-    if (dist > 0) {
-      // Apply velocity to white ball in the direction the cue is pointing
-      whiteBall.vx += (dx / dist) * HIT_FORCE;
-      whiteBall.vy += (dy / dist) * HIT_FORCE;
+    // Lock the direction & tip position at the moment of the click
+    strikeAngle = Math.atan2(dy, dx) * (180 / Math.PI) + 180;
+    const tipX = whiteBall.x + (dx / dist) * r;
+    const tipY = whiteBall.y + (dy / dist) * r;
+    strikeTipX = tipX;
+    strikeTipY = tipY;
 
-      // Mark ALL balls as hit (one hit per set for all balls)
-      for (const b of state) {
-        b.hit = true;
-      }
-    }
+    isStriking = true;
+    strikeComplete = false;
+    cueFrozen = true;
+    strikeProgress = 0;
   });
 
   gsap.ticker.add(() => {
     const dt = gsap.ticker.deltaRatio(60);
 
-    // Check if all balls have stopped
-    const STOP_THRESHOLD = 0.1;
-    const allStopped = state.every((b) => Math.hypot(b.vx, b.vy) < STOP_THRESHOLD);
-    if (allStopped) {
-      for (const b of state) {
-        b.hit = false;
+    // ── Strike animation ──────────────────────────────────────────────
+    if (isStriking) {
+      const PULL_FRAMES   = 18;   // ~300 ms
+      const PAUSE_FRAMES  = 6;    // ~100 ms
+      const STRIKE_FRAMES = 4;    // ~65 ms
+      const TOTAL         = PULL_FRAMES + PAUSE_FRAMES + STRIKE_FRAMES;
+      const PULL_DIST     = 70;   // pixels
+
+      strikeProgress += dt;
+      const t = Math.min(strikeProgress, TOTAL);
+
+      let pullAmount = 0;
+
+      if (t <= PULL_FRAMES) {
+        // slow ease-out pull-back
+        const p = t / PULL_FRAMES;
+        pullAmount = PULL_DIST * (1 - Math.pow(1 - p, 3));
+      } else if (t <= PULL_FRAMES + PAUSE_FRAMES) {
+        pullAmount = PULL_DIST;                     // hold
+      } else {
+        // fast ease-in snap forward
+        const p = (t - PULL_FRAMES - PAUSE_FRAMES) / STRIKE_FRAMES;
+        pullAmount = PULL_DIST * (1 - Math.pow(p, 2));
+      }
+
+      // IMPORTANT: negative sign so the tip moves *away* from the ball
+      const rad = (strikeAngle * Math.PI) / 180;
+      const tipOffsetX = -Math.cos(rad) * pullAmount;
+      const tipOffsetY = -Math.sin(rad) * pullAmount;
+
+      const currentTipX = strikeTipX + tipOffsetX;
+      const currentTipY = strikeTipY + tipOffsetY;
+
+      setCueX(currentTipX - cueWidth);
+      setCueY(currentTipY - cueHeight / 2);
+      setCueRotation(strikeAngle);   // angle never changes during the strike
+
+      if (t >= TOTAL) {
+        isStriking = false;
+        strikeComplete = true;
+        cueFrozen = true;
+
+        // Store the final cue position for freezing
+        frozenCueX = strikeTipX - cueWidth;
+        frozenCueY = strikeTipY - cueHeight / 2;
+
+        // Fire the ball along the locked strike direction (not the live
+        // mouse, which may have moved during the pull-back animation)
+        const rad = (strikeAngle * Math.PI) / 180;
+        whiteBall.vx += Math.cos(rad) * HIT_FORCE;
+        whiteBall.vy += Math.sin(rad) * HIT_FORCE;
+
+        for (const b of state) b.hit = true;
       }
     }
 
+    // Check if all balls have stopped — only ends a round that actually
+    // started (a hit happened) and never during the pull-back animation,
+    // when velocities are still zero and would falsely read as "stopped"
+    const STOP_THRESHOLD = 0.1;
+    const allStopped = state.every((b) => Math.hypot(b.vx, b.vy) < STOP_THRESHOLD);
+    if (!isStriking && allStopped && state.some((b) => b.hit)) {
+      for (const b of state) {
+        b.hit = false;
+        b.vx = 0;
+        b.vy = 0;
+      }
+      cueFrozen = false;
+      strikeComplete = false;
+    }
+
     // Update cue position and rotation
-    if (cueWidth > 0 && mx > -9000) {
-      const dx = whiteBall.x - mx;
-      const dy = whiteBall.y - my;
+    if (isStriking) {
+      // Strike animation is running - cue position is set in the strike block above
+    } else if (strikeComplete && cueFrozen && cueWidth > 0) {
+      // Strike completed - cue is frozen at final position
+      setCueX(frozenCueX);
+      setCueY(frozenCueY);
+      setCueRotation(strikeAngle);
+    } else if (!cueFrozen && cueWidth > 0 && mx > -9000) {
+      // Normal mouse follow
+      const dx = mx - whiteBall.x;
+      const dy = my - whiteBall.y;
       const dist = Math.hypot(dx, dy);
 
       if (dist > 0) {
-        // Calculate angle from mouse to white ball
-        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+        // Calculate angle from white ball to mouse, then add 180 to flip the cue direction
+        // so the body points toward the mouse instead of away from it
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI) + 180;
 
-        // Calculate tip position (where cue touches the ball)
-        // Tip is on the edge of the ball, on the side facing the mouse
-        const tipX = whiteBall.x - (dx / dist) * r;
-        const tipY = whiteBall.y - (dy / dist) * r;
+        // Calculate tip position (where cue touches the ball edge, on the side facing the mouse)
+        const tipX = whiteBall.x + (dx / dist) * r;
+        const tipY = whiteBall.y + (dy / dist) * r;
 
-        // Position cue so its tip (right-center) is at tipX, tipY
-        // Since transform-origin is right center, we offset by cue dimensions
-        setCueX(tipX - cueWidth);
-        setCueY(tipY - cueHeight / 2);
+        // Position cue so its right-center (tip) is at tipX, tipY
+        // Since transform-origin is right center, the cue extends left from the tip
+        const cueLeft = tipX - cueWidth;
+        const cueTop = tipY - cueHeight / 2;
+
+        setCueX(cueLeft);
+        setCueY(cueTop);
         setCueRotation(angle);
       }
     }

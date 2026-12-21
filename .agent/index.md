@@ -1,0 +1,85 @@
+# Codebase Index
+
+Generated 2026-12-20 by `npm run index`. Do not hand-edit.
+
+- src/components/graphics/icons/Arrow.astro
+- src/components/graphics/icons/Chevron.astro
+- src/components/graphics/icons/Facebook.astro
+- src/components/graphics/icons/Instagram.astro
+- src/components/graphics/icons/Minus.astro
+- src/components/graphics/icons/Plus.astro
+- src/components/graphics/icons/SocialIcon.astro
+- src/components/graphics/lights/FestoonLights.astro  Props: { strands?: 1 | 2 | 3; class?: string; }
+- src/components/graphics/loops/LoopTrail.astro  Props: { class?: string; }
+- src/components/graphics/Parallax.astro  Props: { yPercent?: number; clip?: boolean; class?: string; }
+- src/components/layout/Footer.astro  Props: { class?: string; }
+- src/components/layout/Header.astro  Props: { overlay?: boolean; }
+- src/components/layout/HeaderDropdown.astro  Props: { class?: string; }
+- src/components/layout/LogoMark.astro  Props: { size: 'header' | 'footer'; title?: string; class?: string; }
+- src/components/layout/MenuNav.astro
+- src/components/layout/MobileMenu.astro  Props: { pathname: string; }
+- src/components/layout/Section.astro
+- src/components/PoolTableSection.astro
+- src/components/sections/about/AboutBanner.astro
+- src/components/sections/about/AboutGallery.astro
+- src/components/sections/about/AboutHighlights.astro
+- src/components/sections/about/AboutIntro.astro
+- src/components/sections/about/AboutStory.astro
+- src/components/sections/events/EventFaq.astro
+- src/components/sections/events/EventFollow.astro
+- src/components/sections/events/EventListings.astro
+- src/components/sections/events/EventRow.astro  Props: { event: EventListing; priority?: boolean; class?: string; }
+- src/components/sections/home/DartboardTimeline.astro
+- src/components/sections/home/HomeHero.astro
+- src/components/sections/home/HomeLatest.astro
+- src/components/sections/home/HomeQuotes.astro
+- src/components/sections/home/HomeWhatsOn.astro
+- src/components/sections/home/JoinUs.astro
+- src/components/sections/social/PostContent.astro  Props: { post: SocialPost; }
+- src/components/sections/social/PostTitle.astro  Props: { post: SocialPost; }
+- src/components/sections/social/SocialCard.astro  Props: { post: SocialPost; headingLevel?: 2 | 3; class?: string; }
+- src/components/sections/social/SocialListing.astro
+- src/components/sections/social/SocialLoadMore.astro
+- src/components/sections/social/SocialTitle.astro
+- src/components/ui/Accordion.astro  Props: { id: string; items: AccordionItem[]; headingLevel?: 2 | 3 | 4 | 5 | 6; class?: string; }
+- src/components/ui/Button.astro
+- src/components/ui/Carousel.astro
+- src/components/ui/Dropdown.astro  Props: { id: string; label: string; links: NavigationLink[]; align?: 'start' | 'end'; class?: string | undefined; }
+- src/components/ui/Heading.astro  Props: { level: 1 | 2 | 3 | 4 | 5 | 6; size: HeadingSize; tone?: ColorToken; align?: 'start' | 'center'; reveal?: 'fade' | 'characters' | false; id?: string; class?: string; }
+- src/components/ui/Tabs.astro  Props: { id: string; label: string; tabs: TabItem[]; selected?: string; class?: string; }
+- src/data/about.ts
+- src/data/events.ts
+- src/data/faqs.ts
+- src/data/footer.ts
+- src/data/home.ts
+- src/data/navigation.ts
+- src/data/pages.ts
+- src/data/photos.ts
+- src/data/site.ts
+- src/data/social.ts
+- src/data/timeline.ts
+- src/data/ui.ts
+- src/fonts/stylesheet.css
+- src/layouts/BaseLayout.astro  Props: { page: PageKey; shareImage?: ImageMetadata; title?: string; description?: string; }
+- src/lib/accordion.ts
+- src/lib/breakpoints.ts
+- src/lib/carousel.ts
+- src/lib/dartboard.ts
+- src/lib/dropdown.ts
+- src/lib/header.ts
+- src/lib/loop-trail.ts
+- src/lib/markdown.ts
+- src/lib/mobile-menu.ts
+- src/lib/motion.ts
+- src/lib/parallax.ts
+- src/lib/paths.ts
+- src/lib/tabs.ts
+- src/lib/tokens.ts
+- src/lib/twinkle.ts
+- src/pages/about/index.astro
+- src/pages/events/index.astro
+- src/pages/index.astro
+- src/pages/social/[slug].astro  Props: { post: SocialPost; }
+- src/pages/social/index.astro
+- src/styles/global.css
+- src/styles/theme.css

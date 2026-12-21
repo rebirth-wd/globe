@@ -6,3 +6,4 @@ dist/
 .env.*
 qa/output/
 test-results/
+working-files/

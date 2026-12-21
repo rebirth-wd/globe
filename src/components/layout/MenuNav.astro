@@ -14,7 +14,7 @@ const navItems = [
 ];
 ---
 
-<header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef]">
+<header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef] max-md:justify-center">
   <img
     class="absolute inset-0 -z-10 h-full w-full object-cover"
     src={navBg.src}
@@ -28,19 +28,19 @@ const navItems = [
     aria-hidden="true"
   />
   <a
-    class="inline-flex shrink-0 select-none items-center leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    class="inline-flex shrink-0 select-none items-center leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 max-md:w-[70%]"
     href="/"
     aria-label="The Globe Hotel home"
     rel="home"
   >
     <img
-      class="m-1 block h-auto max-h-[88px] w-[clamp(120px,16vw,200px)] cursor-pointer select-none object-contain object-left"
+      class="m-1 block h-auto max-h-[88px] w-[clamp(120px,16vw,200px)] cursor-pointer select-none object-contain object-left max-md:w-full max-md:max-h-none"
       src={logo.src}
       alt="The Globe Hotel"
       draggable="false"
     />
   </a>
-  <nav aria-label="Main menu">
+  <nav aria-label="Main menu" class="max-md:hidden">
     <ul class="m-0 flex list-none flex-wrap justify-center gap-[clamp(1rem,3vw,2.5rem)] p-0 max-md:order-3 max-md:flex-1 max-md:basis-full max-md:justify-start max-md:gap-x-5 max-md:gap-y-0">
       {navItems.map(({ href, label }) => {
         const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
@@ -68,7 +68,7 @@ const navItems = [
     </ul>
   </nav>
   <a
-    class="image-button max-md:ml-auto select-none leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4"
+    class="image-button max-md:ml-auto select-none leading-none focus-visible:outline-2 focus-visible:outline-[#f8f5ef] focus-visible:outline-offset-4 max-md:hidden!"
     href="/contact"
     aria-label="Contact The Globe Hotel"
   >

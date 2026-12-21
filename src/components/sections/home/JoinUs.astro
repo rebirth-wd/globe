@@ -1,5 +1,6 @@
 ---
 import joinBgTop from '@assets/images/backgrounds/join-bg-top.png';
+import joinBgMiddle from '@assets/images/backgrounds/join-bg-middle.png';
 import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
 ---
 
@@ -12,6 +13,14 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
       aria-hidden="true"
       draggable="false"
       data-join-top
+    />
+    <img
+      class="pointer-events-none w-full h-auto select-none block"
+      src={joinBgMiddle.src}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      data-join-middle
     />
     <img
       class="pointer-events-none w-full h-auto select-none block"
@@ -34,6 +43,12 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
   .join-us-images {
     display: flex;
     flex-direction: column;
+  }
+
+  .join-us-images img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 
   .join-us-inner {
@@ -95,3 +110,28 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
     }
   }
 </style>
+
+<script>
+  import { gsap, onPage, ScrollTrigger, timing, userDuration } from '@lib/motion';
+
+  // As soon as the middle join image comes into view, scroll to the very bottom.
+  // autoKill is off so trackpad momentum can't cancel the scroll before it lands.
+  onPage((signal) => {
+    const middle = document.querySelector<HTMLImageElement>('[data-join-middle]');
+    if (!middle) return;
+
+    const trigger = ScrollTrigger.create({
+      trigger: middle,
+      start: 'top bottom',
+      onEnter: () => {
+        gsap.to(window, {
+          duration: userDuration(timing.scrollTo.duration),
+          scrollTo: { y: document.documentElement.scrollHeight, autoKill: false },
+          overwrite: true,
+        });
+      },
+    });
+
+    signal.addEventListener('abort', () => trigger.kill(), { once: true });
+  });
+</script>

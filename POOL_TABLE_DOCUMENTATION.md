@@ -11,15 +11,16 @@ This document describes the interactive pool table physics effect implemented in
 
 ### Image Assets
 - **Balls**: `src/assets/images/backgrounds/balls/`
-  - `red.png` - Red pool ball (250px diameter, transparent background)
-  - `yellow.png` - Yellow pool ball (250px diameter, transparent background)
-  - `white.png` - White pool ball (250px diameter, transparent background)
-  - `black.png` - Black pool ball (250px diameter, transparent background)
+  - `red.png` - Red pool ball (232×233px source, rendered 30% smaller)
+  - `yellow.png` - Yellow pool ball (232×233px source, rendered 30% smaller)
+  - `white.png` - White pool ball (232×233px source, rendered 30% smaller)
+  - `black.png` - Black pool ball (232×233px source, rendered 30% smaller)
 - **Cue**: `src/assets/images/backgrounds/pool-table/cue.png`
   - Pool cue image with tip on the right side
 - **Background**: `src/assets/images/backgrounds/`
   - `join-bg-top.png` - Top section (cushion/rail area)
-  - `join-bg-bottom.png` - Bottom section (playing surface)
+  - `join-bg-middle.png` - Middle section (playing surface)
+  - `join-bg-bottom.png` - Bottom section (cushion/rail area)
 
 ### Integration Point
 - **File**: `src/components/sections/home/JoinUs.astro`
@@ -107,16 +108,16 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
 ### Constants (Lines 59-62)
 ```javascript
 const FRICTION = 0.986;      // Velocity damping per frame
-const MAX_SPEED = 24;        // Maximum velocity magnitude
+const MAX_SPEED = 31.2;      // Maximum velocity magnitude (30% higher so hits aren't clamped)
 const RESTITUTION = 0.85;    // Bounce energy retention (0-1)
-const HIT_FORCE = 35;        // Force applied when clicking to hit
+const HIT_FORCE = 45.5;      // Force applied when clicking to hit (30% stronger)
 ```
 
 ### Dynamic Variables (Lines 63-66)
 ```javascript
 let W = table.clientWidth;                    // Table width
 let H = joinUs.offsetHeight;                  // Table height (matches JoinUs)
-let r = balls[0].offsetWidth / 2;             // Ball radius (125px for 250px balls)
+let r = balls[0].offsetWidth / 2;             // Ball radius (81px for 162px rendered balls)
 let TOP_RAIL = topImage ? topImage.offsetHeight : 270;  // Top boundary
 ```
 
@@ -541,6 +542,7 @@ window.addEventListener('resize', () => {
 ```astro
 ---
 import joinBgTop from '@assets/images/backgrounds/join-bg-top.png';
+import joinBgMiddle from '@assets/images/backgrounds/join-bg-middle.png';
 import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
 ---
 
@@ -556,6 +558,14 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
     />
     <img
       class="pointer-events-none w-full h-auto select-none block"
+      src={joinBgMiddle.src}
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      data-join-middle
+    />
+    <img
+      class="pointer-events-none w-full h-auto select-none block"
       src={joinBgBottom.src}
       alt=""
       aria-hidden="true"
@@ -567,10 +577,11 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
 ```
 
 **Key Points:**
-- Two background images stacked vertically
-- Top image defines the cushion/rail area (TOP_RAIL boundary)
-- Bottom image is the playing surface
-- `data-join-top` attribute allows JavaScript to measure height
+- Three background images stacked vertically
+- Top image defines the top cushion/rail area (TOP_RAIL boundary)
+- Middle image is the playing surface
+- Bottom image defines the bottom cushion/rail area (BOTTOM_RAIL boundary)
+- `data-join-top` / `data-join-bottom` attributes allow JavaScript to measure rail heights
 - Images are `pointer-events-none` so they don't interfere with pool table interaction
 
 ---
@@ -637,7 +648,7 @@ const HIT_FORCE = 35;        // Click force multiplier
 - Adjust starting positions in `initializePositions()`
 
 ### Visual Styling
-- Ball size: Change image dimensions (currently 250px)
+- Ball/cue size: Change `SPRITE_SCALE` in `PoolTableSection.astro` (currently 0.7 = 30% smaller)
 - Drop shadow: Adjust `filter: drop-shadow()` values
 - Cue appearance: Modify cue image or CSS
 

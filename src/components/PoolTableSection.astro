@@ -4,6 +4,12 @@ import yellowBall from '@assets/images/backgrounds/balls/yellow.png';
 import whiteBall from '@assets/images/backgrounds/balls/white.png';
 import blackBall from '@assets/images/backgrounds/balls/black.png';
 import cue from '@assets/images/backgrounds/pool-table/cue.png';
+
+// Render balls and cue 30% smaller; physics reads offsetWidth/Height, so it follows.
+// Global `img { max-width: 100% }` clamps the cue to the table width, so the cue
+// is sized to 70% of the table width instead of using its attribute width.
+const SPRITE_SCALE = 0.7;
+const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 ---
 
 <section
@@ -11,18 +17,49 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
   class="relative z-10 w-full select-none overflow-hidden"
 >
   <div class="pool-ball" data-ball="0">
-    <img src={redBall.src} alt="" class="pool-ball-img" />
+    <img
+      src={redBall.src}
+      alt=""
+      class="pool-ball-img"
+      width={scaled(redBall.width)}
+      height={scaled(redBall.height)}
+    />
   </div>
   <div class="pool-ball" data-ball="1">
-    <img src={yellowBall.src} alt="" class="pool-ball-img" />
+    <img
+      src={yellowBall.src}
+      alt=""
+      class="pool-ball-img"
+      width={scaled(yellowBall.width)}
+      height={scaled(yellowBall.height)}
+    />
   </div>
   <div class="pool-ball" data-ball="2">
-    <img src={whiteBall.src} alt="" class="pool-ball-img" />
+    <img
+      src={whiteBall.src}
+      alt=""
+      class="pool-ball-img"
+      width={scaled(whiteBall.width)}
+      height={scaled(whiteBall.height)}
+    />
   </div>
   <div class="pool-ball" data-ball="3">
-    <img src={blackBall.src} alt="" class="pool-ball-img" />
+    <img
+      src={blackBall.src}
+      alt=""
+      class="pool-ball-img"
+      width={scaled(blackBall.width)}
+      height={scaled(blackBall.height)}
+    />
   </div>
-  <img src={cue.src} alt="" class="pool-cue" />
+  <img
+    src={cue.src}
+    alt=""
+    class="pool-cue"
+    width={scaled(cue.width)}
+    height={scaled(cue.height)}
+    style={`width: ${SPRITE_SCALE * 100}%; height: auto;`}
+  />
 </section>
 
 <style>
@@ -54,16 +91,18 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
   const joinUs = document.getElementById('JoinUs')!;
   const balls = Array.from(table.querySelectorAll<HTMLDivElement>('.pool-ball'));
   const topImage = document.querySelector<HTMLImageElement>('[data-join-top]');
+  const bottomImage = document.querySelector<HTMLImageElement>('[data-join-bottom]');
   const cue = document.querySelector<HTMLImageElement>('.pool-cue')!;
 
   const FRICTION = 0.986;
-  const MAX_SPEED = 24;
+  const MAX_SPEED = 31.2; // 30% higher cap so the stronger hit isn't clamped
   const RESTITUTION = 0.85;
-  const HIT_FORCE = 35;
+  const HIT_FORCE = 45.5; // 30% stronger hit
   let W = table.clientWidth;
   let H = joinUs.offsetHeight;
   let r = balls[0].offsetWidth / 2;
   let TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+  let BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
 
   // Match pool-table height to JoinUs section
   function syncHeight() {
@@ -79,6 +118,7 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     if (!img.complete) {
       img.addEventListener('load', () => {
         TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+        BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
         syncHeight();
         for (const b of state) {
           clampBall(b);
@@ -145,7 +185,7 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     const minX = r;
     const maxX = W - r;
     const minY = TOP_RAIL + r;
-    const maxY = H - r;
+    const maxY = H - BOTTOM_RAIL - r;
 
     // 2x2 grid with 1px gap between balls
     const gap = 1;
@@ -183,7 +223,7 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     const minX = r;
     const maxX = W - r;
     const minY = TOP_RAIL + r;
-    const maxY = H - r;
+    const maxY = H - BOTTOM_RAIL - r;
 
     if (b.x - r < 0) {
       b.x = r;
@@ -197,8 +237,8 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
       b.y = TOP_RAIL + r;
       b.vy = Math.abs(b.vy) * RESTITUTION;
     }
-    if (b.y + r > H) {
-      b.y = H - r;
+    if (b.y + r > H - BOTTOM_RAIL) {
+      b.y = H - BOTTOM_RAIL - r;
       b.vy = -Math.abs(b.vy) * RESTITUTION;
     }
 
@@ -424,6 +464,7 @@ import cue from '@assets/images/backgrounds/pool-table/cue.png';
     W = table.clientWidth;
     r = balls[0].offsetWidth / 2;
     TOP_RAIL = topImage ? topImage.offsetHeight : 270;
+    BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
     syncHeight();
     for (const b of state) {
       clampBall(b);

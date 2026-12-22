@@ -24,6 +24,14 @@ export const primaryNavigation: NavigationLink[] = [
   { label: 'Upcoming events', href: pages.events.path },
 ];
 
+/** Four-stop mobile wheel navigation. */
+export const scrollWheelNavigation: NavigationLink[] = [
+  { label: 'Home', href: '/' },
+  { label: 'Events', href: '/events' },
+  { label: 'Social', href: '/social' },
+  { label: 'Contact', href: '/contact' },
+];
+
 export const visitMenu: NavigationGroup = {
   label: 'Visit',
   links: [

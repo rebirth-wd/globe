@@ -1,0 +1,386 @@
+---
+import scroll1 from '@assets/images/scroll-wheel/scroll-1.png';
+import scroll2 from '@assets/images/scroll-wheel/scroll-2.png';
+import scroll3 from '@assets/images/scroll-wheel/scroll-3.png';
+import scroll4 from '@assets/images/scroll-wheel/scroll-4.png';
+import { scrollWheelNavigation } from '@data/navigation';
+
+const frames = [scroll1, scroll2, scroll3, scroll4];
+const frameSources = frames.map((frame) => frame.src);
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const currentIndex = scrollWheelNavigation.findIndex(({ href }) =>
+  href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`),
+);
+const initialIndex = currentIndex >= 0 ? currentIndex : 0;
+const menuId = 'scroll-wheel-menu';
+---
+
+<div
+  class="scroll-wheel"
+  data-scroll-wheel
+  data-frames={JSON.stringify(frameSources)}
+  data-current-index={initialIndex}
+  data-open="false"
+>
+  <button
+    type="button"
+    class="scroll-wheel__trigger"
+    aria-label="Open navigation wheel"
+    aria-expanded="false"
+    aria-controls={menuId}
+    data-scroll-wheel-trigger
+  >
+    <img
+      class="scroll-wheel__image"
+      src={scroll1.src}
+      width={scroll1.width}
+      height={scroll1.height}
+      alt=""
+      draggable="false"
+      decoding="sync"
+      data-scroll-wheel-image
+    />
+  </button>
+
+  <nav
+    id={menuId}
+    class="scroll-wheel__menu"
+    aria-label="Mobile navigation"
+    aria-hidden="true"
+    data-scroll-wheel-menu
+  >
+    <ul class="scroll-wheel__list">
+      {scrollWheelNavigation.map((link, index) => (
+        <li>
+          <a
+            class:list={['scroll-wheel__link', index === initialIndex && 'is-active']}
+            href={link.href}
+            aria-current={index === currentIndex ? 'page' : undefined}
+            data-scroll-wheel-link
+          >
+            {link.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const STEP = 12;
+  const LAST_FRAME = 3;
+
+  const clamp = (value: number, min: number, max: number): number =>
+    Math.min(max, Math.max(min, value));
+
+  function initScrollWheel(root: HTMLElement): void {
+    if (root.dataset.ready === 'true') return;
+    root.dataset.ready = 'true';
+
+    const trigger = root.querySelector<HTMLButtonElement>('[data-scroll-wheel-trigger]');
+    const image = root.querySelector<HTMLImageElement>('[data-scroll-wheel-image]');
+    const menu = root.querySelector<HTMLElement>('[data-scroll-wheel-menu]');
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-scroll-wheel-link]')];
+    if (!trigger || !image || !menu || links.length === 0) return;
+
+    const frames = JSON.parse(root.dataset.frames ?? '[]') as string[];
+    const currentIndex = Number(root.dataset.currentIndex ?? 0);
+
+    // Preload every frame so the first ratchet never waits on the network.
+    frames.forEach((src) => {
+      const preload = new Image();
+      preload.src = src;
+    });
+
+    let frame = 0;
+    let selectedIndex = currentIndex;
+    let activeTouch: number | null = null;
+    let lastY = 0;
+    let movement = 0;
+    let lastTouchEnd = 0;
+
+    const render = (): void => {
+      const nextFrame = frames[frame];
+      if (nextFrame && image.getAttribute('src') !== nextFrame) image.src = nextFrame;
+
+      links.forEach((link, index) => {
+        link.classList.toggle('is-active', index === selectedIndex);
+      });
+    };
+
+    const setOpen = (open: boolean): void => {
+      root.dataset.open = String(open);
+      trigger.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-hidden', String(!open));
+    };
+
+    const begin = (y: number, touchId: number): void => {
+      activeTouch = touchId;
+      lastY = y;
+      movement = 0;
+      selectedIndex = currentIndex;
+      render();
+      setOpen(true);
+    };
+
+    const notch = (direction: -1 | 1): void => {
+      // Up advances the artwork; down rewinds it. The menu follows the finger.
+      frame = direction === -1 ? (frame + 1) % frames.length : (frame + LAST_FRAME) % frames.length;
+      selectedIndex = clamp(selectedIndex + direction, 0, links.length - 1);
+      render();
+    };
+
+    const finish = (): void => {
+      activeTouch = null;
+      movement = 0;
+      setOpen(false);
+    };
+
+    trigger.addEventListener(
+      'touchstart',
+      (event) => {
+        if (activeTouch !== null || event.changedTouches.length === 0) return;
+        event.preventDefault();
+        const touch = event.changedTouches[0];
+        if (!touch) return;
+        begin(touch.clientY, touch.identifier);
+      },
+      { passive: false },
+    );
+
+    document.addEventListener(
+      'touchmove',
+      (event) => {
+        if (activeTouch === null) return;
+        const touch = [...event.touches].find(({ identifier }) => identifier === activeTouch);
+        if (!touch) return;
+
+        event.preventDefault();
+        movement += touch.clientY - lastY;
+        lastY = touch.clientY;
+
+        while (Math.abs(movement) >= STEP) {
+          const direction: -1 | 1 = movement < 0 ? -1 : 1;
+          notch(direction);
+          movement -= direction * STEP;
+        }
+      },
+      { passive: false },
+    );
+
+    document.addEventListener(
+      'touchend',
+      (event) => {
+        if (activeTouch === null) return;
+        const touch = [...event.changedTouches].find(
+          ({ identifier }) => identifier === activeTouch,
+        );
+        if (!touch) return;
+
+        event.preventDefault();
+        lastTouchEnd = Date.now();
+        const destination = links[selectedIndex]?.getAttribute('href');
+        finish();
+        if (destination) window.location.href = destination;
+      },
+      { passive: false },
+    );
+
+    document.addEventListener('touchcancel', (event) => {
+      if (activeTouch === null) return;
+      const touch = [...event.changedTouches].find(({ identifier }) => identifier === activeTouch);
+      if (!touch) return;
+      finish();
+    });
+
+    // Keyboard and assistive-technology fallback; touch interaction never uses a click.
+    trigger.addEventListener('click', () => {
+      if (Date.now() - lastTouchEnd < 500) return;
+      if (root.dataset.open === 'true') {
+        setOpen(false);
+      } else {
+        selectedIndex = currentIndex;
+        render();
+        setOpen(true);
+      }
+    });
+
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      event.preventDefault();
+      selectedIndex = currentIndex;
+      setOpen(true);
+      notch(event.key === 'ArrowDown' ? 1 : -1);
+    });
+
+    menu.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        trigger.focus();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (root.dataset.open === 'true' && !root.contains(event.target as Node)) setOpen(false);
+    });
+
+    const mobile = window.matchMedia('(max-width: 767px)');
+    mobile.addEventListener('change', (event) => {
+      if (!event.matches) finish();
+    });
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-scroll-wheel]').forEach(initScrollWheel);
+</script>
+
+<style>
+  .scroll-wheel {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    z-index: 30;
+    display: none;
+    width: 100px;
+    height: 83px;
+    transform: translate(-50%, 50%);
+  }
+
+  .scroll-wheel__trigger {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .scroll-wheel__trigger:hover {
+    background: none;
+  }
+
+  .scroll-wheel__trigger:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .scroll-wheel__image {
+    display: block;
+    width: 100px;
+    max-width: none;
+    height: 83px;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .scroll-wheel__menu {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    z-index: 2;
+    width: max-content;
+    min-width: 220px;
+    max-width: calc(100vw - 32px);
+    padding: 20px 32px;
+    transform: translateX(-50%);
+    border: 1px solid rgb(255 255 255 / 25%);
+    background: rgb(255 255 255 / 8%);
+    box-shadow: 0 0 20px rgb(255 255 255 / 8%);
+    color: #fff;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    backdrop-filter: blur(8px) saturate(0);
+    -webkit-backdrop-filter: blur(8px) saturate(0);
+    transition:
+      opacity 0.18s ease,
+      visibility 0.18s ease;
+  }
+
+  .scroll-wheel[data-open='true'] .scroll-wheel__menu {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .scroll-wheel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scroll-wheel__link {
+    display: grid;
+    grid-template-columns: 16px 1fr 16px;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-transform: uppercase;
+    text-decoration: none;
+    opacity: 0.45;
+  }
+
+  .scroll-wheel__link::before,
+  .scroll-wheel__link::after {
+    color: #fff;
+    opacity: 0;
+    text-shadow: 0 0 10px #fff;
+  }
+
+  .scroll-wheel__link::before {
+    content: '>';
+  }
+
+  .scroll-wheel__link::after {
+    content: '<';
+  }
+
+  .scroll-wheel__link.is-active {
+    font-weight: 800;
+    opacity: 1;
+    text-shadow: 0 0 10px #fff;
+  }
+
+  .scroll-wheel__link.is-active::before,
+  .scroll-wheel__link.is-active::after {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .scroll-wheel {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-wheel__menu {
+      transition: none;
+    }
+  }
+</style>

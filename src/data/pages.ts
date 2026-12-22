@@ -1,4 +1,4 @@
-export type PageKey = 'home' | 'social' | 'about' | 'events';
+export type PageKey = 'home' | 'social' | 'about' | 'events' | 'contact';
 
 export interface PageMeta {
   path: string;
@@ -34,7 +34,13 @@ export const pages: Record<PageKey, PageMeta> = {
     path: '/events/',
     title: "Upcoming events | The 'New' Globe Hotel",
     description:
-      "What's coming up at the Globe: album launches, Sunday sessions, raffles and live music in the Pool Room and Garden Bar.",
+      "What's coming up at the Globe: album launches, Sunday sessions, raffles, and live music in the Pool Room and Garden Bar.",
+    themeColor: '#f4ede9',
+  },
+  contact: {
+    path: '/contact/',
+    title: "Contact | The 'New' Globe Hotel",
+    description: 'Call, email, or visit The New Globe Hotel at 77 Perry Street, Bundaberg North.',
     themeColor: '#f4ede9',
   },
 };

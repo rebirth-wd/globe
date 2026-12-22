@@ -1,5 +1,5 @@
 import { fadeLayer, gsap, timing, userDuration } from '@lib/motion';
-import { minWidth } from '@lib/breakpoints';
+import { maxWidth, minWidth } from '@lib/breakpoints';
 
 const focusableSelector = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -84,11 +84,12 @@ export function initMobileMenu(signal: AbortSignal): void {
     { signal },
   );
 
-  const wide = window.matchMedia(minWidth('md'));
-  wide.addEventListener(
+  // The wheel owns navigation below sm; the hamburger only exists from sm to md.
+  const menuRange = window.matchMedia(`${minWidth('sm')} and ${maxWidth('md')}`);
+  menuRange.addEventListener(
     'change',
     (event) => {
-      if (event.matches && open) setOpen(false);
+      if (!event.matches && open) setOpen(false);
     },
     { signal },
   );

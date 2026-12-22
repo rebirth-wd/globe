@@ -4,6 +4,7 @@ import tear from '@assets/images/textures/tear.png';
 import logo from '@assets/images/logos/logo.png';
 import contactButton from '@assets/images/buttons/contact.png';
 import redBrush from '@assets/images/buttons/red-brush.png';
+import ScrollWheelNav from '@components/layout/ScrollWheelNav.astro';
 
 const currentPath = Astro.url.pathname;
 const navItems = [
@@ -79,4 +80,5 @@ const navItems = [
       draggable="false"
     />
   </a>
+  <ScrollWheelNav />
 </header>

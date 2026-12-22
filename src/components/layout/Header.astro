@@ -4,6 +4,7 @@ import SocialIcon from '@components/graphics/icons/SocialIcon.astro';
 import HeaderDropdown from './HeaderDropdown.astro';
 import LogoMark from './LogoMark.astro';
 import MobileMenu from './MobileMenu.astro';
+import ScrollWheelNav from './ScrollWheelNav.astro';
 import { pages } from '@data/pages';
 import { headerAction, primaryNavigation, socialLinks } from '@data/navigation';
 import { headerLabels } from '@data/ui';
@@ -82,6 +83,7 @@ const { pathname } = Astro.url;
       <MobileMenu pathname={pathname} />
     </div>
   </div>
+  <ScrollWheelNav />
 </header>
 
 <script>

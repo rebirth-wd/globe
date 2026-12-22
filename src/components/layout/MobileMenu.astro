@@ -83,7 +83,7 @@ const panelId = 'mobile-menu';
 
   .mobile-menu__toggle {
     position: relative;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     width: var(--touch-target);
@@ -94,6 +94,10 @@ const panelId = 'mobile-menu';
     background: none;
     color: inherit;
     cursor: pointer;
+
+    @variant sm {
+      display: flex;
+    }
 
     @variant md {
       display: none;

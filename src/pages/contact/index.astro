@@ -2,76 +2,15 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/layout/Header.astro';
 import Footer from '@components/layout/Footer.astro';
-import Section from '@components/layout/Section.astro';
-import Heading from '@components/ui/Heading.astro';
-import Button from '@components/ui/Button.astro';
-import { fullAddress, site } from '@data/site';
+import ContactIntro from '@components/sections/contact/ContactIntro.astro';
+import ContactVisit from '@components/sections/contact/ContactVisit.astro';
 ---
 
 <BaseLayout page="contact">
   <Header />
   <main id="main">
-    <Section name="contact" class="contact">
-      <div class="contact__content">
-        <Heading level={1} size="display" align="center">
-          Contact
-        </Heading>
-        <p class="contact__intro">Call, email, or visit us at 77 Perry Street, Bundaberg North.</p>
-        <address class="contact__details">
-          <a class="contact__link" href={site.phone.href}>
-            {site.phone.display}
-          </a>
-          <a class="contact__link" href={`mailto:${site.email}`}>
-            {site.email}
-          </a>
-          <span>{fullAddress}</span>
-        </address>
-        <Button href={site.mapUrl} external size="large" class="contact__directions">
-          Get directions
-        </Button>
-      </div>
-    </Section>
+    <ContactIntro />
+    <ContactVisit />
   </main>
   <Footer />
 </BaseLayout>
-
-<style>
-  @reference '@styles/global.css';
-
-  .contact {
-    padding: calc(var(--header-height) + var(--spacing-80)) var(--site-gutter) var(--spacing-120);
-  }
-
-  .contact__content {
-    max-width: var(--content-measure);
-    margin-inline: auto;
-    text-align: center;
-  }
-
-  .contact__intro {
-    margin: var(--spacing-24) auto 0;
-    font-size: var(--text-title);
-    line-height: var(--leading-relaxed);
-  }
-
-  .contact__details {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--spacing-16);
-    margin-top: var(--spacing-40);
-    font-style: normal;
-  }
-
-  .contact__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--touch-target);
-    font-weight: var(--font-weight-bold);
-    overflow-wrap: anywhere;
-  }
-
-  .contact__directions {
-    margin-top: var(--spacing-40);
-  }
-</style>

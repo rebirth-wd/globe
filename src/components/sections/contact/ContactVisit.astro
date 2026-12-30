@@ -1,0 +1,294 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import Button from '@components/ui/Button.astro';
+import Arrow from '@components/graphics/icons/Arrow.astro';
+import { contactPage } from '@data/contact';
+import { site } from '@data/site';
+import { socialLinks } from '@data/navigation';
+
+const [streetNumber, ...streetNameParts] = site.address.street.split(' ');
+const streetName = streetNameParts.join(' ');
+---
+
+<Section name="visit" tone="black" grid class="contact-visit" aria-labelledby="visit-heading">
+  <div class="contact-visit__intro" data-reveal="fade">
+    <p class="contact-visit__eyebrow">{contactPage.visit.eyebrow}</p>
+    <Heading level={2} size="heading-lg" id="visit-heading" class="contact-visit__title">
+      {contactPage.visit.heading}
+    </Heading>
+    <p class="contact-visit__text">{contactPage.visit.body}</p>
+    <Button
+      href={site.mapUrl}
+      external
+      size="large"
+      variant="white"
+      class="contact-visit__directions"
+      aria-label={contactPage.visit.directionsAriaLabel}
+    >
+      {contactPage.visit.directionsLabel}
+      <Arrow />
+    </Button>
+  </div>
+
+  <div class="contact-visit__location" data-reveal="fade">
+    <address class="contact-visit__address">
+      <span class="contact-visit__street-number">{streetNumber}</span>
+      <span class="contact-visit__street-name">{streetName}</span>
+      <span class="contact-visit__locality">
+        {site.address.suburb}
+        <br />
+        {site.address.region} {site.address.postcode}
+      </span>
+    </address>
+    <p class="contact-visit__notes-label">{contactPage.visit.notesLabel}</p>
+    <ul class="contact-visit__notes" role="list">
+      {contactPage.visit.notes.map((note) => (
+        <li>{note}</li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="contact-visit__follow" data-reveal="fade">
+    <div class="contact-visit__follow-copy">
+      <Heading level={3} size="card">
+        {contactPage.visit.followHeading}
+      </Heading>
+      <p>{contactPage.visit.followText}</p>
+    </div>
+    <ul class="contact-visit__social" role="list" aria-label="Social media">
+      {socialLinks.map((link) => (
+        <li>
+          <a
+            href={link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${link.label} (opens in a new tab)`}
+          >
+            {link.label}
+            <Arrow aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .contact-visit {
+    row-gap: var(--spacing-64);
+    padding-block: var(--spacing-80);
+
+    @variant md {
+      padding-block: var(--spacing-120);
+    }
+  }
+
+  .contact-visit__intro,
+  .contact-visit__location {
+    grid-column: 1 / -1;
+  }
+
+  .contact-visit__intro {
+    align-self: center;
+
+    @variant md {
+      grid-column: 1 / span 5;
+    }
+  }
+
+  .contact-visit__eyebrow {
+    margin: 0 0 var(--spacing-24);
+    color: var(--color-paper-white);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    text-transform: uppercase;
+  }
+
+  .contact-visit__title {
+    max-width: 12ch;
+  }
+
+  .contact-visit__text {
+    max-width: 34rem;
+    margin: var(--spacing-30) 0 0;
+    color: var(--color-blush-cardstock);
+    font-size: var(--text-title);
+    line-height: var(--leading-relaxed);
+  }
+
+  .contact-visit__directions {
+    margin-top: var(--spacing-40);
+  }
+
+  .contact-visit__directions :global(svg) {
+    width: var(--spacing-24);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .contact-visit__directions:hover :global(svg) {
+    transform: translateX(var(--spacing-4));
+  }
+
+  .contact-visit__location {
+    align-self: center;
+    border-top: var(--spacing-4) solid var(--color-spotlight-magenta);
+    padding-top: var(--spacing-30);
+
+    @variant md {
+      grid-column: 7 / -1;
+      padding-top: var(--spacing-40);
+    }
+  }
+
+  .contact-visit__address {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--spacing-20);
+    align-items: end;
+    font-style: normal;
+  }
+
+  .contact-visit__street-number {
+    grid-row: 1 / span 2;
+    color: var(--color-spotlight-magenta);
+    font-family: var(--font-display);
+    font-size: clamp(6rem, 12vw, 10rem);
+    font-weight: var(--font-weight-black);
+    line-height: 0.8;
+    letter-spacing: var(--tracking-tight);
+  }
+
+  .contact-visit__street-name {
+    align-self: end;
+    font-family: var(--font-display);
+    font-size: var(--text-heading-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+
+    @variant md {
+      font-size: var(--text-heading);
+    }
+  }
+
+  .contact-visit__locality {
+    align-self: start;
+    padding-top: var(--spacing-12);
+    color: var(--color-blush-cardstock);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-relaxed);
+
+    @variant md {
+      font-size: var(--text-body);
+    }
+  }
+
+  .contact-visit__notes-label {
+    margin: var(--spacing-48) 0 var(--spacing-16);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    text-transform: uppercase;
+  }
+
+  .contact-visit__notes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-visit__notes li {
+    padding: var(--spacing-8) var(--spacing-12);
+    border: 1px solid rgb(255 255 255 / 55%);
+    color: var(--color-paper-white);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--leading-compact);
+
+    @variant md {
+      font-size: var(--text-body-sm);
+    }
+  }
+
+  .contact-visit__follow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-30);
+    grid-column: 1 / -1;
+    border-top: 1px solid rgb(255 255 255 / 40%);
+    padding-top: var(--spacing-40);
+
+    @variant md {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--spacing-48);
+      padding-top: var(--spacing-48);
+    }
+  }
+
+  .contact-visit__follow-copy {
+    max-width: 38rem;
+  }
+
+  .contact-visit__follow-copy :global(h3) {
+    margin: 0;
+  }
+
+  .contact-visit__follow-copy p {
+    margin: var(--spacing-12) 0 0;
+    color: var(--color-blush-cardstock);
+    line-height: var(--leading-relaxed);
+  }
+
+  .contact-visit__social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-16) var(--spacing-30);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-visit__social a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-8);
+    min-height: var(--touch-target);
+    color: var(--color-paper-white);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    text-decoration: none;
+    text-transform: uppercase;
+
+    &:hover {
+      color: var(--color-spotlight-magenta);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-paper-white);
+    }
+  }
+
+  .contact-visit__social :global(svg) {
+    width: var(--spacing-20);
+    transform: rotate(-45deg);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .contact-visit__social a:hover :global(svg) {
+    transform: rotate(-45deg) translateX(var(--spacing-4));
+  }
+</style>

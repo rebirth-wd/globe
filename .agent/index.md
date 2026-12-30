@@ -1,6 +1,6 @@
 # Codebase Index
 
-Generated 2026-12-20 by `npm run index`. Do not hand-edit.
+Generated 2026-12-30 by `npm run index`. Do not hand-edit.
 
 - src/components/graphics/icons/Arrow.astro
 - src/components/graphics/icons/Chevron.astro
@@ -25,6 +25,8 @@ Generated 2026-12-20 by `npm run index`. Do not hand-edit.
 - src/components/sections/about/AboutHighlights.astro
 - src/components/sections/about/AboutIntro.astro
 - src/components/sections/about/AboutStory.astro
+- src/components/sections/contact/ContactIntro.astro
+- src/components/sections/contact/ContactVisit.astro
 - src/components/sections/events/EventFaq.astro
 - src/components/sections/events/EventFollow.astro
 - src/components/sections/events/EventListings.astro
@@ -48,6 +50,7 @@ Generated 2026-12-20 by `npm run index`. Do not hand-edit.
 - src/components/ui/Heading.astro  Props: { level: 1 | 2 | 3 | 4 | 5 | 6; size: HeadingSize; tone?: ColorToken; align?: 'start' | 'center'; reveal?: 'fade' | 'characters' | false; id?: string; class?: string; }
 - src/components/ui/Tabs.astro  Props: { id: string; label: string; tabs: TabItem[]; selected?: string; class?: string; }
 - src/data/about.ts
+- src/data/contact.ts
 - src/data/events.ts
 - src/data/faqs.ts
 - src/data/footer.ts
@@ -77,6 +80,7 @@ Generated 2026-12-20 by `npm run index`. Do not hand-edit.
 - src/lib/tokens.ts
 - src/lib/twinkle.ts
 - src/pages/about/index.astro
+- src/pages/contact/index.astro
 - src/pages/events/index.astro
 - src/pages/index.astro
 - src/pages/social/[slug].astro  Props: { post: SocialPost; }

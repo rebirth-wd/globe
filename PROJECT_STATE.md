@@ -1,4 +1,4 @@
-# State - updated 2026-12-21
+# State - updated 2026-12-30
 
 ## Goal
 
@@ -15,9 +15,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Sitemap integration plus canonical, Open Graph, and Twitter metadata in BaseLayout
 - [x] Cloudflare static deployment configuration and smoke/layout/motion QA scripts
 - [x] Agent bootstrap documentation and generated source index
+- [x] Contact page rebuilt with direct phone/email/directions actions, venue/location details, and social links
 
 ## In Progress / Next Task
 
+- [ ] Alex to review `/contact/` on mobile and desktop.
 - [ ] Alex to test the home mobile header changes in Safari dev tools (menu/contact hidden, logo centred at ~70% width).
 - [ ] Alex to visually verify the new Join Us bottom rail and auto-scroll-to-bottom on the home page (desktop + mobile).
 
@@ -27,6 +29,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Active Files
 
+- Contact: `src/pages/contact/index.astro`, `src/components/sections/contact/ContactIntro.astro`, `src/components/sections/contact/ContactVisit.astro`, `src/data/contact.ts`
 - `src/components/layout/MenuNav.astro`
 - `src/components/sections/home/JoinUs.astro`
 - `src/components/PoolTableSection.astro`
@@ -40,11 +43,12 @@ No current product priority has been recorded. Use the task supplied in the acti
 - Tailwind v4 is configured in CSS. There is no `tailwind.config.js`.
 - Opening hours are not published in `src/data/site.ts`; do not invent them.
 - Avoid unrelated refactors of Header, MobileMenu, PoolTableSection, or motion code.
+- Smoke/layout gates currently fail on non-contact routes; `/contact/` is not in `qa/routes.mjs`, so use the contact evidence in `qa/output/contact/` instead of treating those routes as contact regressions.
 
 ## Last Session Summary
 
-Join Us background stacks `join-bg-top.png`, `join-bg-middle.png`, and `join-bg-bottom.png`; all join images are explicitly `width: 100%; height: auto;`. ScrollTrigger in `JoinUs.astro` auto-scrolls to page bottom whenever the middle image enters view (instant under reduced motion, `autoKill: false`); verified in headless Chrome. `PoolTableSection` treats top/bottom as rail boundaries; balls/cue render 30% smaller and hits are 30% stronger (`MAX_SPEED` 31.2, `HIT_FORCE` 45.5).
-Budget mode until Alex tops up API credit: sub-agents write code only; Alex runs dev servers, Safari dev-tools testing, and all git commands.
+Contact rebuilt with direct phone/email/directions actions, venue/location details, social links and responsive accessible styling. `npm run build` (19 pages), contact-file ESLint/Prettier, and production Chromium QA at 320/390/480/768/992/1280/1440/1680px passed, including keyboard, normal-motion, reduced-motion and no-JS checks. Evidence: `qa/output/contact/` screenshots and `qa-results.json`.
+Global `npm run check` reports only 39 existing `PoolTableSection.astro` diagnostics and `npm run lint` only its 5 existing errors; smoke/layout gates fail on non-contact routes. No deploy. Budget mode: sub-agents write code only; Alex runs dev servers, Safari testing, and all git commands.
 
 ---
 

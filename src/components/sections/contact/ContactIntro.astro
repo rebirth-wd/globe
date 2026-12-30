@@ -1,0 +1,277 @@
+---
+import Section from '@components/layout/Section.astro';
+import Heading from '@components/ui/Heading.astro';
+import Arrow from '@components/graphics/icons/Arrow.astro';
+import { contactPage } from '@data/contact';
+---
+
+<Section name="contact" grid class="contact-intro" aria-labelledby="contact-heading">
+  <div class="contact-intro__heading">
+    <p class="contact-intro__eyebrow" data-reveal="fade">
+      {contactPage.eyebrow}
+    </p>
+    <Heading
+      level={1}
+      size="display"
+      id="contact-heading"
+      reveal="characters"
+      class="contact-intro__title"
+    >
+      {contactPage.heading}
+    </Heading>
+    <p class="contact-intro__lead" data-reveal="fade">
+      {contactPage.intro}
+    </p>
+  </div>
+
+  <div class="contact-card" data-reveal="fade">
+    <div class="contact-card__header">
+      <Heading level={2} size="label">
+        {contactPage.methodsHeading}
+      </Heading>
+      <span class="contact-card__header-mark" aria-hidden="true">
+        01—03
+      </span>
+    </div>
+    <address class="contact-card__address">
+      <ul class="contact-card__methods" role="list">
+        {contactPage.methods.map((method) => (
+          <li>
+            <a
+              class="contact-method"
+              href={method.href}
+              target={method.external ? '_blank' : undefined}
+              rel={method.external ? 'noopener noreferrer' : undefined}
+              aria-label={
+                method.external
+                  ? `${method.label}: ${method.value}, ${method.detail} (opens in a new tab)`
+                  : undefined
+              }
+            >
+              <span class="contact-method__label">{method.label}</span>
+              <span
+                class:list={[
+                  'contact-method__value',
+                  method.segments && 'contact-method__value--email',
+                ]}
+              >
+                {method.segments
+                  ? method.segments.map((segment) => (
+                      <span class="contact-method__segment">{segment}</span>
+                    ))
+                  : method.value}
+              </span>
+              {method.detail && <span class="contact-method__detail">{method.detail}</span>}
+              <Arrow
+                class:list={[
+                  'contact-method__arrow',
+                  method.external && 'contact-method__arrow--external',
+                ]}
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </address>
+  </div>
+</Section>
+
+<style>
+  @reference '@styles/global.css';
+
+  .contact-intro {
+    row-gap: var(--spacing-48);
+    padding-block: calc(var(--header-height) + var(--spacing-48)) var(--spacing-80);
+
+    @variant md {
+      padding-block: calc(var(--header-height) + var(--spacing-80)) var(--spacing-120);
+    }
+  }
+
+  .contact-intro__heading {
+    grid-column: 1 / -1;
+    align-self: start;
+
+    @variant md {
+      grid-column: 1 / span 5;
+    }
+  }
+
+  .contact-intro__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-12);
+    margin: 0 0 var(--spacing-24);
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    text-transform: uppercase;
+
+    &::before {
+      content: '';
+      width: var(--spacing-32);
+      height: var(--spacing-4);
+      background-color: var(--color-spotlight-magenta);
+    }
+  }
+
+  .contact-intro__title {
+    text-transform: uppercase;
+  }
+
+  .contact-intro__lead {
+    max-width: 38rem;
+    margin: var(--spacing-30) 0 0;
+    font-size: var(--text-title);
+    line-height: var(--leading-relaxed);
+    letter-spacing: var(--tracking-tight);
+    text-wrap: pretty;
+
+    @variant md {
+      margin-top: var(--spacing-40);
+      font-size: var(--text-subheading);
+    }
+  }
+
+  .contact-card {
+    grid-column: 1 / -1;
+    align-self: start;
+    border: 2px solid var(--color-ink-black);
+    background-color: var(--color-paper-white);
+    box-shadow: var(--spacing-8) var(--spacing-8) 0 var(--color-ink-black);
+
+    @variant md {
+      grid-column: 7 / -1;
+    }
+  }
+
+  .contact-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-16);
+    padding: var(--spacing-20) var(--spacing-24);
+    border-bottom: 2px solid var(--color-ink-black);
+  }
+
+  .contact-card__header :global(h2) {
+    margin: 0;
+  }
+
+  .contact-card__header-mark {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: var(--text-caption);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--tracking-normal);
+  }
+
+  .contact-card__address {
+    font-style: normal;
+  }
+
+  .contact-card__methods {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .contact-card__methods li + li {
+    border-top: 1px solid var(--color-ink-black);
+  }
+
+  .contact-method {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: repeat(3, auto);
+    column-gap: var(--spacing-16);
+    align-content: center;
+    align-items: center;
+    min-height: 7.5rem;
+    padding: var(--spacing-24);
+    color: var(--color-ink-black);
+    text-decoration: none;
+    transition:
+      color var(--duration-base),
+      background-color var(--duration-base);
+
+    &:hover {
+      background-color: var(--color-spotlight-magenta);
+      color: var(--color-ink-black);
+    }
+
+    &:focus-visible {
+      outline-color: var(--color-festival-violet);
+      outline-offset: -4px;
+    }
+  }
+
+  .contact-method__label {
+    grid-column: 1;
+    font-family: var(--font-display);
+    font-size: var(--text-body-sm);
+    font-weight: var(--font-weight-extrabold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-normal);
+    text-transform: uppercase;
+  }
+
+  .contact-method__value {
+    grid-column: 1;
+    margin-top: var(--spacing-4);
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: var(--font-weight-black);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    overflow-wrap: anywhere;
+
+    @variant md {
+      font-size: var(--text-heading-sm);
+    }
+  }
+
+  .contact-method__value--email {
+    font-size: var(--text-body);
+
+    @variant sm {
+      font-size: var(--text-title);
+    }
+
+    @variant md {
+      font-size: var(--text-subheading);
+    }
+  }
+
+  .contact-method__segment {
+    display: inline-block;
+  }
+
+  .contact-method__detail {
+    grid-column: 1;
+    margin-top: var(--spacing-4);
+    font-size: var(--text-body-sm);
+    line-height: var(--leading-compact);
+  }
+
+  .contact-method__arrow {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    width: var(--spacing-24);
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .contact-method:hover .contact-method__arrow {
+    transform: translateX(var(--spacing-4));
+  }
+
+  .contact-method__arrow--external {
+    transform: rotate(-45deg);
+  }
+
+  .contact-method:hover .contact-method__arrow--external {
+    transform: rotate(-45deg) translateX(var(--spacing-4));
+  }
+</style>

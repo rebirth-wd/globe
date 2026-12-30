@@ -52,6 +52,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       height={scaled(blackBall.height)}
     />
   </div>
+  <div class="pool-pocket pool-pocket--left" data-pocket="left" aria-hidden="true"></div>
+  <div class="pool-pocket pool-pocket--right" data-pocket="right" aria-hidden="true"></div>
   <img
     src={cue.src}
     alt=""
@@ -72,6 +74,24 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
   .pool-ball-img {
     display: block;
+  }
+
+  .pool-pocket {
+    position: absolute;
+    top: 0;
+    z-index: 4;
+    background: #000;
+    pointer-events: none;
+  }
+
+  .pool-pocket--left {
+    left: 0;
+    border-radius: 0 9999px 9999px 0;
+  }
+
+  .pool-pocket--right {
+    right: 0;
+    border-radius: 9999px 0 0 9999px;
   }
 
   .pool-cue {
@@ -104,11 +124,29 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   let TOP_RAIL = topImage ? topImage.offsetHeight : 270;
   let BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
 
+  const POCKET_RADIUS_SCALE = 1.5;
+  const leftPocket = table.querySelector<HTMLDivElement>('[data-pocket="left"]')!;
+  const rightPocket = table.querySelector<HTMLDivElement>('[data-pocket="right"]')!;
+  let pocketRadius = 0;
+  let pocketCenterY = 0;
+
+  function syncPockets() {
+    pocketRadius = r * POCKET_RADIUS_SCALE;
+    pocketCenterY = (TOP_RAIL + H - BOTTOM_RAIL) / 2;
+
+    for (const pocket of [leftPocket, rightPocket]) {
+      pocket.style.width = pocketRadius + 'px';
+      pocket.style.height = pocketRadius * 2 + 'px';
+      pocket.style.top = pocketCenterY - pocketRadius + 'px';
+    }
+  }
+
   // Match pool-table height to JoinUs section
   function syncHeight() {
     H = joinUs.offsetHeight;
     table.style.height = H + 'px';
     table.style.marginBottom = '-' + H + 'px';
+    syncPockets();
   }
   syncHeight();
 
@@ -128,6 +166,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   });
 
   interface BallState {
+    el: HTMLDivElement;
     x: number;
     y: number;
     vx: number;
@@ -135,9 +174,11 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     setX: (v: number) => void;
     setY: (v: number) => void;
     hit: boolean;
+    active: boolean;
   }
 
   const state: BallState[] = balls.map((el) => ({
+    el,
     x: 0,
     y: 0,
     vx: 0,
@@ -145,9 +186,36 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     setX: gsap.quickSetter(el, 'x', 'px'),
     setY: gsap.quickSetter(el, 'y', 'px'),
     hit: false,
+    active: true,
   }));
 
   const whiteBall = state[2]; // White ball is index 2
+
+  function isInPocket(b: BallState): boolean {
+    const dy = b.y - pocketCenterY;
+    const radiusSquared = pocketRadius * pocketRadius;
+    const inLeft =
+      b.x >= 0 && b.x <= pocketRadius && b.x * b.x + dy * dy <= radiusSquared;
+    const distanceFromRight = W - b.x;
+    const inRight =
+      b.x <= W &&
+      distanceFromRight <= pocketRadius &&
+      distanceFromRight * distanceFromRight + dy * dy <= radiusSquared;
+
+    return inLeft || inRight;
+  }
+
+  function pocketBall(b: BallState) {
+    b.active = false;
+    b.vx = 0;
+    b.vy = 0;
+    b.hit = false;
+    b.el.style.visibility = 'hidden';
+
+    if (b === whiteBall) {
+      cue.style.visibility = 'hidden';
+    }
+  }
 
   let mx = -9999;
   let my = -9999;
@@ -220,6 +288,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   }
 
   function clampBall(b: BallState) {
+    if (!b.active) return;
+
     const minX = r;
     const maxX = W - r;
     const minY = TOP_RAIL + r;
@@ -262,7 +332,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   // Click anywhere in the pool table to hit
   table.addEventListener('click', () => {
     // Already mid-strike or already hit this set → ignore
-    if (isStriking || state.some((b) => b.hit)) return;
+    if (!whiteBall.active || isStriking || state.some((b) => b.active && b.hit)) return;
 
     const dx = mx - whiteBall.x;  // from ball to mouse (same as normal follow)
     const dy = my - whiteBall.y;
@@ -345,9 +415,10 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     // started (a hit happened) and never during the pull-back animation,
     // when velocities are still zero and would falsely read as "stopped"
     const STOP_THRESHOLD = 0.1;
-    const allStopped = state.every((b) => Math.hypot(b.vx, b.vy) < STOP_THRESHOLD);
-    if (!isStriking && allStopped && state.some((b) => b.hit)) {
-      for (const b of state) {
+    const activeBalls = state.filter((b) => b.active);
+    const allStopped = activeBalls.every((b) => Math.hypot(b.vx, b.vy) < STOP_THRESHOLD);
+    if (!isStriking && activeBalls.length > 0 && allStopped && activeBalls.some((b) => b.hit)) {
+      for (const b of activeBalls) {
         b.hit = false;
         b.vx = 0;
         b.vy = 0;
@@ -357,7 +428,9 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     }
 
     // Update cue position and rotation
-    if (isStriking) {
+    if (!whiteBall.active) {
+      cue.style.visibility = 'hidden';
+    } else if (isStriking) {
       // Strike animation is running - cue position is set in the strike block above
     } else if (strikeComplete && cueFrozen && cueWidth > 0) {
       // Strike completed - cue is frozen at final position
@@ -392,6 +465,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
     // Friction and speed cap
     for (const b of state) {
+      if (!b.active) continue;
+
       const damp = Math.pow(FRICTION, dt);
       b.vx *= damp;
       b.vy *= damp;
@@ -404,14 +479,21 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       }
     }
 
-    // Integrate position
+    // Integrate position, then remove any ball whose centre entered a pocket.
     for (const b of state) {
+      if (!b.active) continue;
+
       b.x += b.vx * dt;
       b.y += b.vy * dt;
+
+      if (isInPocket(b)) {
+        pocketBall(b);
+      }
     }
 
     // Rail collisions
     for (const b of state) {
+      if (!b.active) continue;
       clampBall(b);
     }
 
@@ -420,6 +502,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       for (let j = i + 1; j < state.length; j++) {
         const a = state[i];
         const b = state[j];
+        if (!a.active || !b.active) continue;
+
         const dx = b.x - a.x;
         const dy = b.y - a.y;
         const dist = Math.hypot(dx, dy);
@@ -453,8 +537,18 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       }
     }
 
+    // A collision can push a centre into a pocket, so check once more after
+    // collision resolution before syncing the still-active balls.
+    for (const b of state) {
+      if (b.active && isInPocket(b)) {
+        pocketBall(b);
+      }
+    }
+
     // Sync DOM
     for (const b of state) {
+      if (!b.active) continue;
+
       b.setX(b.x - r);
       b.setY(b.y - r);
     }

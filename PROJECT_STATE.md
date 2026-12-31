@@ -24,11 +24,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Mobile header minimum height is 202.8px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
 - [x] Mobile menu setup/reopen batches layout reads before style writes and skips unchanged visibility attribute updates during drags
 - [x] Mobile drawer direct/page-enter closes use balanced easing, and the shared tap/swipe open resting reveal is exactly 50 CSS px higher
-- [x] New-page drawer animated close starts after two animation frames rather than the load/2500ms gate; reduced motion remains immediate
+- [x] New-page drawer waits for load/fonts/hero images (4000ms cap), then main + footer rise to natural layout in one 700ms transform; reduced motion skips it (unverified)
 
 ## In Progress / Next Task
 
-- [ ] Alex to visually verify the two-rAF new-page drawer startup without a resource-load pause, plus the existing mobile menu, balanced closing paths and 50px-higher resting target; no checks run.
+- [ ] Next: Alex to visually verify the new-page drawer closes in one motion with no hold or jump, plus the mobile menu, direct close and 50px-higher resting target; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -39,7 +39,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 ## Active Files
 
 - Contact: `src/pages/contact/index.astro`, `src/components/sections/contact/ContactIntro.astro`, `src/components/sections/contact/ContactVisit.astro`, `src/data/contact.ts`
-- Existing in-flight: `src/components/layout/MenuNav.astro`, `src/components/layout/ScrollWheelNav.astro`, `src/pages/index.astro`, `src/components/sections/home/JoinUs.astro`, `src/components/PoolTableSection.astro`
+- Existing in-flight: `src/components/layout/MenuNav.astro`, `src/components/layout/ScrollWheelNav.astro`, `src/layouts/BaseLayout.astro` (drawer failsafe), `src/pages/index.astro`, `src/components/sections/home/JoinUs.astro`, `src/components/PoolTableSection.astro`
 - Pool audio: `src/lib/poolAudio.ts`, `public/sfx/`; uploaded originals retained outside the public root in `working-files/pool-sfx-source/`
 - Bootstrap maintenance only: `AGENTS.md`, `BOOTSTRAP.md`, `PROJECT_STATE.md`, `docs/`, `scripts/agent-index.mjs`, `.agent/index.md`
 
@@ -55,8 +55,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Source-based diagnosis identified the load/2500ms gate as the likely new-page pre-motion pause; animated close now starts after two animation frames, with immediate reduced-motion behavior and all other code preserved.
-No tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex; visual verification remains pending.
+Corrected the load-gate diagnosis: the fixed hero was positioned from `main`, not the viewport, so it landed low and jumped at cleanup. The page now moves once, after it is ready.
+No tests, build, lint, screenshots or browser QA were run, as requested by Alex; visual verification is pending.
 
 ---
 

@@ -76,6 +76,8 @@ const menuId = 'scroll-wheel-menu';
 </div>
 
 <script>
+  import { ScrollTrigger } from '@lib/motion';
+
   const STEP = 12;
   const LAST_FRAME = 3;
   const MOBILE_QUERY = '(max-width: 767px)';
@@ -83,6 +85,10 @@ const menuId = 'scroll-wheel-menu';
   const CLOSE_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
   const OPEN_REVEAL_REDUCTION = 50;
   const DRAWER_KEY = 'globe-drawer-transition';
+  const PAGE_ENTER_DURATION = 700;
+  // Longest the drawer waits for the new page before closing anyway. The failsafe in BaseLayout
+  // must outlast this plus the close.
+  const PAGE_READY_TIMEOUT = 4000;
   // Keep the hero flush with the menu so the page background never shows between them.
   const MENU_GAP = 0;
 
@@ -131,7 +137,7 @@ const menuId = 'scroll-wheel-menu';
               !['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE'].includes(child.tagName),
           )
         : undefined;
-      if (!header || !hero) return () => {};
+      if (!header || !main || !hero) return () => {};
 
       // The drawer is the whole page, not just the first section: main and the footer travel
       // together so short heroes (social, post, contact) behave exactly like the home hero.
@@ -400,82 +406,97 @@ const menuId = 'scroll-wheel-menu';
 
       const runPageEnterTransition = (): void => {
         if (!pageEnter) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.removeAttribute('data-drawer-transition');
+          return;
+        }
         navigating = true;
 
-        // The hero is the drawer: it starts below the viewport with the wheel attached to its
-        // top, then slides up with the new page on it. The rest of the page stays hidden until
-        // the hero is back in place.
-        const restore = {
-          position: hero.style.position,
-          inset: hero.style.inset,
-          width: hero.style.width,
-          height: hero.style.height,
-          minHeight: hero.style.minHeight,
-          zIndex: hero.style.zIndex,
-          overflow: hero.style.overflow,
-          visibility: hero.style.visibility,
-          transform: hero.style.transform,
-          transition: hero.style.transition,
-          willChange: hero.style.willChange,
-        };
-        const previousOverflow = document.documentElement.style.overflow;
+        // Hold the new page where the outgoing one stopped, with the wheel attached to its top,
+        // until it is ready. It then rises to its natural position in a single transform.
+        const fullOpen = Math.max(0, window.innerHeight - (heroTop - window.scrollY));
+        const overflow = document.documentElement.style.overflow;
+        const visibilities = pageElements.map((element) => element.style.visibility);
         document.documentElement.style.overflow = 'hidden';
+        setPageTransition('none');
+        setPageTransform(fullOpen);
+        pageElements.forEach((element) => {
+          element.style.visibility = 'visible';
+        });
 
-        menu.dataset.open = 'false';
-        menu.setAttribute('aria-hidden', 'true');
-        const top = Math.max(0, menuTop - window.scrollY);
-        const height = Math.max(0, window.innerHeight - top);
-        hero.style.position = 'fixed';
-        hero.style.inset = `${top}px 0 auto 0`;
-        hero.style.width = '100%';
-        hero.style.height = `${height}px`;
-        hero.style.minHeight = `${height}px`;
-        // Keep the wheel above the nav while the drawer travels, matching its normal stacking.
-        hero.style.zIndex = '30';
-        hero.style.overflow = 'visible';
-        hero.style.visibility = 'visible';
-        hero.style.willChange = 'transform';
-        hero.style.transition = 'none';
-        hero.style.transform = 'translate3d(0, 100%, 0)';
+        let animationFrame = 0;
+        let timer = 0;
+        let spin = 0;
+        let loadedBeforeMotion = false;
+        let finished = false;
 
-        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const duration = reduce ? 0 : 700;
-        let started = false;
+        const onTransitionEnd = (event: TransitionEvent): void => {
+          if (event.target === main && event.propertyName === 'transform') finish();
+        };
+
+        // Also runs on teardown, so an interrupted transition never leaves the page locked.
+        const finish = (): void => {
+          if (finished) return;
+          finished = true;
+          cancelAnimationFrame(animationFrame);
+          window.clearTimeout(timer);
+          window.clearInterval(spin);
+          main.removeEventListener('transitionend', onTransitionEnd);
+          signal.removeEventListener('abort', finish);
+          setPageTransition('');
+          setPageTransform(0);
+          pageElements.forEach((element, index) => {
+            element.style.visibility = visibilities[index] ?? '';
+          });
+          document.documentElement.style.overflow = overflow;
+          document.documentElement.removeAttribute('data-drawer-transition');
+          navigating = false;
+          // If load fired mid-close, ScrollTrigger measured the page while it was displaced.
+          if (!loadedBeforeMotion && !signal.aborted && document.readyState === 'complete') {
+            ScrollTrigger.refresh();
+          }
+        };
 
         const start = (): void => {
-          if (started) return;
-          started = true;
-          const spin = duration ? window.setInterval(() => notch(-1), 70) : 0;
-          hero.style.transition = duration
-            ? `transform ${duration}ms ${CLOSE_EASING}`
-            : 'none';
-          hero.style.transform = 'translate3d(0, 0, 0)';
-
-          window.setTimeout(() => {
-            if (spin) window.clearInterval(spin);
-            hero.style.position = restore.position;
-            hero.style.inset = restore.inset;
-            hero.style.width = restore.width;
-            hero.style.height = restore.height;
-            hero.style.minHeight = restore.minHeight;
-            hero.style.zIndex = restore.zIndex;
-            hero.style.overflow = restore.overflow;
-            hero.style.visibility = restore.visibility;
-            hero.style.transform = restore.transform;
-            hero.style.transition = restore.transition;
-            hero.style.willChange = restore.willChange;
-            document.documentElement.style.overflow = previousOverflow;
-            document.documentElement.removeAttribute('data-drawer-transition');
-            navigating = false;
-          }, duration + 40);
+          spin = window.setInterval(() => notch(-1), 70);
+          main.addEventListener('transitionend', onTransitionEnd);
+          timer = window.setTimeout(finish, PAGE_ENTER_DURATION + 100);
+          setPageTransition(`transform ${PAGE_ENTER_DURATION}ms ${CLOSE_EASING}`);
+          setPageTransform(0);
         };
 
-        if (duration === 0) start();
-        else {
-          requestAnimationFrame(() => {
-            requestAnimationFrame(start);
-          });
-        }
+        // ScrollTrigger measured the displaced page on load. Remeasure it in its natural position
+        // so reveals and scroll triggers fire correctly; this all happens before the next paint.
+        const measureAndStart = (): void => {
+          loadedBeforeMotion = document.readyState === 'complete';
+          setPageTransform(0);
+          ScrollTrigger.refresh();
+          setPageTransform(fullOpen);
+          animationFrame = requestAnimationFrame(start);
+        };
+
+        const loaded = new Promise<void>((resolve) => {
+          if (document.readyState === 'complete') resolve();
+          else window.addEventListener('load', () => resolve(), { once: true, signal });
+        });
+        const images = [...hero.querySelectorAll('img')].map((heroImage) => {
+          heroImage.loading = 'eager';
+          // A broken image should not hold the page back.
+          return heroImage.decode().catch(() => undefined);
+        });
+        const timeout = new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, PAGE_READY_TIMEOUT);
+        });
+
+        signal.addEventListener('abort', finish, { once: true });
+        void Promise.race([
+          Promise.all([loaded.then(() => document.fonts.ready), ...images]),
+          timeout,
+        ]).then(() => {
+          if (finished) return;
+          window.clearTimeout(timer);
+          animationFrame = requestAnimationFrame(measureAndStart);
+        });
       };
 
       trigger.addEventListener(

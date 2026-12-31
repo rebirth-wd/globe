@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (new-page drawer startup)
+Last updated: 2026-12-31 (new-page drawer single motion)
 
 ## Current objective
 
@@ -24,9 +24,8 @@ is verified. Use Alex's active task rather than inventing product work.
 - Mobile drawer closing now uses a balanced easing curve on both direct close and
   page-enter; the normal open resting reveal is reduced by exactly 50 CSS px for
   consistent tap/swipe targets. Diagnosis is source-based; no checks run.
-- New-page drawer close now starts after two animation frames instead of waiting for
-  window load or a 2500ms fallback; reduced motion starts immediately. Source-based
-  load-gate diagnosis only; no checks run.
+- New-page drawer close waits for load, fonts and hero image decode (4000ms cap), then
+  moves main + footer to natural layout in one 700ms transform. No checks run.
 
 ## In progress
 
@@ -34,9 +33,8 @@ is verified. Use Alex's active task rather than inventing product work.
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
 - Alex: test the home mobile header in Safari dev tools (menu/contact hidden,
   full-width logo with retained gutters).
-- Alex: visually verify both smoother drawer closing paths, the two-rAF new-page
-  startup without a resource-load pause, and the 50px-higher tap/swipe open resting
-  position; source-based implementation only, no checks run.
+- Alex: visually verify the new-page drawer rises in one motion with no hold or jump at
+  the top, plus direct close and the 50px-higher open position; no checks run.
 - Alex: visually verify Join Us bottom rail and auto-scroll-to-bottom (desktop/mobile).
 
 ## Prioritized yet-to-do / backlog
@@ -76,4 +74,4 @@ is verified. Use Alex's active task rather than inventing product work.
 
 - **2026-12-31 — Mobile nav close/reveal:** Source-based diagnosis: aggressive close easing completed nearly all travel early. Both closing paths now use `cubic-bezier(0.4, 0, 0.2, 1)` with durations/timers unchanged; opening easing and outgoing navigation remain unchanged. Normal `maxReveal` subtracts `OPEN_REVEAL_REDUCTION` (50 CSS px), so tap/swipe rest 50px higher without changing drag travel, gestures, velocity, navigation handoff or page-enter geometry. No checks run; visual verification pending.
 
-- **2026-12-31 — New-page drawer startup:** Source-based diagnosis identified the document ready-state/window-load gate and 2500ms fallback as the likely remaining pre-motion pause. Animated page-enter close now starts after two animation frames; reduced motion still starts immediately. All other transition, navigation, wheel and cleanup code is unchanged. No checks run; visual verification pending.
+- **2026-12-31 — New-page drawer single motion:** Corrects the earlier load-gate diagnosis (3d49760). From source, the pause/jump came from the temporary fixed hero: `will-change` on `main` made it the hero's containing block, so it landed low and jumped at cleanup. Removed that geometry; `ScrollWheelNav.astro` now holds main + footer at the outgoing position until ready, remeasures ScrollTrigger at natural layout, then closes once. BaseLayout failsafe 5000 → 8000ms. No checks run; visual verification pending.

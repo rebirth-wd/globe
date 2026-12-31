@@ -39,11 +39,12 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
       } catch {
         // Storage can be unavailable in private contexts.
       }
-      // Safety net: never leave the page hidden if the transition script cannot run.
+      // Safety net: never leave the page hidden if the transition script cannot run. Must outlast
+      // ScrollWheelNav's 4000ms readiness limit plus its close.
       if (document.documentElement.dataset.drawerTransition === 'true') {
         window.setTimeout(() => {
           document.documentElement.removeAttribute('data-drawer-transition');
-        }, 5000);
+        }, 8000);
       }
     </script>
     <title>{pageTitle}</title>

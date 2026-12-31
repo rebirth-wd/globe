@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (mobile nav rendering)
+Last updated: 2026-12-31 (mobile nav close/reveal)
 
 ## Current objective
 
@@ -21,6 +21,9 @@ is verified. Use Alex's active task rather than inventing product work.
   social links; production build and 320–1680px browser QA passed.
 - Mobile menu layout reads now precede drawer style writes, and unchanged visibility
   states no longer trigger attribute writes during drags. No checks run.
+- Mobile drawer closing now uses a balanced easing curve on both direct close and
+  page-enter; the normal open resting reveal is reduced by exactly 50 CSS px for
+  consistent tap/swipe targets. Diagnosis is source-based; no checks run.
 
 ## In progress
 
@@ -28,6 +31,8 @@ is verified. Use Alex's active task rather than inventing product work.
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
 - Alex: test the home mobile header in Safari dev tools (menu/contact hidden,
   full-width logo with retained gutters).
+- Alex: visually verify both smoother drawer closing paths and the 50px-higher
+  tap/swipe open resting position; source-based implementation only, no checks run.
 - Alex: visually verify Join Us bottom rail and auto-scroll-to-bottom (desktop/mobile).
 
 ## Prioritized yet-to-do / backlog
@@ -64,3 +69,5 @@ is verified. Use Alex's active task rather than inventing product work.
 - **2026-12-31 — Mobile nav:** Plain black menu; item art, larger labels/brush, 202.8px header and wheel clearance. No checks run.
 
 - **2026-12-31 — Mobile nav rendering:** Grouped hero/menu layout reads before drawer style writes and made visibility updates idempotent, reducing reopen layout and touchmove DOM work while retaining transform geometry and interaction code. No checks run.
+
+- **2026-12-31 — Mobile nav close/reveal:** Source-based diagnosis: aggressive close easing completed nearly all travel early. Both closing paths now use `cubic-bezier(0.4, 0, 0.2, 1)` with durations/timers unchanged; opening easing and outgoing navigation remain unchanged. Normal `maxReveal` subtracts `OPEN_REVEAL_REDUCTION` (50 CSS px), so tap/swipe rest 50px higher without changing drag travel, gestures, velocity, navigation handoff or page-enter geometry. No checks run; visual verification pending.

@@ -80,6 +80,8 @@ const menuId = 'scroll-wheel-menu';
   const LAST_FRAME = 3;
   const MOBILE_QUERY = '(max-width: 767px)';
   const SNAP_DURATION = 260;
+  const CLOSE_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+  const OPEN_REVEAL_REDUCTION = 50;
   const DRAWER_KEY = 'globe-drawer-transition';
   // Keep the hero flush with the menu so the page background never shows between them.
   const MENU_GAP = 0;
@@ -246,7 +248,10 @@ const menuId = 'scroll-wheel-menu';
 
         menu.style.top = `${top}px`;
         menu.style.height = 'auto';
-        maxReveal = Math.max(1, revealOffset + menuHeight + MENU_GAP);
+        maxReveal = Math.max(
+          1,
+          revealOffset + menuHeight + MENU_GAP - OPEN_REVEAL_REDUCTION,
+        );
         snapThreshold = maxReveal * 0.9;
         dragTravel = Math.max(1, window.innerHeight - wheelTop);
       };
@@ -341,9 +346,8 @@ const menuId = 'scroll-wheel-menu';
         const duration = reduce ? 0 : SNAP_DURATION;
 
         closing = !next;
-        setPageTransition(
-          duration ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none',
-        );
+        const easing = next ? 'cubic-bezier(0.22, 1, 0.36, 1)' : CLOSE_EASING;
+        setPageTransition(duration ? `transform ${duration}ms ${easing}` : 'none');
         setOpen(next, focusMenu);
         applyReveal(next ? maxReveal : 0);
 
@@ -443,7 +447,7 @@ const menuId = 'scroll-wheel-menu';
           started = true;
           const spin = duration ? window.setInterval(() => notch(-1), 70) : 0;
           hero.style.transition = duration
-            ? `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1)`
+            ? `transform ${duration}ms ${CLOSE_EASING}`
             : 'none';
           hero.style.transform = 'translate3d(0, 0, 0)';
 

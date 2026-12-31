@@ -23,10 +23,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Mobile scroll-wheel menu is plain black, retaining four `mob-menu-bg.png` rows with centred 2.625rem labels, 12px gaps, 105px active `red-brush.png`, and bottom wheel clearance
 - [x] Mobile header minimum height is 202.8px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
 - [x] Mobile menu setup/reopen batches layout reads before style writes and skips unchanged visibility attribute updates during drags
+- [x] Mobile drawer direct/page-enter closes use balanced easing, and the shared tap/swipe open resting reveal is exactly 50 CSS px higher
 
 ## In Progress / Next Task
 
-- [ ] Alex to visually review the plain black menu, item artwork, larger labels/brush, full-width logo, 202.8px header, wheel clearance and rendering optimization; no checks run.
+- [ ] Alex to visually review the plain black menu, item artwork, larger labels/brush, full-width logo, 202.8px header, wheel clearance and rendering optimization, plus both balanced closing paths and the 50px-higher tap/swipe resting target; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -53,8 +54,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Mobile menu setup/reopen now reads hero/menu layout before writing drawer styles, and drag rendering updates visibility attributes only when visibility changes; transform geometry, visuals and interaction code are unchanged.
-Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex.
+Source-based diagnosis found overly aggressive close easing. Both closing paths now use `cubic-bezier(0.4, 0, 0.2, 1)` with durations/timers intact; normal `maxReveal` is `Math.max(1, revealOffset + menuHeight + MENU_GAP - OPEN_REVEAL_REDUCTION)` with a 50px reduction for tap/swipe.
+Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex; visual fix confirmation remains pending.
 
 ---
 

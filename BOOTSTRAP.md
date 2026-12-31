@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (mobile nav)
+Last updated: 2026-12-31 (mobile nav rendering)
 
 ## Current objective
 
@@ -19,6 +19,8 @@ is verified. Use Alex's active task rather than inventing product work.
   delegated agent (`/withastro/docs`); shared usage rules are in `AGENTS.md`.
 - Contact page rebuilt with direct contact/directions actions, venue details and
   social links; production build and 320–1680px browser QA passed.
+- Mobile menu layout reads now precede drawer style writes, and unchanged visibility
+  states no longer trigger attribute writes during drags. No checks run.
 
 ## In progress
 
@@ -60,3 +62,5 @@ is verified. Use Alex's active task rather than inventing product work.
 - **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.
 
 - **2026-12-31 — Mobile nav:** Plain black menu; item art, larger labels/brush, 202.8px header and wheel clearance. No checks run.
+
+- **2026-12-31 — Mobile nav rendering:** Grouped hero/menu layout reads before drawer style writes and made visibility updates idempotent, reducing reopen layout and touchmove DOM work while retaining transform geometry and interaction code. No checks run.

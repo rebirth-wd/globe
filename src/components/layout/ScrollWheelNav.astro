@@ -237,6 +237,8 @@ const menuId = 'scroll-wheel-menu';
         // at setup instead of trying to subtract an in-flight animation.
         const layoutHeroTop =
           reveal === 0 ? hero.getBoundingClientRect().top + window.scrollY : heroTop;
+        // Read layout before writing styles so opening does not force a second synchronous layout.
+        const menuHeight = menu.offsetHeight;
         menuTop = headerFixed ? Math.max(layoutHeroTop, headerHeight) : layoutHeroTop;
         const top = menuTop - window.scrollY;
         const revealOffset = menuTop - layoutHeroTop;
@@ -244,7 +246,7 @@ const menuId = 'scroll-wheel-menu';
 
         menu.style.top = `${top}px`;
         menu.style.height = 'auto';
-        maxReveal = Math.max(1, revealOffset + menu.offsetHeight + MENU_GAP);
+        maxReveal = Math.max(1, revealOffset + menuHeight + MENU_GAP);
         snapThreshold = maxReveal * 0.9;
         dragTravel = Math.max(1, window.innerHeight - wheelTop);
       };
@@ -261,7 +263,9 @@ const menuId = 'scroll-wheel-menu';
       );
 
       const setMenuVisible = (visible: boolean): void => {
-        menu.dataset.open = String(visible);
+        const next = String(visible);
+        if (menu.dataset.open === next) return;
+        menu.dataset.open = next;
         menu.setAttribute('aria-hidden', String(!visible));
       };
 

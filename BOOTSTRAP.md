@@ -24,8 +24,8 @@ is verified. Use Alex's active task rather than inventing product work.
 
 - Pool audio: Alex's new recordings are trimmed/encoded and ready for listening, provenance and browser verification (including iOS Safari gesture unlock and mute persistence).
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
-- Alex: test the home mobile header in Safari dev tools (menu/contact hidden, logo
-  centred at ~70% width).
+- Alex: test the home mobile header in Safari dev tools (menu/contact hidden,
+  full-width logo with retained gutters).
 - Alex: visually verify Join Us bottom rail and auto-scroll-to-bottom (desktop/mobile).
 
 ## Prioritized yet-to-do / backlog
@@ -59,4 +59,4 @@ is verified. Use Alex's active task rather than inventing product work.
 
 - **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.
 
-- **2026-12-31 — Mobile nav:** Active brushstroke, 12px row gaps, 156px mobile header; artwork and wheel clearance retained. No checks run.
+- **2026-12-31 — Mobile nav:** 2.625rem labels, 105px brush, full-width logo; 156px header and wheel clearance retained. No checks run.

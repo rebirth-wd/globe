@@ -20,12 +20,12 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Pool balls use responsive mobile sizing so their initial 2×2 grid stays separated
 - [x] Contact page rebuilt with direct phone/email/directions actions, venue/location details, and social links
 - [x] Pool table cue/clack/pocket SFX use local web encodes of user-supplied recordings, lazy Web Audio, and a persisted mute control
-- [x] Mobile scroll-wheel menu uses `nav-mob.png`, four `mob-menu-bg.png` rows with centred labels, 12px gaps, active `red-brush.png`, and bottom wheel clearance
-- [x] Mobile header minimum height is 156px (50% above 104px); desktop remains 104px and the home viewport calculation is synced
+- [x] Mobile scroll-wheel menu uses `nav-mob.png`, four `mob-menu-bg.png` rows with centred 2.625rem labels, 12px gaps, 105px active `red-brush.png`, and bottom wheel clearance
+- [x] Mobile header minimum height is 156px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
 
 ## In Progress / Next Task
 
-- [ ] Alex to visually review the mobile active brushstroke, row spacing, 156px header, menu artwork and wheel clearance; no checks run.
+- [ ] Alex to visually review the larger mobile labels/brush, full-width logo, 156px header, menu artwork and wheel clearance; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -52,7 +52,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Mobile navigation now reuses `red-brush.png` behind the active centred label, adds 12px item gaps, and raises the mobile header from 104px to 156px; desktop stays 104px and the home viewport calculation is synced.
+Mobile navigation now uses centred 2.625rem labels and a 105px active brushstroke; the mobile logo link is 100% wide with retained 4px margins, a calc-adjusted auto-height image, and no additive-width overflow. The 156px header and home calculation are unchanged.
 Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex.
 
 ---

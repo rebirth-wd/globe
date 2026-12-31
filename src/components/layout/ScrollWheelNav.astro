@@ -517,14 +517,18 @@ const menuId = 'scroll-wheel-menu';
             return;
           }
 
+          const fastDown = velocity > 0.4;
           const fastUp = velocity < -0.45;
-          // Opening needs a near-complete pull to the bottom. Once open, a short upward drag or
-          // flick closes it again.
-          const shouldOpen = fastUp
-            ? false
-            : open
-              ? reveal > maxReveal * 0.5
-              : reveal >= snapThreshold;
+          // A quick downward flick finishes opening the drawer without requiring the thumb to
+          // reach the bottom. Slow drags still need a near-complete pull; once open, a short
+          // upward drag or flick closes it again.
+          const shouldOpen = fastDown
+            ? reveal > 4
+            : fastUp
+              ? false
+              : open
+                ? reveal > maxReveal * 0.5
+                : reveal >= snapThreshold;
           snap(shouldOpen);
         },
         { passive: false, signal },

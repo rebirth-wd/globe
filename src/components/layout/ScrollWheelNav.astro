@@ -70,6 +70,7 @@ const menuId = 'scroll-wheel-menu';
   const LAST_FRAME = 3;
   const MOBILE_QUERY = '(max-width: 767px)';
   const SNAP_DURATION = 260;
+  const MENU_GAP = 12;
 
   const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -184,6 +185,7 @@ const menuId = 'scroll-wheel-menu';
       let snapThreshold = 1;
       let dragTravel = 1;
       let gestureTravel = 1;
+      let navigating = false;
 
       // The menu keeps its natural height. The thumb has to travel from the wheel to the bottom
       // of the screen to uncover it, while the hero moves through the shorter menu distance, so
@@ -200,7 +202,7 @@ const menuId = 'scroll-wheel-menu';
 
         menu.style.top = `${top}px`;
         menu.style.height = 'auto';
-        maxReveal = Math.max(1, revealOffset + menu.offsetHeight);
+        maxReveal = Math.max(1, revealOffset + menu.offsetHeight + MENU_GAP);
         snapThreshold = maxReveal * 0.9;
         dragTravel = Math.max(1, window.innerHeight - wheelTop);
       };
@@ -264,7 +266,7 @@ const menuId = 'scroll-wheel-menu';
         if (reveal <= 0) setMenuVisible(false);
       };
 
-      const snap = (next: boolean, focusMenu = false): void => {
+      const snap = (next: boolean, focusMenu = false): number => {
         window.clearTimeout(closeTimer);
         if (next && !open) measureMenu();
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,7 +283,7 @@ const menuId = 'scroll-wheel-menu';
           closing = false;
           hero.style.transition = '';
           if (!next) setMenuVisible(false);
-          return;
+          return 0;
         }
 
         closeTimer = window.setTimeout(() => {
@@ -289,6 +291,7 @@ const menuId = 'scroll-wheel-menu';
           hero.style.transition = '';
           if (!open) setMenuVisible(false);
         }, duration + 30);
+        return duration;
       };
 
       trigger.addEventListener(
@@ -470,7 +473,40 @@ const menuId = 'scroll-wheel-menu';
       menu.addEventListener(
         'click',
         (event) => {
-          if (event.target instanceof Element && event.target.closest('a') && open) snap(false);
+          const link =
+            event.target instanceof Element
+              ? event.target.closest<HTMLAnchorElement>('a[href]')
+              : null;
+          if (!link) return;
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
+          if (!open) return;
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+          if ((link.target && link.target !== '_self') || link.hasAttribute('download')) return;
+
+          const href = link.getAttribute('href');
+          if (!href) return;
+
+          // Let the hero slide back up and the menu hide before following the link.
+          event.preventDefault();
+          navigating = true;
+          const duration = snap(false);
+          window.setTimeout(
+            () => {
+              window.location.href = href;
+            },
+            duration === 0 ? 0 : duration + 50,
+          );
         },
         { signal },
       );
@@ -487,6 +523,7 @@ const menuId = 'scroll-wheel-menu';
       return () => {
         controller.abort();
         window.clearTimeout(closeTimer);
+        navigating = false;
         if (open) unlockScroll();
 
         hero.style.position = heroInline.position;

@@ -182,9 +182,12 @@ const menuId = 'scroll-wheel-menu';
       let previousOverflow = '';
       let maxReveal = 1;
       let snapThreshold = 1;
+      let dragTravel = 1;
+      let gestureTravel = 1;
 
-      // The menu is a fixed layer the height of the visible page below the hero's top. Pulling the
-      // hero down by that amount leaves the wheel sitting on the bottom edge as a drag handle.
+      // The menu keeps its natural height. The thumb has to travel from the wheel to the bottom
+      // of the screen to uncover it, while the hero moves through the shorter menu distance, so
+      // the wheel reads as geared rather than the hero following the thumb inline.
       const measureMenu = (): void => {
         // While the hero is transformed, its rect includes the drag; use the resting top measured
         // at setup instead of trying to subtract an in-flight animation.
@@ -192,11 +195,14 @@ const menuId = 'scroll-wheel-menu';
           reveal === 0 ? hero.getBoundingClientRect().top + window.scrollY : heroTop;
         menuTop = headerFixed ? Math.max(layoutHeroTop, headerHeight) : layoutHeroTop;
         const top = menuTop - window.scrollY;
-        const height = Math.max(240, window.innerHeight - top);
+        const revealOffset = menuTop - layoutHeroTop;
+        const wheelTop = layoutHeroTop + anchorOffset - window.scrollY;
+
         menu.style.top = `${top}px`;
-        menu.style.height = `${height}px`;
-        maxReveal = Math.max(1, height);
-        snapThreshold = Math.min(120, maxReveal * 0.35);
+        menu.style.height = 'auto';
+        maxReveal = Math.max(1, revealOffset + menu.offsetHeight);
+        snapThreshold = maxReveal * 0.9;
+        dragTravel = Math.max(1, window.innerHeight - wheelTop);
       };
 
       measureMenu();
@@ -300,6 +306,9 @@ const menuId = 'scroll-wheel-menu';
           lastY = touch.clientY;
           startReveal = reveal;
           if (!open) measureMenu();
+          // Opening is geared across the whole wheel-to-bottom gesture. Once open, the wheel
+          // follows the thumb directly back to its resting place.
+          gestureTravel = open ? Math.max(1, startReveal) : dragTravel;
           frameTravel = 0;
           dragged = false;
           velocity = 0;
@@ -327,7 +336,11 @@ const menuId = 'scroll-wheel-menu';
 
           if (Math.abs(touch.clientY - startY) > 6) dragged = true;
 
-          const next = clamp(startReveal + touch.clientY - startY, 0, maxReveal);
+          const next = clamp(
+            startReveal + ((touch.clientY - startY) / gestureTravel) * maxReveal,
+            0,
+            maxReveal,
+          );
           if (next !== reveal) {
             frameTravel += delta;
             while (Math.abs(frameTravel) >= STEP) {
@@ -361,9 +374,14 @@ const menuId = 'scroll-wheel-menu';
             return;
           }
 
-          const fastDown = velocity > 0.45;
           const fastUp = velocity < -0.45;
-          const shouldOpen = fastDown ? reveal > 8 : fastUp ? false : reveal >= snapThreshold;
+          // Opening needs a near-complete pull to the bottom. Once open, a short upward drag or
+          // flick closes it again.
+          const shouldOpen = fastUp
+            ? false
+            : open
+              ? reveal > maxReveal * 0.5
+              : reveal >= snapThreshold;
           snap(shouldOpen);
         },
         { passive: false, signal },
@@ -615,6 +633,7 @@ const menuId = 'scroll-wheel-menu';
     width: auto;
     min-width: 0;
     max-width: none;
+    max-height: 60dvh;
     padding: 24px var(--site-gutter);
     overflow-y: auto;
     transform: none;

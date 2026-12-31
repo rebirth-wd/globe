@@ -470,10 +470,11 @@ const menuId = 'scroll-wheel-menu';
           }, duration + 40);
         };
 
-        if (document.readyState === 'complete') start();
+        if (duration === 0) start();
         else {
-          window.addEventListener('load', start, { once: true });
-          window.setTimeout(start, 2500);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(start);
+          });
         }
       };
 

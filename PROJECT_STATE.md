@@ -24,10 +24,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Mobile header minimum height is 202.8px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
 - [x] Mobile menu setup/reopen batches layout reads before style writes and skips unchanged visibility attribute updates during drags
 - [x] Mobile drawer direct/page-enter closes use balanced easing, and the shared tap/swipe open resting reveal is exactly 50 CSS px higher
+- [x] New-page drawer animated close starts after two animation frames rather than the load/2500ms gate; reduced motion remains immediate
 
 ## In Progress / Next Task
 
-- [ ] Alex to visually review the plain black menu, item artwork, larger labels/brush, full-width logo, 202.8px header, wheel clearance and rendering optimization, plus both balanced closing paths and the 50px-higher tap/swipe resting target; no checks run.
+- [ ] Alex to visually verify the two-rAF new-page drawer startup without a resource-load pause, plus the existing mobile menu, balanced closing paths and 50px-higher resting target; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -54,8 +55,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Source-based diagnosis found overly aggressive close easing. Both closing paths now use `cubic-bezier(0.4, 0, 0.2, 1)` with durations/timers intact; normal `maxReveal` is `Math.max(1, revealOffset + menuHeight + MENU_GAP - OPEN_REVEAL_REDUCTION)` with a 50px reduction for tap/swipe.
-Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex; visual fix confirmation remains pending.
+Source-based diagnosis identified the load/2500ms gate as the likely new-page pre-motion pause; animated close now starts after two animation frames, with immediate reduced-motion behavior and all other code preserved.
+No tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex; visual verification remains pending.
 
 ---
 

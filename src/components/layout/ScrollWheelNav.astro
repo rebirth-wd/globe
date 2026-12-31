@@ -379,7 +379,8 @@ const menuId = 'scroll-wheel-menu';
         hero.style.width = '100%';
         hero.style.height = `${height}px`;
         hero.style.minHeight = `${height}px`;
-        hero.style.zIndex = '5';
+        // Keep the wheel above the nav while the drawer travels, matching its normal stacking.
+        hero.style.zIndex = '30';
         hero.style.overflow = 'visible';
         hero.style.visibility = 'visible';
         hero.style.willChange = 'transform';

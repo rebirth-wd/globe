@@ -21,11 +21,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Contact page rebuilt with direct phone/email/directions actions, venue/location details, and social links
 - [x] Pool table cue/clack/pocket SFX use local web encodes of user-supplied recordings, lazy Web Audio, and a persisted mute control
 - [x] Mobile scroll-wheel menu is plain black, retaining four `mob-menu-bg.png` rows with centred 2.625rem labels, 12px gaps, 105px active `red-brush.png`, and bottom wheel clearance
-- [x] Mobile header minimum height is 156px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
+- [x] Mobile header minimum height is 202.8px with a full-width, margin-safe auto-height logo; desktop sizing and the synced home calculation remain intact
 
 ## In Progress / Next Task
 
-- [ ] Alex to visually review the plain black menu, item artwork, larger labels/brush, full-width logo, 156px header and wheel clearance; no checks run.
+- [ ] Alex to visually review the plain black menu, item artwork, larger labels/brush, full-width logo, 202.8px header and wheel clearance; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -52,7 +52,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Mobile navigation now has a plain black menu background with the `nav-mob.png` import/style/rules removed; item backgrounds, active brush, font sizing, spacing, wheel clearance, logo sizing, and desktop behavior are unchanged.
+Mobile header minimum height is now 202.8px, up 30% from 156px, with the home main calculation synchronized to `100svh - 202.8px`; desktop remains 104px and all logo/menu styling is unchanged.
 Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex.
 
 ---

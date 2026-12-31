@@ -292,3 +292,47 @@
     visibility: hidden;
   }
 }
+
+/* Cross-page drawer: the next page loads behind a black layer that lifts away. */
+.drawer-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: none;
+  background: #000;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+}
+
+html[data-drawer-transition='true'] body {
+  background: #000;
+}
+
+html[data-drawer-transition='true'] main {
+  position: relative;
+  z-index: 4;
+}
+
+html[data-drawer-transition='true'] .scroll-wheel {
+  visibility: hidden;
+}
+
+html[data-drawer-transition='true'] .drawer-transition {
+  display: block;
+}
+
+html[data-drawer-transition='true'].drawer-transition-close .drawer-transition {
+  animation: drawer-transition-close 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawer-transition-close {
+  to {
+    transform: translate3d(0, -100%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-drawer-transition='true'].drawer-transition-close .drawer-transition {
+    animation-duration: 0.01ms;
+  }
+}

@@ -70,6 +70,7 @@ const menuId = 'scroll-wheel-menu';
   const LAST_FRAME = 3;
   const MOBILE_QUERY = '(max-width: 767px)';
   const SNAP_DURATION = 260;
+  const DRAWER_KEY = 'globe-drawer-transition';
   // Keep the hero flush with the menu so the page background never shows between them.
   const MENU_GAP = 0;
 
@@ -126,6 +127,7 @@ const menuId = 'scroll-wheel-menu';
         right: menu.style.right,
         zIndex: menu.style.zIndex,
         height: menu.style.height,
+        maxHeight: menu.style.maxHeight,
       };
       const heroInline = {
         position: hero.style.position,
@@ -209,6 +211,15 @@ const menuId = 'scroll-wheel-menu';
       };
 
       measureMenu();
+
+      // A page restored from the back/forward cache should not reappear mid-transition.
+      window.addEventListener(
+        'pageshow',
+        (event) => {
+          if (event.persisted) window.location.reload();
+        },
+        { signal },
+      );
 
       const setMenuVisible = (visible: boolean): void => {
         menu.dataset.open = String(visible);
@@ -295,9 +306,43 @@ const menuId = 'scroll-wheel-menu';
         return duration;
       };
 
+      const openFullyAndNavigate = (href: string): void => {
+        navigating = true;
+
+        // Turn the menu into a full-height black drawer below the header, then pull the hero
+        // all the way to the bottom before handing over to the next page.
+        const top = menuTop - window.scrollY;
+        menu.style.top = `${top}px`;
+        menu.style.maxHeight = 'none';
+        menu.style.height = `${Math.max(0, window.innerHeight - top)}px`;
+        setMenuVisible(true);
+        document.documentElement.style.overflow = 'hidden';
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduce ? 0 : 320;
+        const fullOpen = Math.max(0, window.innerHeight - (heroTop - window.scrollY));
+        hero.style.transition = duration
+          ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
+          : 'none';
+        hero.style.transform = `translate3d(0, ${fullOpen}px, 0)`;
+
+        window.setTimeout(() => {
+          try {
+            window.sessionStorage.setItem(DRAWER_KEY, '1');
+          } catch {
+            // Storage can be unavailable in private contexts; navigation still works.
+          }
+          window.location.href = href;
+        }, duration);
+      };
+
       trigger.addEventListener(
         'touchstart',
         (event) => {
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
           if (activeTouch !== null || event.changedTouches.length === 0) return;
           const touch = event.changedTouches[0];
           if (!touch) return;
@@ -326,6 +371,7 @@ const menuId = 'scroll-wheel-menu';
       document.addEventListener(
         'touchmove',
         (event) => {
+          if (navigating) return;
           if (activeTouch === null) return;
           const touch = [...event.touches].find(({ identifier }) => identifier === activeTouch);
           if (!touch) return;
@@ -361,6 +407,10 @@ const menuId = 'scroll-wheel-menu';
       document.addEventListener(
         'touchend',
         (event) => {
+          if (navigating) {
+            activeTouch = null;
+            return;
+          }
           if (activeTouch === null) return;
           const touch = [...event.changedTouches].find(
             ({ identifier }) => identifier === activeTouch,
@@ -394,6 +444,10 @@ const menuId = 'scroll-wheel-menu';
       document.addEventListener(
         'touchcancel',
         (event) => {
+          if (navigating) {
+            activeTouch = null;
+            return;
+          }
           if (activeTouch === null) return;
           const touch = [...event.changedTouches].find(
             ({ identifier }) => identifier === activeTouch,
@@ -412,6 +466,10 @@ const menuId = 'scroll-wheel-menu';
       trigger.addEventListener(
         'click',
         (event) => {
+          if (navigating) {
+            event.preventDefault();
+            return;
+          }
           if (Date.now() - lastTouchEnd < 500) return;
           snap(!open, event.detail === 0);
         },
@@ -421,6 +479,7 @@ const menuId = 'scroll-wheel-menu';
       trigger.addEventListener(
         'keydown',
         (event) => {
+          if (navigating) return;
           if (event.key === 'Escape' && open) {
             event.preventDefault();
             snap(false);
@@ -498,16 +557,10 @@ const menuId = 'scroll-wheel-menu';
           const href = link.getAttribute('href');
           if (!href) return;
 
-          // Let the hero slide back up and the menu hide before following the link.
+          // Open the drawer fully, then load the next page behind it. The new page closes the
+          // drawer itself, so the content is already there as it lifts away.
           event.preventDefault();
-          navigating = true;
-          const duration = snap(false);
-          window.setTimeout(
-            () => {
-              window.location.href = href;
-            },
-            duration === 0 ? 0 : duration + 50,
-          );
+          openFullyAndNavigate(href);
         },
         { signal },
       );
@@ -515,7 +568,7 @@ const menuId = 'scroll-wheel-menu';
       document.addEventListener(
         'click',
         (event) => {
-          if (!open || !(event.target instanceof Node)) return;
+          if (!open || navigating || !(event.target instanceof Node)) return;
           if (!root.contains(event.target) && !menu.contains(event.target)) snap(false);
         },
         { signal },
@@ -550,6 +603,7 @@ const menuId = 'scroll-wheel-menu';
         menu.style.right = menuInline.right;
         menu.style.zIndex = menuInline.zIndex;
         menu.style.height = menuInline.height;
+        menu.style.maxHeight = menuInline.maxHeight;
         menuPlaceholder.parentNode?.insertBefore(menu, menuPlaceholder);
       };
     };

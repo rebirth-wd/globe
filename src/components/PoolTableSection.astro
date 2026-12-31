@@ -16,6 +16,17 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   id="pool-table"
   class="relative z-10 w-full select-none overflow-hidden"
 >
+  <button
+    type="button"
+    class="pool-sound-toggle"
+    data-pool-sound-toggle
+    aria-label="Pool table sound"
+    aria-pressed="true"
+    title="Toggle pool table sound"
+    hidden
+  >
+    <span data-pool-sound-label>Sound on</span>
+  </button>
   <div class="pool-ball" data-ball="0">
     <img
       src={redBall.src}
@@ -76,6 +87,41 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     display: block;
   }
 
+  .pool-sound-toggle {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 10;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.62);
+    color: #fff;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    touch-action: manipulation;
+    backdrop-filter: blur(6px);
+  }
+
+  .pool-sound-toggle[hidden] {
+    display: none;
+  }
+
+  .pool-sound-toggle:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+
+  .pool-sound-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
   .pool-pocket {
     position: absolute;
     top: 0;
@@ -106,6 +152,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
 <script>
   import { gsap } from 'gsap';
+  import { poolAudio } from '@lib/poolAudio';
 
   const table = document.getElementById('pool-table')!;
   const joinUs = document.getElementById('JoinUs')!;
@@ -211,6 +258,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     b.vy = 0;
     b.hit = false;
     b.el.style.visibility = 'hidden';
+    poolAudio.playPocket();
 
     if (b === whiteBall) {
       cue.style.visibility = 'hidden';
@@ -318,6 +366,41 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
   initializePositions();
 
+  const soundToggle = table.querySelector<HTMLButtonElement>('[data-pool-sound-toggle]')!;
+  const soundLabel = table.querySelector<HTMLSpanElement>('[data-pool-sound-label]')!;
+
+  if (poolAudio.isSupported) {
+    const syncSoundToggle = () => {
+      const muted = poolAudio.isMuted;
+      soundToggle.hidden = false;
+      soundToggle.setAttribute('aria-pressed', String(!muted));
+      soundLabel.textContent = muted ? 'Sound off' : 'Sound on';
+    };
+
+    syncSoundToggle();
+
+    soundToggle.addEventListener('pointerdown', (event) => {
+      event.stopPropagation();
+    });
+
+    soundToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      poolAudio.toggleMuted();
+      syncSoundToggle();
+    });
+  }
+
+  table.addEventListener('pointerdown', (event) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-pool-sound-toggle]')
+    ) {
+      return;
+    }
+
+    poolAudio.unlock();
+  });
+
   table.addEventListener('pointermove', (e) => {
     const rect = table.getBoundingClientRect();
     mx = e.clientX - rect.left;
@@ -406,6 +489,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
         const rad = (strikeAngle * Math.PI) / 180;
         whiteBall.vx += Math.cos(rad) * HIT_FORCE;
         whiteBall.vy += Math.sin(rad) * HIT_FORCE;
+        poolAudio.playCue();
 
         for (const b of state) b.hit = true;
       }
@@ -527,6 +611,11 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
           // Impulse
           const relNormalVel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
           if (relNormalVel > 0) {
+            if (relNormalVel > 0.35) {
+              const impact = Math.min(relNormalVel / 20, 1);
+              poolAudio.playClack(0.08 + impact * 0.92);
+            }
+
             const impulse = relNormalVel * RESTITUTION;
             a.vx -= impulse * nx;
             a.vy -= impulse * ny;

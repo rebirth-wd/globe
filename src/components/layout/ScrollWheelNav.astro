@@ -70,7 +70,8 @@ const menuId = 'scroll-wheel-menu';
   const LAST_FRAME = 3;
   const MOBILE_QUERY = '(max-width: 767px)';
   const SNAP_DURATION = 260;
-  const MENU_GAP = 12;
+  // Keep the hero flush with the menu so the page background never shows between them.
+  const MENU_GAP = 0;
 
   const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -644,7 +645,7 @@ const menuId = 'scroll-wheel-menu';
     max-width: calc(100vw - 32px);
     padding: 20px 32px;
     transform: translateX(-50%);
-    border: 1px solid rgb(255 255 255 / 25%);
+    border: 1px solid #222;
     background: #000;
     box-shadow: 0 0 20px rgb(0 0 0 / 25%);
     color: #fff;
@@ -675,7 +676,6 @@ const menuId = 'scroll-wheel-menu';
     overflow-y: auto;
     transform: none;
     border: 0;
-    border-bottom: 1px solid rgb(255 255 255 / 25%);
     background: #000;
     box-shadow: 0 12px 24px rgb(0 0 0 / 25%);
     color: var(--color-blush-cardstock);
@@ -714,7 +714,7 @@ const menuId = 'scroll-wheel-menu';
     min-height: 44px;
     color: inherit;
     font-family: var(--font-grime);
-    font-size: 1.25rem;
+    font-size: 1.75rem;
     font-weight: var(--font-weight-regular);
     line-height: 1;
     letter-spacing: 0.12em;

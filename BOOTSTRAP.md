@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (mobile menu backgrounds)
+Last updated: 2026-12-31 (mobile nav)
 
 ## Current objective
 
@@ -59,4 +59,4 @@ is verified. Use Alex's active task rather than inventing product work.
 
 - **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.
 
-- **2026-12-31 — Mobile menu:** `nav-mob.png` normal/detached backdrop; four `mob-menu-bg.png` rows, 128px wheel clearance. No checks run.
+- **2026-12-31 — Mobile nav:** Active brushstroke, 12px row gaps, 156px mobile header; artwork and wheel clearance retained. No checks run.

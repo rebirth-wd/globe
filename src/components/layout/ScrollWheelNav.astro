@@ -5,6 +5,7 @@ import scroll3 from '@assets/images/scroll-wheel/scroll-3.png';
 import scroll4 from '@assets/images/scroll-wheel/scroll-4.png';
 import mobileMenuItemBg from '@assets/images/backgrounds/mob-menu-bg.png';
 import mobileMenuBg from '@assets/images/backgrounds/nav-mob.png';
+import redBrush from '@assets/images/buttons/red-brush.png';
 import { scrollWheelNavigation } from '@data/navigation';
 
 const frames = [scroll1, scroll2, scroll3, scroll4];
@@ -60,7 +61,15 @@ const menuId = 'scroll-wheel-menu';
             aria-current={index === currentIndex ? 'page' : undefined}
             data-scroll-wheel-link
           >
-            {link.label}
+            {index === initialIndex && (
+              <img
+                class="scroll-wheel__brush"
+                src={redBrush.src}
+                alt=""
+                aria-hidden="true"
+              />
+            )}
+            <span class="scroll-wheel__link-text">{link.label}</span>
           </a>
         </li>
       ))}
@@ -888,7 +897,7 @@ const menuId = 'scroll-wheel-menu';
   .scroll-wheel__list {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    gap: var(--spacing-12);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -900,10 +909,10 @@ const menuId = 'scroll-wheel-menu';
   }
 
   .scroll-wheel__link {
-    display: grid;
-    grid-template-columns: 16px 1fr 16px;
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
     min-height: 44px;
     aspect-ratio: 500 / 102;
     background-image: var(--scroll-wheel-item-bg);
@@ -922,30 +931,29 @@ const menuId = 'scroll-wheel-menu';
     opacity: 0.45;
   }
 
-  .scroll-wheel__link::before,
-  .scroll-wheel__link::after {
-    color: #fff;
-    opacity: 0;
-    text-shadow: 0 0 10px #fff;
+  .scroll-wheel__brush {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 0;
+    width: 70px;
+    max-width: none;
+    height: auto;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    object-fit: contain;
   }
 
-  .scroll-wheel__link::before {
-    content: '>';
-  }
-
-  .scroll-wheel__link::after {
-    content: '<';
+  .scroll-wheel__link-text {
+    position: relative;
+    z-index: 1;
   }
 
   .scroll-wheel__link.is-active {
     font-weight: var(--font-weight-regular);
     opacity: 1;
     text-shadow: 0 0 10px #fff;
-  }
-
-  .scroll-wheel__link.is-active::before,
-  .scroll-wheel__link.is-active::after {
-    opacity: 1;
   }
 
   @media (max-width: 767px) {

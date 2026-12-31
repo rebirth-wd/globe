@@ -1,4 +1,4 @@
-# State - updated 2026-12-30
+# State - updated 2026-12-31
 
 ## Goal
 
@@ -15,13 +15,16 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Sitemap integration plus canonical, Open Graph, and Twitter metadata in BaseLayout
 - [x] Cloudflare static deployment configuration and smoke/layout/motion QA scripts
 - [x] Agent bootstrap documentation and generated source index
+- [x] Four-role `BOOTSTRAP.md`, `globe-bootstrap` plugin, and Hermes Project `globe` (`p_3f2be1e2`)
+- [x] Live bootstrap injection confirmed in a fresh session
+- [x] Pool balls use responsive mobile sizing so their initial 2×2 grid stays separated
 - [x] Contact page rebuilt with direct phone/email/directions actions, venue/location details, and social links
+- [x] Pool table cue/clack/pocket SFX use local web encodes of user-supplied recordings, lazy Web Audio, and a persisted mute control
 
 ## In Progress / Next Task
 
-- [ ] Alex to review `/contact/` on mobile and desktop.
-- [ ] Alex to test the home mobile header changes in Safari dev tools (menu/contact hidden, logo centred at ~70% width).
-- [ ] Alex to visually verify the new Join Us bottom rail and auto-scroll-to-bottom on the home page (desktop + mobile).
+- [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
+- [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
 ## Queue
 
@@ -30,10 +33,9 @@ No current product priority has been recorded. Use the task supplied in the acti
 ## Active Files
 
 - Contact: `src/pages/contact/index.astro`, `src/components/sections/contact/ContactIntro.astro`, `src/components/sections/contact/ContactVisit.astro`, `src/data/contact.ts`
-- `src/components/layout/MenuNav.astro`
-- `src/components/sections/home/JoinUs.astro`
-- `src/components/PoolTableSection.astro`
-- Bootstrap maintenance only: `AGENTS.md`, `PROJECT_STATE.md`, `docs/`, `scripts/agent-index.mjs`, `.agent/index.md`
+- Existing in-flight: `src/components/layout/MenuNav.astro`, `src/components/sections/home/JoinUs.astro`, `src/components/PoolTableSection.astro`
+- Pool audio: `src/lib/poolAudio.ts`, `public/sfx/`; uploaded originals retained outside the public root in `working-files/pool-sfx-source/`
+- Bootstrap maintenance only: `AGENTS.md`, `BOOTSTRAP.md`, `PROJECT_STATE.md`, `docs/`, `scripts/agent-index.mjs`, `.agent/index.md`
 
 ## Known Issues / Do Not Touch
 
@@ -47,8 +49,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Contact rebuilt with direct phone/email/directions actions, venue/location details, social links and responsive accessible styling. `npm run build` (19 pages), contact-file ESLint/Prettier, and production Chromium QA at 320/390/480/768/992/1280/1440/1680px passed, including keyboard, normal-motion, reduced-motion and no-JS checks. Evidence: `qa/output/contact/` screenshots and `qa-results.json`.
-Global `npm run check` reports only 39 existing `PoolTableSection.astro` diagnostics and `npm run lint` only its 5 existing errors; smoke/layout gates fail on non-contact routes. No deploy. Budget mode: sub-agents write code only; Alex runs dev servers, Safari testing, and all git commands.
+Alex's uploads now ship as a 0.25 s cue MP3 with 2 ms/25 ms fades, a 0.084 s 16-bit clack WAV to avoid MP3 delay/pre-echo, and a 0.965 s pocket MP3 with a 5 ms lead and 20 ms fade-out. Total audio is about 24 KB; trigger logic is unchanged, originals remain outside the public root, and decode checks pass.
+Current clip provenance/licensing is pending @researcher review. FFmpeg measured cue head/tail RMS at -12.91/-42.30 dBFS and pocket at -74.14/-40.98 dBFS; no listening, browser decodeAudioData, build, lint or browser QA was run.
 
 ---
 

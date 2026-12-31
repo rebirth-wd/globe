@@ -1,6 +1,6 @@
 # Codebase Index
 
-Generated 2026-12-30 by `npm run index`. Do not hand-edit.
+Generated 2026-12-31 by `npm run index`. Do not hand-edit.
 
 - src/components/graphics/icons/Arrow.astro
 - src/components/graphics/icons/Chevron.astro
@@ -18,6 +18,7 @@ Generated 2026-12-30 by `npm run index`. Do not hand-edit.
 - src/components/layout/LogoMark.astro  Props: { size: 'header' | 'footer'; title?: string; class?: string; }
 - src/components/layout/MenuNav.astro
 - src/components/layout/MobileMenu.astro  Props: { pathname: string; }
+- src/components/layout/ScrollWheelNav.astro
 - src/components/layout/Section.astro
 - src/components/PoolTableSection.astro
 - src/components/sections/about/AboutBanner.astro
@@ -76,6 +77,7 @@ Generated 2026-12-30 by `npm run index`. Do not hand-edit.
 - src/lib/motion.ts
 - src/lib/parallax.ts
 - src/lib/paths.ts
+- src/lib/poolAudio.ts
 - src/lib/tabs.ts
 - src/lib/tokens.ts
 - src/lib/twinkle.ts

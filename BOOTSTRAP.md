@@ -1,0 +1,60 @@
+# Globe — Living Project Memory
+
+Project root: `/home/node/projects/globe`
+Last updated: 2026-12-31 (pool audio)
+
+## Current objective
+
+Maintain The 'New' Globe Hotel marketing site for music, events, social recaps, and
+venue information. Four-role memory and the Lead hook are installed and live injection
+is verified. Use Alex's active task rather than inventing product work.
+
+## Completed work
+
+- `PROJECT_STATE.md` records the Astro static site, routes, metadata, Cloudflare
+  configuration, and QA scripts; this setup did not retest that baseline.
+- Added four-role rules to `AGENTS.md`, enabled `globe-bootstrap`, and registered
+  Hermes Project `globe` (`p_3f2be1e2`) at the shared root.
+- Context7 OAuth and live docs checks passed for Lead (`/vercel/next.js`) and a
+  delegated agent (`/withastro/docs`); shared usage rules are in `AGENTS.md`.
+- Contact page rebuilt with direct contact/directions actions, venue details and
+  social links; production build and 320–1680px browser QA passed.
+
+## In progress
+
+- Pool audio: Alex's new recordings are trimmed/encoded and ready for listening, provenance and browser verification (including iOS Safari gesture unlock and mute persistence).
+- Alex: review the rebuilt `/contact/` page on mobile and desktop.
+- Alex: test the home mobile header in Safari dev tools (menu/contact hidden, logo
+  centred at ~70% width).
+- Alex: visually verify Join Us bottom rail and auto-scroll-to-bottom (desktop/mobile).
+
+## Prioritized yet-to-do / backlog
+
+1. Complete the visual checks above and record real browser results.
+2. Confirm the next site priority with Alex; the existing queue is otherwise empty.
+3. Only when tasked: clarify `/about/` redirect intent, replace gallery `cover.png`
+   placeholders, and resolve missing referenced content/design docs.
+
+## Decisions / constraints
+
+- Stack: Astro 7, TypeScript, Tailwind CSS 4, npm/Node 22, static Cloudflare output.
+  No SSR, package-manager switch, dependency, or `tailwind.config.js` without approval.
+- Keep existing `PROJECT_STATE.md`, `docs/`, and generated `.agent/index.md` workflows;
+  never hand-edit the source index.
+- All roles share `/home/node/projects/globe`; pass this absolute path to subagents.
+  Update memory after meaningful work and before handoff/session end. Keep entries
+  evidence-based and serialize same-file edits.
+- The default-profile plugin injects this file and logs readability at session start.
+  It performs local reads only and fails harmlessly if memory is absent/unreadable.
+- Use Hermes CLI, not manual `config.yaml` edits. Never restart the gateway or another
+  running service without explicit approval.
+- Do not invent opening hours. Avoid unrelated Header, MobileMenu, PoolTableSection, or
+  motion refactors. Follow all hazards in `PROJECT_STATE.md`.
+
+## Session log
+
+- **2026-12-27 — Bootstrap/Context7/pool spacing:** Four-role plugin, project registration and live injection verified; Context7 OAuth and Lead/delegated docs queries passed. Responsive mobile ball sizing keeps the 2×2 start separated (focused 320–1440px check and build passed; 39 existing component diagnostics).
+
+- **2026-12-30 — Contact page:** Rebuilt the route and regenerated `.agent/index.md`. `npm run build` (19 pages), targeted ESLint/Prettier and production Chromium QA at 320–1680px passed, including keyboard, motion and no-JS checks. Evidence: `qa/output/contact/`. Global check/lint retain only PoolTableSection diagnostics; smoke/layout fail on non-contact routes.
+
+- **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.

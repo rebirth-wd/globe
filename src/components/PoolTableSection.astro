@@ -63,8 +63,15 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       height={scaled(blackBall.height)}
     />
   </div>
-  <div class="pool-pocket pool-pocket--left" data-pocket="left" aria-hidden="true"></div>
-  <div class="pool-pocket pool-pocket--right" data-pocket="right" aria-hidden="true"></div>
+  <svg
+    class="pool-pockets"
+    data-pool-pockets
+    aria-hidden="true"
+    preserveAspectRatio="none"
+  >
+    <path data-pocket="left"></path>
+    <path data-pocket="right"></path>
+  </svg>
   <img
     src={cue.src}
     alt=""
@@ -123,22 +130,27 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     outline-offset: 3px;
   }
 
-  .pool-pocket {
+  .pool-pockets {
     position: absolute;
     top: 0;
+    left: 0;
     z-index: 2;
-    background: #000;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     pointer-events: none;
   }
 
-  .pool-pocket--left {
-    left: 0;
-    border-radius: 0 9999px 9999px 0;
+  .pool-pockets path {
+    fill: #000;
   }
 
-  .pool-pocket--right {
-    right: 0;
-    border-radius: 9999px 0 0 9999px;
+  /* Keep the 2x2 starting grid inside the shorter mobile playing area. */
+  @media (max-width: 569px) {
+    .pool-ball-img {
+      width: 20vw;
+      height: auto;
+    }
   }
 
   .pool-cue {
@@ -173,20 +185,29 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   let BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
 
   const POCKET_RADIUS_SCALE = 1.5;
-  const leftPocket = table.querySelector<HTMLDivElement>('[data-pocket="left"]')!;
-  const rightPocket = table.querySelector<HTMLDivElement>('[data-pocket="right"]')!;
+  const pocketSvg = table.querySelector<SVGSVGElement>('[data-pool-pockets]')!;
+  const leftPocket = table.querySelector<SVGPathElement>('[data-pocket="left"]')!;
+  const rightPocket = table.querySelector<SVGPathElement>('[data-pocket="right"]')!;
   let pocketRadius = 0;
   let pocketCenterY = 0;
 
   function syncPockets() {
-    pocketRadius = r * POCKET_RADIUS_SCALE;
-    pocketCenterY = (TOP_RAIL + H - BOTTOM_RAIL) / 2;
+    const playHeight = Math.max(0, H - TOP_RAIL - BOTTOM_RAIL);
+    pocketRadius = Math.min(r * POCKET_RADIUS_SCALE, W / 4, playHeight / 2);
+    pocketCenterY = TOP_RAIL + playHeight / 2;
 
-    for (const pocket of [leftPocket, rightPocket]) {
-      pocket.style.width = pocketRadius + 'px';
-      pocket.style.height = pocketRadius * 2 + 'px';
-      pocket.style.top = pocketCenterY - pocketRadius + 'px';
-    }
+    const top = pocketCenterY - pocketRadius;
+    const bottom = pocketCenterY + pocketRadius;
+
+    pocketSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    leftPocket.setAttribute(
+      'd',
+      `M 0 ${top} A ${pocketRadius} ${pocketRadius} 0 0 1 0 ${bottom} Z`,
+    );
+    rightPocket.setAttribute(
+      'd',
+      `M ${W} ${top} A ${pocketRadius} ${pocketRadius} 0 0 0 ${W} ${bottom} Z`,
+    );
   }
 
   // Match pool-table height to JoinUs section
@@ -238,19 +259,84 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   }));
 
   const whiteBall = state[2]; // White ball is index 2
+  let whiteRespawnPending = false;
 
-  function isInPocket(b: BallState): boolean {
-    const dy = b.y - pocketCenterY;
+  function isPointInPocket(x: number, y: number): boolean {
+    const dy = y - pocketCenterY;
     const radiusSquared = pocketRadius * pocketRadius;
-    const inLeft =
-      b.x >= 0 && b.x <= pocketRadius && b.x * b.x + dy * dy <= radiusSquared;
-    const distanceFromRight = W - b.x;
+    const inLeft = x >= 0 && x <= pocketRadius && x * x + dy * dy <= radiusSquared;
+    const distanceFromRight = W - x;
     const inRight =
-      b.x <= W &&
+      x <= W &&
       distanceFromRight <= pocketRadius &&
       distanceFromRight * distanceFromRight + dy * dy <= radiusSquared;
 
     return inLeft || inRight;
+  }
+
+  function isInPocket(b: BallState): boolean {
+    return isPointInPocket(b.x, b.y);
+  }
+
+  function findWhiteRespawnPosition(): { x: number; y: number } | null {
+    const minX = r;
+    const maxX = W - r;
+    const minY = TOP_RAIL + r;
+    const maxY = H - BOTTOM_RAIL - r;
+    if (minX > maxX || minY > maxY) return null;
+
+    const centerX = (minX + maxX) / 2;
+    const centerY = (minY + maxY) / 2;
+    const clearance = r * 2 + 1;
+    const otherBalls = state.filter((b) => b.active && b !== whiteBall);
+
+    const isFree = (x: number, y: number) =>
+      !isPointInPocket(x, y) &&
+      otherBalls.every((b) => Math.hypot(x - b.x, y - b.y) >= clearance);
+
+    if (isFree(centerX, centerY)) {
+      return { x: centerX, y: centerY };
+    }
+
+    // Search outward in fine rings so the first free spot is as close to the
+    // centre as the sampled geometry allows.
+    const step = Math.max(2, r / 4);
+    const maxRadius = Math.hypot(maxX - minX, maxY - minY);
+
+    for (let radius = step; radius <= maxRadius; radius += step) {
+      const segments = Math.max(12, Math.ceil((Math.PI * 2 * radius) / step));
+
+      for (let i = 0; i < segments; i++) {
+        const angle = (i / segments) * Math.PI * 2;
+        const x = centerX + Math.cos(angle) * radius;
+        const y = centerY + Math.sin(angle) * radius;
+
+        if (x < minX || x > maxX || y < minY || y > maxY) continue;
+        if (isFree(x, y)) return { x, y };
+      }
+    }
+
+    return null;
+  }
+
+  function respawnWhiteBall(): boolean {
+    const position = findWhiteRespawnPosition();
+    if (!position) return false;
+
+    whiteBall.x = position.x;
+    whiteBall.y = position.y;
+    whiteBall.vx = 0;
+    whiteBall.vy = 0;
+    whiteBall.hit = true;
+    whiteBall.active = true;
+    whiteBall.el.style.visibility = 'visible';
+    whiteBall.setX(whiteBall.x - r);
+    whiteBall.setY(whiteBall.y - r);
+    cue.style.visibility = 'visible';
+    isStriking = false;
+    strikeComplete = false;
+    cueFrozen = false;
+    return true;
   }
 
   function pocketBall(b: BallState) {
@@ -263,6 +349,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
     if (b === whiteBall) {
       cue.style.visibility = 'hidden';
+      whiteRespawnPending = !respawnWhiteBall();
     }
   }
 
@@ -633,6 +720,12 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       if (b.active && isInPocket(b)) {
         pocketBall(b);
       }
+    }
+
+    // If the table was too crowded when the white ball was pocketed, retry
+    // once the other balls have moved enough to free a valid position.
+    if (whiteRespawnPending && respawnWhiteBall()) {
+      whiteRespawnPending = false;
     }
 
     // Sync DOM

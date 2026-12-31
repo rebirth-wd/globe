@@ -19,13 +19,12 @@ const menuId = 'scroll-wheel-menu';
   class="scroll-wheel"
   data-scroll-wheel
   data-frames={JSON.stringify(frameSources)}
-  data-current-index={initialIndex}
   data-open="false"
 >
   <button
     type="button"
     class="scroll-wheel__trigger"
-    aria-label="Open navigation wheel"
+    aria-label="Open navigation menu"
     aria-expanded="false"
     aria-controls={menuId}
     data-scroll-wheel-trigger
@@ -69,6 +68,8 @@ const menuId = 'scroll-wheel-menu';
 <script>
   const STEP = 12;
   const LAST_FRAME = 3;
+  const MOBILE_QUERY = '(max-width: 767px)';
+  const SNAP_DURATION = 260;
 
   const clamp = (value: number, min: number, max: number): number =>
     Math.min(max, Math.max(min, value));
@@ -84,7 +85,6 @@ const menuId = 'scroll-wheel-menu';
     if (!trigger || !image || !menu || links.length === 0) return;
 
     const frames = JSON.parse(root.dataset.frames ?? '[]') as string[];
-    const currentIndex = Number(root.dataset.currentIndex ?? 0);
 
     // Preload every frame so the first ratchet never waits on the network.
     frames.forEach((src) => {
@@ -92,145 +92,437 @@ const menuId = 'scroll-wheel-menu';
       preload.src = src;
     });
 
-    let frame = 0;
-    let selectedIndex = currentIndex;
-    let activeTouch: number | null = null;
-    let lastY = 0;
-    let movement = 0;
-    let lastTouchEnd = 0;
+    // Placeholders let the mobile interaction move the wheel into the hero and the menu to the
+    // document root, then put both back exactly where they were when the viewport grows.
+    const rootPlaceholder = document.createComment('scroll-wheel-root');
+    const menuPlaceholder = document.createComment('scroll-wheel-menu');
+    root.before(rootPlaceholder);
+    menu.before(menuPlaceholder);
 
-    const render = (): void => {
-      const nextFrame = frames[frame];
-      if (nextFrame && image.getAttribute('src') !== nextFrame) image.src = nextFrame;
+    const mobile = window.matchMedia(MOBILE_QUERY);
+    let stop: (() => void) | undefined;
+    let resizeFrame = 0;
+    let lastWidth = window.innerWidth;
 
-      links.forEach((link, index) => {
-        link.classList.toggle('is-active', index === selectedIndex);
-      });
-    };
+    const setup = (): (() => void) => {
+      const header = root.closest<HTMLElement>('header');
+      const main = document.querySelector<HTMLElement>('main');
+      const hero = main?.firstElementChild;
+      if (!header || !(hero instanceof HTMLElement)) return () => {};
 
-    const setOpen = (open: boolean): void => {
-      root.dataset.open = String(open);
-      trigger.setAttribute('aria-expanded', String(open));
-      menu.setAttribute('aria-hidden', String(!open));
-    };
+      const controller = new AbortController();
+      const { signal } = controller;
 
-    const begin = (y: number, touchId: number): void => {
-      activeTouch = touchId;
-      lastY = y;
-      movement = 0;
-      selectedIndex = currentIndex;
-      render();
-      setOpen(true);
-    };
+      const rootInline = {
+        top: root.style.top,
+        bottom: root.style.bottom,
+        transform: root.style.transform,
+      };
+      const menuInline = {
+        top: menu.style.top,
+        left: menu.style.left,
+        right: menu.style.right,
+        zIndex: menu.style.zIndex,
+        height: menu.style.height,
+      };
+      const heroInline = {
+        position: hero.style.position,
+        overflow: hero.style.overflow,
+        zIndex: hero.style.zIndex,
+        transform: hero.style.transform,
+        transition: hero.style.transition,
+        willChange: hero.style.willChange,
+      };
 
-    const notch = (direction: -1 | 1): void => {
-      // Up advances the artwork; down rewinds it. The menu follows the finger.
-      frame = direction === -1 ? (frame + 1) % frames.length : (frame + LAST_FRAME) % frames.length;
-      selectedIndex = clamp(selectedIndex + direction, 0, links.length - 1);
-      render();
-    };
+      const headerFixed = getComputedStyle(header).position === 'fixed';
+      const heroTop = hero.getBoundingClientRect().top + window.scrollY;
+      const headerHeight = header.offsetHeight;
+      // Keep the wheel exactly where the header puts it now, but relative to the hero so it
+      // travels with the hero when dragged.
+      const anchorOffset = headerFixed
+        ? Math.max(0, headerHeight - heroTop)
+        : Math.max(0, header.getBoundingClientRect().bottom + window.scrollY - heroTop);
+      let menuTop = headerFixed ? Math.max(heroTop, headerHeight) : heroTop;
 
-    const finish = (): void => {
-      activeTouch = null;
-      movement = 0;
-      setOpen(false);
-    };
+      if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+      if (getComputedStyle(hero).overflow !== 'visible') hero.style.overflow = 'visible';
+      hero.style.zIndex = '30';
+      hero.style.willChange = 'transform';
 
-    trigger.addEventListener(
-      'touchstart',
-      (event) => {
-        if (activeTouch !== null || event.changedTouches.length === 0) return;
-        event.preventDefault();
-        const touch = event.changedTouches[0];
-        if (!touch) return;
-        begin(touch.clientY, touch.identifier);
-      },
-      { passive: false },
-    );
+      root.style.top = `${anchorOffset}px`;
+      root.style.bottom = 'auto';
+      root.style.transform = 'translate(-50%, -50%)';
+      hero.appendChild(root);
 
-    document.addEventListener(
-      'touchmove',
-      (event) => {
-        if (activeTouch === null) return;
-        const touch = [...event.touches].find(({ identifier }) => identifier === activeTouch);
-        if (!touch) return;
+      // The menu sits in the space the hero vacates, so it must live outside the transformed hero.
+      menu.dataset.detached = 'true';
+      menu.dataset.open = 'false';
+      menu.setAttribute('aria-hidden', 'true');
+      menu.style.top = `${menuTop - window.scrollY}px`;
+      menu.style.left = '0';
+      menu.style.right = '0';
+      menu.style.zIndex = '20';
+      document.body.appendChild(menu);
 
-        event.preventDefault();
-        movement += touch.clientY - lastY;
-        lastY = touch.clientY;
+      let frame = 0;
+      let open = false;
+      let reveal = 0;
+      let closing = false;
+      let activeTouch: number | null = null;
+      let startY = 0;
+      let lastY = 0;
+      let startReveal = 0;
+      let frameTravel = 0;
+      let dragged = false;
+      let startTime = 0;
+      let lastMoveTime = 0;
+      let velocity = 0;
+      let lastTouchEnd = 0;
+      let closeTimer = 0;
+      let previousOverflow = '';
+      let maxReveal = 1;
+      let snapThreshold = 1;
 
-        while (Math.abs(movement) >= STEP) {
-          const direction: -1 | 1 = movement < 0 ? -1 : 1;
-          notch(direction);
-          movement -= direction * STEP;
+      // The menu is a fixed layer the height of the visible page below the hero's top. Pulling the
+      // hero down by that amount leaves the wheel sitting on the bottom edge as a drag handle.
+      const measureMenu = (): void => {
+        // While the hero is transformed, its rect includes the drag; use the resting top measured
+        // at setup instead of trying to subtract an in-flight animation.
+        const layoutHeroTop =
+          reveal === 0 ? hero.getBoundingClientRect().top + window.scrollY : heroTop;
+        menuTop = headerFixed ? Math.max(layoutHeroTop, headerHeight) : layoutHeroTop;
+        const top = menuTop - window.scrollY;
+        const height = Math.max(240, window.innerHeight - top);
+        menu.style.top = `${top}px`;
+        menu.style.height = `${height}px`;
+        maxReveal = Math.max(1, height);
+        snapThreshold = Math.min(120, maxReveal * 0.35);
+      };
+
+      measureMenu();
+
+      const setMenuVisible = (visible: boolean): void => {
+        menu.dataset.open = String(visible);
+        menu.setAttribute('aria-hidden', String(!visible));
+      };
+
+      const lockScroll = (): void => {
+        previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+      };
+
+      const unlockScroll = (): void => {
+        document.documentElement.style.overflow = previousOverflow;
+      };
+
+      const renderFrame = (): void => {
+        const nextFrame = frames[frame];
+        if (nextFrame && image.getAttribute('src') !== nextFrame) image.src = nextFrame;
+      };
+
+      const notch = (direction: -1 | 1): void => {
+        // Down rewinds the artwork; up advances it, matching the direction of the drag.
+        frame =
+          direction === -1 ? (frame + 1) % frames.length : (frame + LAST_FRAME) % frames.length;
+        renderFrame();
+      };
+
+      const applyReveal = (value: number): void => {
+        reveal = clamp(value, 0, maxReveal);
+        hero.style.transform = reveal > 0 ? `translate3d(0, ${reveal}px, 0)` : '';
+        if (reveal > 0) setMenuVisible(true);
+        else if (!open && !closing) setMenuVisible(false);
+      };
+
+      const setOpen = (next: boolean, focusMenu = false): void => {
+        const wasOpen = open;
+        open = next;
+        root.dataset.open = String(next);
+        trigger.setAttribute('aria-expanded', String(next));
+        trigger.setAttribute('aria-label', next ? 'Close navigation menu' : 'Open navigation menu');
+
+        if (next) {
+          if (!wasOpen) lockScroll();
+          setMenuVisible(true);
+          if (focusMenu) links[0]?.focus({ preventScroll: true });
+          return;
         }
-      },
-      { passive: false },
-    );
 
-    document.addEventListener(
-      'touchend',
-      (event) => {
-        if (activeTouch === null) return;
-        const touch = [...event.changedTouches].find(
-          ({ identifier }) => identifier === activeTouch,
-        );
-        if (!touch) return;
+        if (wasOpen) unlockScroll();
+        if (
+          menu.contains(document.activeElement) &&
+          document.activeElement instanceof HTMLElement
+        ) {
+          trigger.focus({ preventScroll: true });
+        }
+        if (reveal <= 0) setMenuVisible(false);
+      };
 
-        event.preventDefault();
-        lastTouchEnd = Date.now();
-        const destination = links[selectedIndex]?.getAttribute('href');
-        finish();
-        if (destination) window.location.href = destination;
-      },
-      { passive: false },
-    );
+      const snap = (next: boolean, focusMenu = false): void => {
+        window.clearTimeout(closeTimer);
+        if (next && !open) measureMenu();
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduce ? 0 : SNAP_DURATION;
 
-    document.addEventListener('touchcancel', (event) => {
-      if (activeTouch === null) return;
-      const touch = [...event.changedTouches].find(({ identifier }) => identifier === activeTouch);
-      if (!touch) return;
-      finish();
-    });
+        closing = !next;
+        hero.style.transition = duration
+          ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
+          : 'none';
+        setOpen(next, focusMenu);
+        applyReveal(next ? maxReveal : 0);
 
-    // Keyboard and assistive-technology fallback; touch interaction never uses a click.
-    trigger.addEventListener('click', () => {
-      if (Date.now() - lastTouchEnd < 500) return;
-      if (root.dataset.open === 'true') {
-        setOpen(false);
-      } else {
-        selectedIndex = currentIndex;
-        render();
-        setOpen(true);
+        if (duration === 0) {
+          closing = false;
+          hero.style.transition = '';
+          if (!next) setMenuVisible(false);
+          return;
+        }
+
+        closeTimer = window.setTimeout(() => {
+          closing = false;
+          hero.style.transition = '';
+          if (!open) setMenuVisible(false);
+        }, duration + 30);
+      };
+
+      trigger.addEventListener(
+        'touchstart',
+        (event) => {
+          if (activeTouch !== null || event.changedTouches.length === 0) return;
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+
+          event.preventDefault();
+          window.clearTimeout(closeTimer);
+          closing = false;
+          activeTouch = touch.identifier;
+          startY = touch.clientY;
+          lastY = touch.clientY;
+          startReveal = reveal;
+          if (!open) measureMenu();
+          frameTravel = 0;
+          dragged = false;
+          velocity = 0;
+          startTime = performance.now();
+          lastMoveTime = startTime;
+          hero.style.transition = 'none';
+        },
+        { passive: false, signal },
+      );
+
+      document.addEventListener(
+        'touchmove',
+        (event) => {
+          if (activeTouch === null) return;
+          const touch = [...event.touches].find(({ identifier }) => identifier === activeTouch);
+          if (!touch) return;
+
+          event.preventDefault();
+          const now = performance.now();
+          const delta = touch.clientY - lastY;
+          const elapsed = now - lastMoveTime;
+          if (elapsed > 0) velocity = delta / elapsed;
+          lastMoveTime = now;
+          lastY = touch.clientY;
+
+          if (Math.abs(touch.clientY - startY) > 6) dragged = true;
+
+          const next = clamp(startReveal + touch.clientY - startY, 0, maxReveal);
+          if (next !== reveal) {
+            frameTravel += delta;
+            while (Math.abs(frameTravel) >= STEP) {
+              const direction: -1 | 1 = frameTravel < 0 ? -1 : 1;
+              notch(direction);
+              frameTravel -= direction * STEP;
+            }
+          }
+          applyReveal(next);
+        },
+        { passive: false, signal },
+      );
+
+      document.addEventListener(
+        'touchend',
+        (event) => {
+          if (activeTouch === null) return;
+          const touch = [...event.changedTouches].find(
+            ({ identifier }) => identifier === activeTouch,
+          );
+          if (!touch) return;
+
+          event.preventDefault();
+          activeTouch = null;
+          lastTouchEnd = Date.now();
+
+          if (!dragged) {
+            // A quick tap toggles the menu; a stationary press-and-hold does nothing, matching
+            // the removal of the old hover menu.
+            if (performance.now() - startTime < 400) snap(!open);
+            return;
+          }
+
+          const fastDown = velocity > 0.45;
+          const fastUp = velocity < -0.45;
+          const shouldOpen = fastDown
+            ? reveal > 8
+            : fastUp
+              ? startReveal > 0 && reveal < maxReveal - 8
+              : reveal >= snapThreshold;
+          snap(shouldOpen);
+        },
+        { passive: false, signal },
+      );
+
+      document.addEventListener(
+        'touchcancel',
+        (event) => {
+          if (activeTouch === null) return;
+          const touch = [...event.changedTouches].find(
+            ({ identifier }) => identifier === activeTouch,
+          );
+          if (!touch) return;
+
+          activeTouch = null;
+          dragged = false;
+          snap(open);
+        },
+        { signal },
+      );
+
+      // A tap still toggles the menu for keyboard and assistive-technology users; a drag never
+      // falls through to this because touchend records it.
+      trigger.addEventListener(
+        'click',
+        (event) => {
+          if (Date.now() - lastTouchEnd < 500) return;
+          snap(!open, event.detail === 0);
+        },
+        { signal },
+      );
+
+      trigger.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && open) {
+            event.preventDefault();
+            snap(false);
+            trigger.focus({ preventScroll: true });
+            return;
+          }
+          if (event.key === 'ArrowDown') {
+            event.preventDefault();
+            snap(true, true);
+            return;
+          }
+          if (event.key === 'ArrowUp' && open) {
+            event.preventDefault();
+            snap(false);
+            trigger.focus({ preventScroll: true });
+            return;
+          }
+          if (event.key === 'Tab' && open) {
+            event.preventDefault();
+            const target = event.shiftKey ? links[links.length - 1] : links[0];
+            target?.focus({ preventScroll: true });
+          }
+        },
+        { signal },
+      );
+
+      menu.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            snap(false);
+            trigger.focus({ preventScroll: true });
+            return;
+          }
+          if (event.key !== 'Tab') return;
+
+          const first = links[0];
+          const last = links[links.length - 1];
+          if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            trigger.focus({ preventScroll: true });
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            trigger.focus({ preventScroll: true });
+          }
+        },
+        { signal },
+      );
+
+      menu.addEventListener(
+        'click',
+        (event) => {
+          if (event.target instanceof Element && event.target.closest('a') && open) snap(false);
+        },
+        { signal },
+      );
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (!open || !(event.target instanceof Node)) return;
+          if (!root.contains(event.target) && !menu.contains(event.target)) snap(false);
+        },
+        { signal },
+      );
+
+      return () => {
+        controller.abort();
+        window.clearTimeout(closeTimer);
+        if (open) unlockScroll();
+
+        hero.style.position = heroInline.position;
+        hero.style.overflow = heroInline.overflow;
+        hero.style.zIndex = heroInline.zIndex;
+        hero.style.transform = heroInline.transform;
+        hero.style.transition = heroInline.transition;
+        hero.style.willChange = heroInline.willChange;
+
+        root.style.top = rootInline.top;
+        root.style.bottom = rootInline.bottom;
+        root.style.transform = rootInline.transform;
+        root.dataset.open = 'false';
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.setAttribute('aria-label', 'Open navigation menu');
+        rootPlaceholder.parentNode?.insertBefore(root, rootPlaceholder);
+
+        menu.dataset.open = 'false';
+        menu.setAttribute('aria-hidden', 'true');
+        delete menu.dataset.detached;
+        menu.style.top = menuInline.top;
+        menu.style.left = menuInline.left;
+        menu.style.right = menuInline.right;
+        menu.style.zIndex = menuInline.zIndex;
+        menu.style.height = menuInline.height;
+        menuPlaceholder.parentNode?.insertBefore(menu, menuPlaceholder);
+      };
+    };
+
+    const sync = (): void => {
+      if (mobile.matches) {
+        if (!stop) stop = setup();
+      } else if (stop) {
+        stop();
+        stop = undefined;
       }
-    });
+    };
 
-    trigger.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        return;
-      }
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-      event.preventDefault();
-      selectedIndex = currentIndex;
-      setOpen(true);
-      notch(event.key === 'ArrowDown' ? 1 : -1);
-    });
+    sync();
+    mobile.addEventListener('change', sync);
 
-    menu.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        trigger.focus();
-      }
-    });
-
-    document.addEventListener('click', (event) => {
-      if (root.dataset.open === 'true' && !root.contains(event.target as Node)) setOpen(false);
-    });
-
-    const mobile = window.matchMedia('(max-width: 767px)');
-    mobile.addEventListener('change', (event) => {
-      if (!event.matches) finish();
+    window.addEventListener('resize', () => {
+      if (!mobile.matches || window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => {
+        if (!stop) return;
+        stop();
+        stop = setup();
+      });
     });
   }
 
@@ -289,6 +581,8 @@ const menuId = 'scroll-wheel-menu';
     -webkit-user-drag: none;
   }
 
+  /* Fallback dropdown for the no-JS/no-hero case. The mobile interaction detaches this element
+     and turns it into the layer revealed beneath the hero. */
   .scroll-wheel__menu {
     position: absolute;
     top: calc(100% + 12px);
@@ -319,6 +613,33 @@ const menuId = 'scroll-wheel-menu';
     pointer-events: auto;
   }
 
+  .scroll-wheel__menu[data-detached='true'] {
+    position: fixed;
+    inset-inline: 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 24px var(--site-gutter);
+    overflow-y: auto;
+    transform: none;
+    border: 0;
+    border-bottom: 1px solid rgb(255 255 255 / 25%);
+    background: var(--color-ink-black);
+    box-shadow: 0 12px 24px rgb(0 0 0 / 25%);
+    color: var(--color-blush-cardstock);
+    opacity: 1;
+    visibility: hidden;
+    pointer-events: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    transition: none;
+  }
+
+  .scroll-wheel__menu[data-detached='true'][data-open='true'] {
+    visibility: visible;
+    pointer-events: auto;
+  }
+
   .scroll-wheel__list {
     display: flex;
     flex-direction: column;
@@ -326,6 +647,11 @@ const menuId = 'scroll-wheel-menu';
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .scroll-wheel__menu[data-detached='true'] .scroll-wheel__list {
+    width: min(100%, 24rem);
+    margin-inline: auto;
   }
 
   .scroll-wheel__link {

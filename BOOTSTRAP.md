@@ -59,4 +59,4 @@ is verified. Use Alex's active task rather than inventing product work.
 
 - **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.
 
-- **2026-12-31 — Mobile nav:** 2.625rem labels, 105px brush, full-width logo; 156px header and wheel clearance retained. No checks run.
+- **2026-12-31 — Mobile nav:** Plain black menu; item art, 2.625rem labels, 105px brush, full-width logo and wheel clearance. No checks run.

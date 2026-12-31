@@ -4,7 +4,6 @@ import scroll2 from '@assets/images/scroll-wheel/scroll-2.png';
 import scroll3 from '@assets/images/scroll-wheel/scroll-3.png';
 import scroll4 from '@assets/images/scroll-wheel/scroll-4.png';
 import mobileMenuItemBg from '@assets/images/backgrounds/mob-menu-bg.png';
-import mobileMenuBg from '@assets/images/backgrounds/nav-mob.png';
 import redBrush from '@assets/images/buttons/red-brush.png';
 import { scrollWheelNavigation } from '@data/navigation';
 
@@ -50,7 +49,6 @@ const menuId = 'scroll-wheel-menu';
     aria-label="Mobile navigation"
     aria-hidden="true"
     data-scroll-wheel-menu
-    style={`--scroll-wheel-menu-bg: url(${mobileMenuBg.src})`}
   >
     <ul class="scroll-wheel__list" style={`--scroll-wheel-item-bg: url(${mobileMenuItemBg.src})`}>
       {scrollWheelNavigation.map((link, index) => (
@@ -969,13 +967,6 @@ const menuId = 'scroll-wheel-menu';
       width: 105px;
     }
 
-    .scroll-wheel__menu,
-    .scroll-wheel__menu[data-detached='true'] {
-      background-image: var(--scroll-wheel-menu-bg);
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: cover;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -363,11 +363,7 @@ const menuId = 'scroll-wheel-menu';
 
           const fastDown = velocity > 0.45;
           const fastUp = velocity < -0.45;
-          const shouldOpen = fastDown
-            ? reveal > 8
-            : fastUp
-              ? startReveal > 0 && reveal < maxReveal - 8
-              : reveal >= snapThreshold;
+          const shouldOpen = fastDown ? reveal > 8 : fastUp ? false : reveal >= snapThreshold;
           snap(shouldOpen);
         },
         { passive: false, signal },

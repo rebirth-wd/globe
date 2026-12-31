@@ -60,12 +60,11 @@ const tabs: TabItem[] = [
 <style>
   @reference '@styles/global.css';
 
-  /* No hero on this page, so the fixed header's height is added to the top padding. */
   .event-listings {
-    padding: calc(var(--header-height) + var(--spacing-40)) var(--site-gutter) var(--spacing-80);
+    padding: var(--spacing-40) var(--site-gutter) var(--spacing-80);
 
     @variant md {
-      padding-top: calc(var(--header-height) + var(--spacing-80));
+      padding-top: var(--spacing-80);
       padding-bottom: var(--spacing-120);
     }
   }

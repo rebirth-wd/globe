@@ -5,6 +5,7 @@ import logo from '@assets/images/logos/logo.png';
 import contactButton from '@assets/images/buttons/contact.png';
 import redBrush from '@assets/images/buttons/red-brush.png';
 import ScrollWheelNav from '@components/layout/ScrollWheelNav.astro';
+import MobileMenu from '@components/layout/MobileMenu.astro';
 
 const currentPath = Astro.url.pathname;
 const navItems = [
@@ -15,7 +16,12 @@ const navItems = [
 ];
 ---
 
-<header class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef] max-md:justify-center">
+<header
+  class="menu-bar relative z-10 flex min-h-[104px] items-center justify-between gap-[clamp(1rem,3vw,2.5rem)] overflow-visible bg-[#1d1c1b] px-[clamp(1.25rem,6vw,6rem)] py-4 text-[#f8f5ef] max-md:justify-center"
+  data-section="header"
+  data-site-header
+  data-menu-open="false"
+>
   <img
     class="absolute inset-0 -z-10 h-full w-full object-cover"
     src={navBg.src}
@@ -80,5 +86,6 @@ const navItems = [
       draggable="false"
     />
   </a>
+  <MobileMenu pathname={currentPath} />
   <ScrollWheelNav />
 </header>

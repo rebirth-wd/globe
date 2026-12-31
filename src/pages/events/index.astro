@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Footer from '@components/layout/Footer.astro';
-import Header from '@components/layout/Header.astro';
+import MenuNav from '@components/layout/MenuNav.astro';
 import EventFaq from '@components/sections/events/EventFaq.astro';
 import EventFollow from '@components/sections/events/EventFollow.astro';
 import EventListings from '@components/sections/events/EventListings.astro';
 ---
 
 <BaseLayout page="events">
-  <Header />
+  <MenuNav />
   <main id="main">
     <EventListings />
     <EventFaq />

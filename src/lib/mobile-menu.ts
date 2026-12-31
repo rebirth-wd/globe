@@ -17,6 +17,14 @@ export function initMobileMenu(signal: AbortSignal): void {
   const root = document.documentElement;
   let open = false;
 
+  // The home nav is taller than the fixed subpage header was, so keep the panel content clear of
+  // whichever header is actually rendering.
+  const syncOffset = (): void => {
+    panel.style.paddingBlockStart = `${header.offsetHeight}px`;
+  };
+  syncOffset();
+  window.addEventListener('resize', syncOffset, { signal });
+
   // The closed bars sit one bar-height-and-a-bit above and below the centre line.
   const closedOffset = 200;
   gsap.set([topBar, bottomBar], {

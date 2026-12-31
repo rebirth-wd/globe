@@ -121,6 +121,7 @@ const menuId = 'scroll-wheel-menu';
         : undefined;
       if (!header || !hero) return () => {};
 
+      const pageEnter = document.documentElement.dataset.drawerTransition === 'true';
       const controller = new AbortController();
       const { signal } = controller;
 
@@ -327,14 +328,16 @@ const menuId = 'scroll-wheel-menu';
         document.documentElement.style.overflow = 'hidden';
 
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const duration = reduce ? 0 : 320;
+        const duration = reduce ? 0 : 400;
         const fullOpen = Math.max(0, window.innerHeight - (heroTop - window.scrollY));
+        const spin = duration ? window.setInterval(() => notch(1), 70) : 0;
         hero.style.transition = duration
           ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
           : 'none';
         hero.style.transform = `translate3d(0, ${fullOpen}px, 0)`;
 
         window.setTimeout(() => {
+          if (spin) window.clearInterval(spin);
           try {
             window.sessionStorage.setItem(DRAWER_KEY, '1');
           } catch {
@@ -342,6 +345,84 @@ const menuId = 'scroll-wheel-menu';
           }
           window.location.href = href;
         }, duration);
+      };
+
+      const runPageEnterTransition = (): void => {
+        if (!pageEnter) return;
+        navigating = true;
+
+        // The hero is the drawer: it starts below the viewport with the wheel attached to its
+        // top, then slides up with the new page on it. The rest of the page stays hidden until
+        // the hero is back in place.
+        const restore = {
+          position: hero.style.position,
+          inset: hero.style.inset,
+          width: hero.style.width,
+          height: hero.style.height,
+          minHeight: hero.style.minHeight,
+          zIndex: hero.style.zIndex,
+          overflow: hero.style.overflow,
+          visibility: hero.style.visibility,
+          transform: hero.style.transform,
+          transition: hero.style.transition,
+          willChange: hero.style.willChange,
+        };
+        const previousOverflow = document.documentElement.style.overflow;
+        document.documentElement.style.overflow = 'hidden';
+
+        menu.dataset.open = 'false';
+        menu.setAttribute('aria-hidden', 'true');
+        const top = Math.max(0, menuTop - window.scrollY);
+        const height = Math.max(0, window.innerHeight - top);
+        hero.style.position = 'fixed';
+        hero.style.inset = `${top}px 0 auto 0`;
+        hero.style.width = '100%';
+        hero.style.height = `${height}px`;
+        hero.style.minHeight = `${height}px`;
+        hero.style.zIndex = '5';
+        hero.style.overflow = 'visible';
+        hero.style.visibility = 'visible';
+        hero.style.willChange = 'transform';
+        hero.style.transition = 'none';
+        hero.style.transform = 'translate3d(0, 100%, 0)';
+
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = reduce ? 0 : 700;
+        let started = false;
+
+        const start = (): void => {
+          if (started) return;
+          started = true;
+          const spin = duration ? window.setInterval(() => notch(-1), 70) : 0;
+          hero.style.transition = duration
+            ? `transform ${duration}ms cubic-bezier(0.16, 1, 0.3, 1)`
+            : 'none';
+          hero.style.transform = 'translate3d(0, 0, 0)';
+
+          window.setTimeout(() => {
+            if (spin) window.clearInterval(spin);
+            hero.style.position = restore.position;
+            hero.style.inset = restore.inset;
+            hero.style.width = restore.width;
+            hero.style.height = restore.height;
+            hero.style.minHeight = restore.minHeight;
+            hero.style.zIndex = restore.zIndex;
+            hero.style.overflow = restore.overflow;
+            hero.style.visibility = restore.visibility;
+            hero.style.transform = restore.transform;
+            hero.style.transition = restore.transition;
+            hero.style.willChange = restore.willChange;
+            document.documentElement.style.overflow = previousOverflow;
+            document.documentElement.removeAttribute('data-drawer-transition');
+            navigating = false;
+          }, duration + 40);
+        };
+
+        if (document.readyState === 'complete') start();
+        else {
+          window.addEventListener('load', start, { once: true });
+          window.setTimeout(start, 2500);
+        }
       };
 
       trigger.addEventListener(
@@ -581,6 +662,8 @@ const menuId = 'scroll-wheel-menu';
         },
         { signal },
       );
+
+      runPageEnterTransition();
 
       return () => {
         controller.abort();

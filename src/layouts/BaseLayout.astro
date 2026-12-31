@@ -39,6 +39,12 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
       } catch {
         // Storage can be unavailable in private contexts.
       }
+      // Safety net: never leave the page hidden if the transition script cannot run.
+      if (document.documentElement.dataset.drawerTransition === 'true') {
+        window.setTimeout(() => {
+          document.documentElement.removeAttribute('data-drawer-transition');
+        }, 5000);
+      }
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
@@ -70,28 +76,7 @@ const ogImageUrl = new URL(ogImage.src, Astro.site);
     </script>
   </head>
   <body>
-    <div class="drawer-transition" data-drawer-transition-overlay aria-hidden="true"></div>
     <slot />
-    <script>
-      const root = document.documentElement;
-      if (root.dataset.drawerTransition === 'true') {
-        const overlay = document.querySelector<HTMLElement>('[data-drawer-transition-overlay]');
-        let finished = false;
-        const finish = (): void => {
-          if (finished) return;
-          finished = true;
-          root.removeAttribute('data-drawer-transition');
-          root.classList.remove('drawer-transition-close');
-        };
-        const close = (): void => {
-          root.classList.add('drawer-transition-close');
-          overlay?.addEventListener('animationend', finish, { once: true });
-          window.setTimeout(finish, 2000);
-        };
-        if (document.readyState === 'complete') close();
-        else window.addEventListener('load', close, { once: true });
-      }
-    </script>
     <script>
       import { onPage, reveal, revealCharacters } from '@lib/motion';
 

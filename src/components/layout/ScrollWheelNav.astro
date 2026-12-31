@@ -121,6 +121,20 @@ const menuId = 'scroll-wheel-menu';
         : undefined;
       if (!header || !hero) return () => {};
 
+      // The drawer is the whole page, not just the first section: main and the footer travel
+      // together so short heroes (social, post, contact) behave exactly like the home hero.
+      const pageElements = [main, document.querySelector<HTMLElement>('body > footer')].filter(
+        (element): element is HTMLElement => element instanceof HTMLElement,
+      );
+      const pageStyles = pageElements.map((element) => ({
+        element,
+        position: element.style.position,
+        zIndex: element.style.zIndex,
+        transform: element.style.transform,
+        transition: element.style.transition,
+        willChange: element.style.willChange,
+      }));
+
       const pageEnter = document.documentElement.dataset.drawerTransition === 'true';
       const controller = new AbortController();
       const { signal } = controller;
@@ -161,6 +175,12 @@ const menuId = 'scroll-wheel-menu';
       if (getComputedStyle(hero).overflow !== 'visible') hero.style.overflow = 'visible';
       hero.style.zIndex = '30';
       hero.style.willChange = 'transform';
+
+      pageElements.forEach((element) => {
+        if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
+        element.style.zIndex = '30';
+        element.style.willChange = 'transform';
+      });
 
       root.style.top = `${anchorOffset}px`;
       root.style.bottom = 'auto';
@@ -256,9 +276,22 @@ const menuId = 'scroll-wheel-menu';
         renderFrame();
       };
 
+      const setPageTransform = (value: number): void => {
+        const transform = value > 0 ? `translate3d(0, ${value}px, 0)` : '';
+        pageElements.forEach((element) => {
+          element.style.transform = transform;
+        });
+      };
+
+      const setPageTransition = (value: string): void => {
+        pageElements.forEach((element) => {
+          element.style.transition = value;
+        });
+      };
+
       const applyReveal = (value: number): void => {
         reveal = clamp(value, 0, maxReveal);
-        hero.style.transform = reveal > 0 ? `translate3d(0, ${reveal}px, 0)` : '';
+        setPageTransform(reveal);
         if (reveal > 0) setMenuVisible(true);
         else if (!open && !closing) setMenuVisible(false);
       };
@@ -294,22 +327,22 @@ const menuId = 'scroll-wheel-menu';
         const duration = reduce ? 0 : SNAP_DURATION;
 
         closing = !next;
-        hero.style.transition = duration
-          ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
-          : 'none';
+        setPageTransition(
+          duration ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none',
+        );
         setOpen(next, focusMenu);
         applyReveal(next ? maxReveal : 0);
 
         if (duration === 0) {
           closing = false;
-          hero.style.transition = '';
+          setPageTransition('');
           if (!next) setMenuVisible(false);
           return 0;
         }
 
         closeTimer = window.setTimeout(() => {
           closing = false;
-          hero.style.transition = '';
+          setPageTransition('');
           if (!open) setMenuVisible(false);
         }, duration + 30);
         return duration;
@@ -331,10 +364,10 @@ const menuId = 'scroll-wheel-menu';
         const duration = reduce ? 0 : 400;
         const fullOpen = Math.max(0, window.innerHeight - (heroTop - window.scrollY));
         const spin = duration ? window.setInterval(() => notch(1), 70) : 0;
-        hero.style.transition = duration
-          ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`
-          : 'none';
-        hero.style.transform = `translate3d(0, ${fullOpen}px, 0)`;
+        setPageTransition(
+          duration ? `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)` : 'none',
+        );
+        setPageTransform(fullOpen);
 
         window.setTimeout(() => {
           if (spin) window.clearInterval(spin);
@@ -453,7 +486,7 @@ const menuId = 'scroll-wheel-menu';
           velocity = 0;
           startTime = performance.now();
           lastMoveTime = startTime;
-          hero.style.transition = 'none';
+          setPageTransition('none');
         },
         { passive: false, signal },
       );
@@ -682,6 +715,14 @@ const menuId = 'scroll-wheel-menu';
         hero.style.transform = heroInline.transform;
         hero.style.transition = heroInline.transition;
         hero.style.willChange = heroInline.willChange;
+
+        pageStyles.forEach(({ element, position, zIndex, transform, transition, willChange }) => {
+          element.style.position = position;
+          element.style.zIndex = zIndex;
+          element.style.transform = transform;
+          element.style.transition = transition;
+          element.style.willChange = willChange;
+        });
 
         root.style.top = rootInline.top;
         root.style.bottom = rootInline.bottom;

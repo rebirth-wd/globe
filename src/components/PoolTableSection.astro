@@ -80,6 +80,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     position: absolute;
     top: 0;
     left: 0;
+    z-index: 3;
     filter: drop-shadow(0 25px 30px rgba(0, 0, 0, 0.8));
   }
 
@@ -125,7 +126,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   .pool-pocket {
     position: absolute;
     top: 0;
-    z-index: 4;
+    z-index: 2;
     background: #000;
     pointer-events: none;
   }

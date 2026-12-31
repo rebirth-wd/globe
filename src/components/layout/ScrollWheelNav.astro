@@ -110,8 +110,16 @@ const menuId = 'scroll-wheel-menu';
     const setup = (): (() => void) => {
       const header = root.closest<HTMLElement>('header');
       const main = document.querySelector<HTMLElement>('main');
-      const hero = main?.firstElementChild;
-      if (!header || !(hero instanceof HTMLElement)) return () => {};
+      // Astro can hoist a page's inline script to the start of main; skip it and any other
+      // non-content nodes so the wheel anchors to the actual hero section.
+      const hero = main
+        ? [...main.children].find(
+            (child): child is HTMLElement =>
+              child instanceof HTMLElement &&
+              !['SCRIPT', 'STYLE', 'LINK', 'TEMPLATE'].includes(child.tagName),
+          )
+        : undefined;
+      if (!header || !hero) return () => {};
 
       const controller = new AbortController();
       const { signal } = controller;

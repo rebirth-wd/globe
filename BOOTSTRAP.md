@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (pool audio)
+Last updated: 2026-12-31 (mobile menu backgrounds)
 
 ## Current objective
 
@@ -58,3 +58,5 @@ is verified. Use Alex's active task rather than inventing product work.
 - **2026-12-30 — Contact page:** Rebuilt the route and regenerated `.agent/index.md`. `npm run build` (19 pages), targeted ESLint/Prettier and production Chromium QA at 320–1680px passed, including keyboard, motion and no-JS checks. Evidence: `qa/output/contact/`. Global check/lint retain only PoolTableSection diagnostics; smoke/layout fail on non-contact routes.
 
 - **2026-12-31 — Pool audio:** Added lazy Web Audio and wired all triggers/mute. Alex's uploads now ship as a 0.25 s cue MP3, 0.084 s clack WAV (avoids MP3 delay/pre-echo), and 0.965 s pocket MP3; about 24 KB total with measured fades/boundaries. Originals are outside the public root; provenance, listening and browser verification remain pending.
+
+- **2026-12-31 — Mobile menu:** `nav-mob.png` normal/detached backdrop; four `mob-menu-bg.png` rows, 128px wheel clearance. No checks run.

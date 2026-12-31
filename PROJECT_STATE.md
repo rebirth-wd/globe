@@ -20,9 +20,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Pool balls use responsive mobile sizing so their initial 2×2 grid stays separated
 - [x] Contact page rebuilt with direct phone/email/directions actions, venue/location details, and social links
 - [x] Pool table cue/clack/pocket SFX use local web encodes of user-supplied recordings, lazy Web Audio, and a persisted mute control
+- [x] Mobile scroll-wheel menu uses `nav-mob.png`; its four stacked `mob-menu-bg.png` link rows have centred labels and bottom wheel clearance
 
 ## In Progress / Next Task
 
+- [ ] Alex to visually review the mobile menu background, image rows and wheel clearance; implementation only, with no tests, build, lint, screenshots or browser QA run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
 
@@ -33,7 +35,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 ## Active Files
 
 - Contact: `src/pages/contact/index.astro`, `src/components/sections/contact/ContactIntro.astro`, `src/components/sections/contact/ContactVisit.astro`, `src/data/contact.ts`
-- Existing in-flight: `src/components/layout/MenuNav.astro`, `src/components/sections/home/JoinUs.astro`, `src/components/PoolTableSection.astro`
+- Existing in-flight: `src/components/layout/MenuNav.astro`, `src/components/layout/ScrollWheelNav.astro`, `src/components/sections/home/JoinUs.astro`, `src/components/PoolTableSection.astro`
 - Pool audio: `src/lib/poolAudio.ts`, `public/sfx/`; uploaded originals retained outside the public root in `working-files/pool-sfx-source/`
 - Bootstrap maintenance only: `AGENTS.md`, `BOOTSTRAP.md`, `PROJECT_STATE.md`, `docs/`, `scripts/agent-index.mjs`, `.agent/index.md`
 
@@ -49,8 +51,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Alex's uploads now ship as a 0.25 s cue MP3 with 2 ms/25 ms fades, a 0.084 s 16-bit clack WAV to avoid MP3 delay/pre-echo, and a 0.965 s pocket MP3 with a 5 ms lead and 20 ms fade-out. Total audio is about 24 KB; trigger logic is unchanged, originals remain outside the public root, and decode checks pass.
-Current clip provenance/licensing is pending @researcher review. FFmpeg measured cue head/tail RMS at -12.91/-42.30 dBFS and pocket at -74.14/-40.98 dBFS; no listening, browser decodeAudioData, build, lint or browser QA was run.
+Mobile scroll-wheel navigation now applies `nav-mob.png` to normal and detached/open mobile menus, plus four stacked `mob-menu-bg.png` link rows with centred labels and 128px bottom wheel clearance.
+Implementation only: no tests, build, lint, smoke checks, screenshots or visual/browser QA were run, as requested by Alex.
 
 ---
 

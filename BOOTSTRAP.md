@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2027-01-01 (pool cue-ball respawn)
+Last updated: 2027-01-01 (Join Us overlays)
 
 ## Current objective
 
@@ -28,9 +28,12 @@ is verified. Use Alex's active task rather than inventing product work.
   moves main + footer to natural layout in one 700ms transform. No checks run.
 - Pocketed cue balls now stay hidden until the next pool ticker pass before respawning,
   preventing the old pocket-position render from remaining beside the centred ball. No checks run.
+- Join Us top and middle images now have responsive centred `sink-n-win.png` and
+  `details.png` overlays. Pool physics is unchanged; no checks run.
 
 ## In progress
 
+- Alex: visually verify the centred Join Us overlays on desktop/mobile; no checks run.
 - Alex: visually verify that a pocketed/respawned cue ball leaves no old white ball at the pocket; no checks run.
 - Pool audio: Alex's new recordings are trimmed/encoded and ready for listening, provenance and browser verification (including iOS Safari gesture unlock and mute persistence).
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
@@ -64,6 +67,8 @@ is verified. Use Alex's active task rather than inventing product work.
   motion refactors. Follow all hazards in `PROJECT_STATE.md`.
 
 ## Session log
+
+- **2027-01-01 — Join Us overlays:** Added the existing pool-table `sink-n-win.png` and `details.png` as decorative, absolutely centred images over the Join Us top/middle artwork, with widths scaled from their native 1920px design ratios. Only `JoinUs.astro` markup/styles changed; pool physics is untouched. No checks run per Alex.
 
 - **2027-01-01 — Pool cue-ball respawn:** Source diagnosis found pocket removal and respawn reversed `active`/`visibility` synchronously in one ticker callback. Respawn now starts on the next ticker pass, preserving the hidden render and crowded-table retries. No checks run; visual verification pending.
 

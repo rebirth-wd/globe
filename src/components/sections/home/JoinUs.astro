@@ -2,26 +2,46 @@
 import joinBgTop from '@assets/images/backgrounds/join-bg-top.png';
 import joinBgMiddle from '@assets/images/backgrounds/join-bg-middle.png';
 import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
+import sinkNWin from '@assets/images/pool-table/sink-n-win.png';
+import details from '@assets/images/pool-table/details.png';
 ---
 
 <section class="JoinUs" id="JoinUs" aria-labelledby="join-us-title">
   <div class="join-us-images">
-    <img
-      class="pointer-events-none w-full h-auto select-none block"
-      src={joinBgTop.src}
-      alt=""
-      aria-hidden="true"
-      draggable="false"
-      data-join-top
-    />
-    <img
-      class="pointer-events-none w-full h-auto select-none block"
-      src={joinBgMiddle.src}
-      alt=""
-      aria-hidden="true"
-      draggable="false"
-      data-join-middle
-    />
+    <div class="relative">
+      <img
+        class="pointer-events-none w-full h-auto select-none block"
+        src={joinBgTop.src}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        data-join-top
+      />
+      <img
+        class="join-us-overlay pointer-events-none absolute top-1/2 left-1/2 h-auto w-[56.6146%] -translate-x-1/2 -translate-y-1/2 select-none block"
+        src={sinkNWin.src}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
+    </div>
+    <div class="relative">
+      <img
+        class="pointer-events-none w-full h-auto select-none block"
+        src={joinBgMiddle.src}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+        data-join-middle
+      />
+      <img
+        class="join-us-overlay pointer-events-none absolute top-1/2 left-1/2 h-auto w-[39.0625%] -translate-x-1/2 -translate-y-1/2 select-none block"
+        src={details.src}
+        alt=""
+        aria-hidden="true"
+        draggable="false"
+      />
+    </div>
     <img
       class="pointer-events-none w-full h-auto select-none block"
       src={joinBgBottom.src}
@@ -45,7 +65,7 @@ import joinBgBottom from '@assets/images/backgrounds/join-bg-bottom.png';
     flex-direction: column;
   }
 
-  .join-us-images img {
+  .join-us-images img:not(.join-us-overlay) {
     display: block;
     width: 100%;
     height: auto;

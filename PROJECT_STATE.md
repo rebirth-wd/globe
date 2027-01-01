@@ -26,10 +26,12 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] Mobile drawer direct/page-enter closes use balanced easing, and the shared tap/swipe open resting reveal is exactly 50 CSS px higher
 - [x] New-page drawer waits for load/fonts/hero images (4000ms cap), then main + footer rise to natural layout in one 700ms transform; reduced motion skips it (unverified)
 - [x] Pocketed cue ball remains hidden for one pool ticker pass before respawning, preventing a stale pocket-position render (unverified)
+- [x] Join Us top/middle artwork has responsive centred sink-and-win/details overlays (unverified)
 
 ## In Progress / Next Task
 
-- [ ] Next: Alex to visually verify cue-ball pocket/respawn leaves only one white ball; no checks run.
+- [ ] Next: Alex to visually verify the centred Join Us sink-and-win/details overlays on desktop and mobile; no checks run per Alex.
+- [ ] Alex to visually verify cue-ball pocket/respawn leaves only one white ball; no checks run.
 - [ ] Alex to visually verify the new-page drawer closes in one motion with no hold or jump, plus the mobile menu, direct close and 50px-higher resting target; no checks run.
 - [ ] Alex/@researcher to audition the new trimmed clips, confirm provenance/licensing, and verify triggers, mute persistence and iOS Safari unlock; no build, lint, listening or browser QA was run by Builder.
 - [ ] Existing review: `/contact/`, then home checks for the mobile header in Safari dev tools and Join Us bottom rail/auto-scroll on desktop + mobile.
@@ -57,7 +59,7 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Deferred cue-ball respawn to the next pool ticker pass so the pocketed hidden state can paint before the same element reappears; crowded-table retries remain intact.
+Added responsive centred sink-and-win/details overlays in `JoinUs.astro`; `PoolTableSection.astro` and all pool motion/physics remain unchanged.
 No tests, build, lint, screenshots or browser QA were run, as requested by Alex; visual verification is pending.
 
 ---

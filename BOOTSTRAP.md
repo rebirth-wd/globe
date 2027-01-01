@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2026-12-31 (new-page drawer single motion)
+Last updated: 2027-01-01 (pool cue-ball respawn)
 
 ## Current objective
 
@@ -26,9 +26,12 @@ is verified. Use Alex's active task rather than inventing product work.
   consistent tap/swipe targets. Diagnosis is source-based; no checks run.
 - New-page drawer close waits for load, fonts and hero image decode (4000ms cap), then
   moves main + footer to natural layout in one 700ms transform. No checks run.
+- Pocketed cue balls now stay hidden until the next pool ticker pass before respawning,
+  preventing the old pocket-position render from remaining beside the centred ball. No checks run.
 
 ## In progress
 
+- Alex: visually verify that a pocketed/respawned cue ball leaves no old white ball at the pocket; no checks run.
 - Pool audio: Alex's new recordings are trimmed/encoded and ready for listening, provenance and browser verification (including iOS Safari gesture unlock and mute persistence).
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
 - Alex: test the home mobile header in Safari dev tools (menu/contact hidden,
@@ -61,6 +64,8 @@ is verified. Use Alex's active task rather than inventing product work.
   motion refactors. Follow all hazards in `PROJECT_STATE.md`.
 
 ## Session log
+
+- **2027-01-01 — Pool cue-ball respawn:** Source diagnosis found pocket removal and respawn reversed `active`/`visibility` synchronously in one ticker callback. Respawn now starts on the next ticker pass, preserving the hidden render and crowded-table retries. No checks run; visual verification pending.
 
 - **2026-12-27 — Bootstrap/Context7/pool spacing:** Four-role plugin, project registration and live injection verified; Context7 OAuth and Lead/delegated docs queries passed. Responsive mobile ball sizing keeps the 2×2 start separated (focused 320–1440px check and build passed; 39 existing component diagnostics).
 

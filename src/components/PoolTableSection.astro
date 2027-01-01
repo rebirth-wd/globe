@@ -349,7 +349,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
     if (b === whiteBall) {
       cue.style.visibility = 'hidden';
-      whiteRespawnPending = !respawnWhiteBall();
+      whiteRespawnPending = true;
     }
   }
 
@@ -524,6 +524,12 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   });
 
   gsap.ticker.add(() => {
+    // Let the hidden pocketed state paint before reusing the same element.
+    // Keep retrying on later ticks if the table is still too crowded.
+    if (whiteRespawnPending && respawnWhiteBall()) {
+      whiteRespawnPending = false;
+    }
+
     const dt = gsap.ticker.deltaRatio(60);
 
     // ── Strike animation ──────────────────────────────────────────────
@@ -720,12 +726,6 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       if (b.active && isInPocket(b)) {
         pocketBall(b);
       }
-    }
-
-    // If the table was too crowded when the white ball was pocketed, retry
-    // once the other balls have moved enough to free a valid position.
-    if (whiteRespawnPending && respawnWhiteBall()) {
-      whiteRespawnPending = false;
     }
 
     // Sync DOM

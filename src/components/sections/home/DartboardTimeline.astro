@@ -2,7 +2,14 @@
 import dartboard from '@assets/images/darts/dartboard.png';
 import closeButton from '@assets/images/buttons/close.png';
 import { timelineEntries } from '@data/timeline';
-import { dateTagTransform, imageHeight, imageWidth, lightWedges, viewBox } from '@lib/dartboard';
+import {
+  dateTagTransform,
+  imageHeight,
+  imageWidth,
+  lightWedges,
+  marker,
+  viewBox,
+} from '@lib/dartboard';
 import { Image } from 'astro:assets';
 ---
 
@@ -41,13 +48,9 @@ import { Image } from 'astro:assets';
         const flipText = entry.year === '2011' || entry.year === '2013';
         const isReversed =
           (wedge.midAngle > 90 && wedge.midAngle <= 270 && !forceStandardOrientation) !== flipText;
-        const markerSize = 56;
         const yearRotation = isReversed ? 90 : -90;
         const yearAnchor = isReversed ? 'end' : 'start';
-        const triangleHeight = markerSize * 0.72;
-        const triangleHalfWidth = triangleHeight * 0.55;
-        const trianglePath = `M 0 0 L ${-triangleHalfWidth} ${-triangleHeight} L ${triangleHalfWidth} ${-triangleHeight} Z`;
-        const yearOffset = -(triangleHeight + markerSize * 0.14);
+        const yearOffset = -(marker.triangleHeight + marker.textGap);
         const markerGap = 16;
 
         return (
@@ -77,15 +80,19 @@ import { Image } from 'astro:assets';
                   aria-hidden="true"
                   filter="url(#timeline-marker-shadow)"
                 >
-                  <path class="timeline-wedge__triangle" d={trianglePath} fill="#5AB2ED" />
+                  <path
+                    class="timeline-wedge__triangle"
+                    d={marker.trianglePath}
+                    fill={marker.color}
+                  />
                   <text
                     class="timeline-wedge__year"
                     transform={`translate(0 ${yearOffset}) rotate(${yearRotation})`}
-                    fill="#5AB2ED"
-                    font-family="Inter, Arial, sans-serif"
-                    font-size={markerSize}
-                    font-weight="900"
-                    letter-spacing={markerSize * -0.08}
+                    fill={marker.color}
+                    font-family={marker.fontFamily}
+                    font-size={marker.size}
+                    font-weight={marker.fontWeight}
+                    letter-spacing={marker.letterSpacing}
                     text-anchor={yearAnchor}
                     dominant-baseline="central"
                   >

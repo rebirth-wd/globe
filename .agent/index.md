@@ -1,6 +1,6 @@
 # Codebase Index
 
-Generated 2026-12-31 by `npm run index`. Do not hand-edit.
+Generated 2027-01-01 by `npm run index`. Do not hand-edit.
 
 - src/components/graphics/icons/Arrow.astro
 - src/components/graphics/icons/Chevron.astro

@@ -4,13 +4,29 @@ import yellowBall from '@assets/images/backgrounds/balls/yellow.png';
 import whiteBall from '@assets/images/backgrounds/balls/white.png';
 import blackBall from '@assets/images/backgrounds/balls/black.png';
 import cue from '@assets/images/backgrounds/pool-table/cue.png';
-import clickPrompt from '@assets/images/pool-table/click.png';
+import { marker } from '@lib/dartboard';
 
 // Render balls and cue 30% smaller; physics reads offsetWidth/Height, so it follows.
 // Global `img { max-width: 100% }` clamps the cue to the table width, so the cue
 // is sized to 70% of the table width instead of using its attribute width.
 const SPRITE_SCALE = 0.7;
 const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
+
+// Click hint geometry, in dartboard marker units with the origin at the ball's centre.
+// Inter Black metrics for "CLICK", in font units (2048 per em).
+const fontUnit = marker.size / 2048;
+const capHeight = 1490 * fontUnit;
+const leftBearing = 70 * fontUnit; // C
+const rightBearing = 46 * fontUnit; // K
+const advanceWidth = 6371 * fontUnit + marker.letterSpacing * 4; // no spacing after the K
+const inkWidth = advanceWidth - leftBearing - rightBearing;
+// Centre the visible letters rather than their advance box or em box.
+const hintTextX = (rightBearing - leftBearing) / 2;
+const hintBaseline = capHeight / 2;
+const hintTipDistance = inkWidth / 2 + marker.textGap;
+const HINT_BOUNCE = 8; // matches pool-click-bounce
+// Half the hint's size at full travel; rendered at one ball radius so it never leaves the ball.
+const hintRadius = hintTipDistance + marker.triangleHeight + HINT_BOUNCE;
 ---
 
 <section
@@ -61,15 +77,45 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     aria-hidden="true"
     hidden
   >
-    <div class="pool-click-prompt-inner">
-      <img
-        src={clickPrompt.src}
-        alt=""
-        class="pool-click-prompt-img"
-        width={clickPrompt.width}
-        height={clickPrompt.height}
-      />
-    </div>
+    <svg
+      class="pool-click-prompt-hint"
+      viewBox={`${-hintRadius} ${-hintRadius} ${hintRadius * 2} ${hintRadius * 2}`}
+      focusable="false"
+    >
+      <defs>
+        {/* Same shadow as the dartboard marker; the fixed region stays put while triangles move. */}
+        <filter
+          id="pool-click-prompt-shadow"
+          filterUnits="userSpaceOnUse"
+          x={-hintRadius * 1.2}
+          y={-hintRadius * 1.2}
+          width={hintRadius * 2.4}
+          height={hintRadius * 2.4}
+        >
+          <feMorphology in="SourceAlpha" operator="dilate" radius="3" result="dilated" />
+          <feGaussianBlur in="dilated" stdDeviation="4" result="blurred" />
+          <feFlood flood-color="#000" flood-opacity="1" result="black" />
+          <feComposite in="black" in2="blurred" operator="in" result="shadow" />
+          <feComposite in="SourceGraphic" in2="shadow" operator="over" />
+        </filter>
+      </defs>
+      <g filter="url(#pool-click-prompt-shadow)" fill={marker.color}>
+        {[0, 90, 180, 270].map((angle) => (
+          <g transform={`rotate(${angle}) translate(0 ${-hintTipDistance})`}>
+            <path class="pool-click-prompt-triangle" d={marker.trianglePath} />
+          </g>
+        ))}
+        <text
+          x={hintTextX}
+          y={hintBaseline}
+          font-family={marker.fontFamily}
+          font-size={marker.size}
+          font-weight={marker.fontWeight}
+          letter-spacing={marker.letterSpacing}
+          text-anchor="middle"
+        >CLIC<tspan letter-spacing="0">K</tspan></text>
+      </g>
+    </svg>
   </div>
   <div class="pool-ball" data-ball="3">
     <img
@@ -126,34 +172,33 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     display: none;
   }
 
-  .pool-click-prompt-inner {
+  /* One ball diameter square, centred on the zero-size anchor at the ball's centre. */
+  .pool-click-prompt-hint {
     position: absolute;
-    width: max-content;
-    transform: translate(-50%, -100%);
+    top: calc(var(--pool-ball-size) / -2);
+    left: calc(var(--pool-ball-size) / -2);
+    width: var(--pool-ball-size);
+    height: var(--pool-ball-size);
+    overflow: visible;
   }
 
-  .pool-click-prompt-img {
-    display: block;
-    width: clamp(2.75rem, 5vw, 4rem);
-    height: auto;
-    transform-origin: center;
-    animation: pool-click-pulse 1.6s ease-out infinite;
+  /* Same travel, duration and easing as the dartboard's timeline-date-bounce. */
+  .pool-click-prompt-triangle {
+    animation: pool-click-bounce 1s ease-in-out infinite;
   }
 
-  @keyframes pool-click-pulse {
-    from {
-      opacity: 1;
-      transform: scale(1);
+  @keyframes pool-click-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
     }
-
-    to {
-      opacity: 0;
-      transform: scale(1.25);
+    50% {
+      transform: translateY(-8px);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pool-click-prompt-img {
+    .pool-click-prompt-triangle {
       animation: none;
     }
   }
@@ -453,6 +498,11 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     });
   }
 
+  function syncClickPromptSize() {
+    clickPromptElement.style.setProperty('--pool-ball-size', `${r * 2}px`);
+  }
+  syncClickPromptSize();
+
   function syncClickPrompt() {
     // The prompt survives the cue pull-back, but disappears on the contact
     // frame when hit/velocity are applied, and returns only for a ready ball.
@@ -461,7 +511,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     if (!showPrompt) return;
 
     setClickPromptX(whiteBall.x);
-    setClickPromptY(whiteBall.y - r - 12);
+    setClickPromptY(whiteBall.y);
   }
 
   function initializePositions() {
@@ -821,6 +871,7 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   window.addEventListener('resize', () => {
     W = table.clientWidth;
     r = balls[0].offsetWidth / 2;
+    syncClickPromptSize();
     TOP_RAIL = topImage ? topImage.offsetHeight : 270;
     BOTTOM_RAIL = bottomImage ? bottomImage.offsetHeight : 0;
     syncHeight();

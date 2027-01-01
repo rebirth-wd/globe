@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2027-01-01 (pool click prompt alignment)
+Last updated: 2027-01-01 (code-built pool click hint)
 
 ## Current objective
 
@@ -28,13 +28,10 @@ is verified. Use Alex's active task rather than inventing product work.
   moves main + footer to natural layout in one 700ms transform. No checks run.
 - Pocketed cue balls now stay hidden until the next pool ticker pass before respawning,
   preventing the old pocket-position render from remaining beside the centred ball. No checks run.
-- Pool table now shows the local `click.png` above the active white ball only before
-  cue contact; it follows white-ball coordinates, hides through contact/motion/pocketing,
-  pulses by scaling/fading, and becomes static under reduced motion. No checks run.
-- Pool click prompt now uses a zero-size coordinate anchor and an absolutely positioned
-  `max-content` inner box, so percentage centering uses the prompt's own dimensions rather
-  than an auto-sized wrapper. Existing per-tick white-ball coordinate sync remains unchanged.
-  Source/asset inspection only; no checks run.
+- Pool click hint is now inline SVG (static CLICK, four bouncing triangles) centred on the
+  white ball's physics coordinates and sized to its diameter; `click.png` is deleted. It shares
+  `marker` styling in `src/lib/dartboard.ts` with the dartboard. Visibility gating is unchanged.
+  Source inspection only; verification pending with Alex.
 - Join Us artwork has responsive, zero-margin/zero-padding `sink-n-win.png` and
   `details.png` overlays, both horizontally centred. Sink N Win overlays the top image,
   vertically centred in its bottom two-thirds (`top-2/3`); Details remains on the middle
@@ -42,9 +39,9 @@ is verified. Use Alex's active task rather than inventing product work.
 
 ## In progress
 
-- Alex: visually verify the corrected pool click prompt stays horizontally centred above
-  the white ball after every shot, respawn and resize, plus pre-contact-only visibility,
-  the enlarge-and-fade loop and reduced-motion static state; no checks run.
+- Alex: visually verify the new pool click hint on `/`: centring and legibility at all sizes,
+  after shots, respawn and resize; bounce, pre-contact-only visibility and reduced motion.
+  Also confirm the dartboard hover looks unchanged. No checks run.
 - Alex: visually verify the Join Us overlays: Sink N Win centred in the top image's
   bottom two-thirds and Details centred over the whole middle image, desktop/mobile; no checks run.
 - Alex: visually verify that a pocketed/respawned cue ball leaves no old white ball at the pocket; no checks run.
@@ -80,6 +77,8 @@ is verified. Use Alex's active task rather than inventing product work.
   motion refactors. Follow all hazards in `PROJECT_STATE.md`.
 
 ## Session log
+
+- **2027-01-01 — Code-built pool click hint:** Replaced and deleted `click.png`. The old prompt was anchored at `whiteBall.y - r - 12` and shifted up by its full height, so it sat above the ball by design; the hint now uses `whiteBall.x/y` directly. Marker styling moved to `src/lib/dartboard.ts` with identical values. Index regenerated. No tests, build, lint or browser QA run; verification pending with Alex.
 
 - **2027-01-01 — Pool click prompt alignment:** Source inspection found per-tick tracking already used the latest white-ball coordinates after respawn and resize clamping. The fragile offset was percentage centering on an auto-sized wrapper; the outer is now a zero-size anchor and the inner an absolute `max-content` box, leaving the pulse and all physics unchanged. PNG alpha bounds are nearly symmetric and do not explain a material offset. No tests, build, lint, screenshots or browser QA run per Alex.
 

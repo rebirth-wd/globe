@@ -95,6 +95,25 @@ export const lightWedges: DartboardWedge[] = [
   },
 ];
 
+const markerSize = 56;
+const triangleHeight = markerSize * 0.72;
+const triangleHalfWidth = triangleHeight * 0.55;
+
+/**
+ * Hover marker styling in SVG user units, shared with the pool table's click hint.
+ * The triangle's tip is the local origin and its body runs along negative Y.
+ */
+export const marker = {
+  size: markerSize,
+  color: '#5AB2ED',
+  fontFamily: 'Inter, Arial, sans-serif',
+  fontWeight: '900',
+  letterSpacing: markerSize * -0.08,
+  triangleHeight,
+  trianglePath: `M 0 0 L ${-triangleHalfWidth} ${-triangleHeight} L ${triangleHalfWidth} ${-triangleHeight} Z`,
+  textGap: markerSize * 0.14,
+};
+
 export interface DateTagOptions {
   /** Distance in image pixels from the arrow tip to the tag body. */
   gap?: number;

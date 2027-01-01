@@ -4,6 +4,7 @@ import yellowBall from '@assets/images/backgrounds/balls/yellow.png';
 import whiteBall from '@assets/images/backgrounds/balls/white.png';
 import blackBall from '@assets/images/backgrounds/balls/black.png';
 import cue from '@assets/images/backgrounds/pool-table/cue.png';
+import clickPrompt from '@assets/images/pool-table/click.png';
 
 // Render balls and cue 30% smaller; physics reads offsetWidth/Height, so it follows.
 // Global `img { max-width: 100% }` clamps the cue to the table width, so the cue
@@ -54,6 +55,22 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       height={scaled(whiteBall.height)}
     />
   </div>
+  <div
+    class="pool-click-prompt"
+    data-pool-click-prompt
+    aria-hidden="true"
+    hidden
+  >
+    <div class="pool-click-prompt-inner">
+      <img
+        src={clickPrompt.src}
+        alt=""
+        class="pool-click-prompt-img"
+        width={clickPrompt.width}
+        height={clickPrompt.height}
+      />
+    </div>
+  </div>
   <div class="pool-ball" data-ball="3">
     <img
       src={blackBall.src}
@@ -93,6 +110,48 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
 
   .pool-ball-img {
     display: block;
+  }
+
+  .pool-click-prompt {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  .pool-click-prompt[hidden] {
+    display: none;
+  }
+
+  .pool-click-prompt-inner {
+    transform: translate(-50%, -100%);
+  }
+
+  .pool-click-prompt-img {
+    display: block;
+    width: clamp(2.75rem, 5vw, 4rem);
+    height: auto;
+    transform-origin: center;
+    animation: pool-click-pulse 1.6s ease-out infinite;
+  }
+
+  @keyframes pool-click-pulse {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pool-click-prompt-img {
+      animation: none;
+    }
   }
 
   .pool-sound-toggle {
@@ -173,6 +232,9 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   const topImage = document.querySelector<HTMLImageElement>('[data-join-top]');
   const bottomImage = document.querySelector<HTMLImageElement>('[data-join-bottom]');
   const cue = document.querySelector<HTMLImageElement>('.pool-cue')!;
+  const clickPromptElement = table.querySelector<HTMLDivElement>(
+    '[data-pool-click-prompt]',
+  )!;
 
   const FRICTION = 0.986;
   const MAX_SPEED = 31.2; // 30% higher cap so the stronger hit isn't clamped
@@ -371,6 +433,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   const setCueX = gsap.quickSetter(cue, 'x', 'px');
   const setCueY = gsap.quickSetter(cue, 'y', 'px');
   const setCueRotation = gsap.quickSetter(cue, 'rotation', 'deg');
+  const setClickPromptX = gsap.quickSetter(clickPromptElement, 'x', 'px');
+  const setClickPromptY = gsap.quickSetter(clickPromptElement, 'y', 'px');
   let cueWidth = 0;
   let cueHeight = 0;
 
@@ -383,6 +447,17 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       cueWidth = cue.offsetWidth;
       cueHeight = cue.offsetHeight;
     });
+  }
+
+  function syncClickPrompt() {
+    // The prompt survives the cue pull-back, but disappears on the contact
+    // frame when hit/velocity are applied, and returns only for a ready ball.
+    const showPrompt = whiteBall.active && !whiteBall.hit && !strikeComplete;
+    clickPromptElement.hidden = !showPrompt;
+    if (!showPrompt) return;
+
+    setClickPromptX(whiteBall.x);
+    setClickPromptY(whiteBall.y - r - 12);
   }
 
   function initializePositions() {
@@ -735,6 +810,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
       b.setX(b.x - r);
       b.setY(b.y - r);
     }
+
+    syncClickPrompt();
   });
 
   window.addEventListener('resize', () => {

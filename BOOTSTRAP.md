@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2027-01-01 (Join Us details overlay)
+Last updated: 2027-01-01 (Join Us middle-image overlays)
 
 ## Current objective
 
@@ -28,15 +28,15 @@ is verified. Use Alex's active task rather than inventing product work.
   moves main + footer to natural layout in one 700ms transform. No checks run.
 - Pocketed cue balls now stay hidden until the next pool ticker pass before respawning,
   preventing the old pocket-position render from remaining beside the centred ball. No checks run.
-- Join Us top image has a responsive centred `sink-n-win.png` overlay; the middle
-  image's responsive `details.png` overlay is horizontally centred with its centre at
-  two-thirds of the image height (the midpoint of the lower two-thirds). Pool physics
-  is unchanged; no checks run.
+- Join Us middle image has responsive, zero-margin/zero-padding `sink-n-win.png` and
+  `details.png` overlays, both horizontally centred. Sink N Win is vertically centred
+  in the bottom two-thirds (`top-2/3`); Details is centred over the whole image
+  (`top-1/2`). Pool physics is unchanged; no checks run.
 
 ## In progress
 
-- Alex: visually verify the Join Us sink-n-win overlay and lower-two-thirds-centred
-  details overlay on desktop/mobile; no checks run.
+- Alex: visually verify the Join Us middle-image overlays: sink-n-win centred in
+  the bottom two-thirds and details centred over the whole image, desktop/mobile; no checks run.
 - Alex: visually verify that a pocketed/respawned cue ball leaves no old white ball at the pocket; no checks run.
 - Pool audio: Alex's new recordings are trimmed/encoded and ready for listening, provenance and browser verification (including iOS Safari gesture unlock and mute persistence).
 - Alex: review the rebuilt `/contact/` page on mobile and desktop.
@@ -70,6 +70,8 @@ is verified. Use Alex's active task rather than inventing product work.
   motion refactors. Follow all hazards in `PROJECT_STATE.md`.
 
 ## Session log
+
+- **2027-01-01 — Join Us middle-image overlay refinement:** Moved sink-n-win from the top artwork to the middle artwork, centred at `top-2/3`; details now uses `top-1/2`. Both retain responsive widths/transforms/decorative behaviour and explicitly use `m-0 p-0`. Pool physics untouched; no checks run per Alex.
 
 - **2027-01-01 — Join Us details alignment:** Moved only the details overlay's vertical anchor from 50% to 66.6667% (`top-2/3`), retaining `-translate-y-1/2`, horizontal centring and responsive width; its centre now sits at the midpoint of the image's lower two-thirds. No checks run per Alex.
 

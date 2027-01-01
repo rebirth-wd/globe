@@ -27,11 +27,11 @@ No current product priority has been recorded. Use the task supplied in the acti
 - [x] New-page drawer waits for load/fonts/hero images (4000ms cap), then main + footer rise to natural layout in one 700ms transform; reduced motion skips it (unverified)
 - [x] Pocketed cue ball remains hidden for one pool ticker pass before respawning, preventing a stale pocket-position render (unverified)
 - [x] Join Us has zero-margin/zero-padding Sink N Win and Details overlays; Sink N Win is centred in the top image's bottom two-thirds and Details over the whole middle image (unverified)
-- [x] Pool click prompt follows the white ball, shows only before cue contact, hides through motion/pocketing, and has a reduced-motion static state (unverified)
+- [x] Pool click prompt uses an explicit zero-size anchor and image-width positioning box for horizontal centring; it follows the latest white-ball coordinates, shows only before cue contact, hides through motion/pocketing, and has a reduced-motion static state (unverified)
 
 ## In Progress / Next Task
 
-- [ ] Next: Alex to visually verify the pool click prompt's pre-contact gating, white-ball centring after respawn/resize, pulse loop, and reduced-motion static state; no checks run per Alex.
+- [ ] Next: Alex to visually verify the corrected pool click prompt's horizontal centring after every shot, respawn and resize, plus pre-contact gating, pulse loop, and reduced-motion static state; no checks run per Alex.
 - [ ] Alex to visually verify Sink N Win centred in the top image's bottom two-thirds and Details centred over the whole middle image on desktop/mobile; no checks run per Alex.
 - [ ] Alex to visually verify cue-ball pocket/respawn leaves only one white ball; no checks run.
 - [ ] Alex to visually verify the new-page drawer closes in one motion with no hold or jump, plus the mobile menu, direct close and 50px-higher resting target; no checks run.
@@ -61,8 +61,8 @@ No current product priority has been recorded. Use the task supplied in the acti
 
 ## Last Session Summary
 
-Added the local pool `click.png` above the white ball for the ready/pre-contact phase only, with per-tick positioning and a separated enlarge-and-fade pulse; reduced motion is static.
-No tests, build, lint, screenshots or browser QA were run, as requested by Alex; visual verification is pending.
+Corrected pool click prompt box geometry with a zero-size coordinate anchor and absolute `max-content` inner, retaining existing per-tick white-ball tracking, phase gating, pulse and reduced motion.
+Source/asset inspection only: no tests, build, lint, screenshots or browser QA were run, as requested by Alex; visual verification is pending.
 
 ---
 

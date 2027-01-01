@@ -1,7 +1,7 @@
 # Globe — Living Project Memory
 
 Project root: `/home/node/projects/globe`
-Last updated: 2027-01-01 (pool pre-contact click prompt)
+Last updated: 2027-01-01 (pool click prompt alignment)
 
 ## Current objective
 
@@ -31,6 +31,10 @@ is verified. Use Alex's active task rather than inventing product work.
 - Pool table now shows the local `click.png` above the active white ball only before
   cue contact; it follows white-ball coordinates, hides through contact/motion/pocketing,
   pulses by scaling/fading, and becomes static under reduced motion. No checks run.
+- Pool click prompt now uses a zero-size coordinate anchor and an absolutely positioned
+  `max-content` inner box, so percentage centering uses the prompt's own dimensions rather
+  than an auto-sized wrapper. Existing per-tick white-ball coordinate sync remains unchanged.
+  Source/asset inspection only; no checks run.
 - Join Us artwork has responsive, zero-margin/zero-padding `sink-n-win.png` and
   `details.png` overlays, both horizontally centred. Sink N Win overlays the top image,
   vertically centred in its bottom two-thirds (`top-2/3`); Details remains on the middle
@@ -38,8 +42,9 @@ is verified. Use Alex's active task rather than inventing product work.
 
 ## In progress
 
-- Alex: visually verify the pool click prompt's pre-contact-only visibility, respawn/resize
-  centring, enlarge-and-fade loop and reduced-motion static state; no checks run.
+- Alex: visually verify the corrected pool click prompt stays horizontally centred above
+  the white ball after every shot, respawn and resize, plus pre-contact-only visibility,
+  the enlarge-and-fade loop and reduced-motion static state; no checks run.
 - Alex: visually verify the Join Us overlays: Sink N Win centred in the top image's
   bottom two-thirds and Details centred over the whole middle image, desktop/mobile; no checks run.
 - Alex: visually verify that a pocketed/respawned cue ball leaves no old white ball at the pocket; no checks run.
@@ -75,6 +80,8 @@ is verified. Use Alex's active task rather than inventing product work.
   motion refactors. Follow all hazards in `PROJECT_STATE.md`.
 
 ## Session log
+
+- **2027-01-01 — Pool click prompt alignment:** Source inspection found per-tick tracking already used the latest white-ball coordinates after respawn and resize clamping. The fragile offset was percentage centering on an auto-sized wrapper; the outer is now a zero-size anchor and the inner an absolute `max-content` box, leaving the pulse and all physics unchanged. PNG alpha bounds are nearly symmetric and do not explain a material offset. No tests, build, lint, screenshots or browser QA run per Alex.
 
 - **2027-01-01 — Pool pre-contact click prompt:** Added the supplied local `click.png` as a decorative, pointer-transparent overlay centred 12px above the white ball. It follows the same coordinates each ticker pass, remains during aiming/pull-back, hides on the contact frame through motion/pocketing, and returns for the next ready phase. A 1.6s scale 1→1.25/opacity 1→0 loop is disabled for reduced motion; positioning and pulse transforms are separate. No checks run per Alex.
 

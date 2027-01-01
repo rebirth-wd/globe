@@ -117,6 +117,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
     top: 0;
     left: 0;
     z-index: 6;
+    width: 0;
+    height: 0;
     pointer-events: none;
   }
 
@@ -125,6 +127,8 @@ const scaled = (value: number): number => Math.round(value * SPRITE_SCALE);
   }
 
   .pool-click-prompt-inner {
+    position: absolute;
+    width: max-content;
     transform: translate(-50%, -100%);
   }
 
